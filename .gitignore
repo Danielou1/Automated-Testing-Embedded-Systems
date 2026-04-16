@@ -1,0 +1,26 @@
+# Build artifacts
+build/
+compile_commands.json
+.cache
+
+# IDE / editor
+.vscode/*
+!.vscode/launch.json
+!.vscode/tasks.json
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*~
+
+# Compiled objects
+*.o
+*.obj
+*.elf
+*.bin
+*.hex
+*.map
+
+# OS metadata
+.DS_Store
+Thumbs.db
