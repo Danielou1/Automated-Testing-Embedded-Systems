@@ -1,0 +1,28 @@
+# WS-REQ-LNT-031
+Checks: >
+  -*,
+  bugprone-*,
+  cert-*,
+  clang-analyzer-*,
+  misc-*,
+  performance-*,
+  readability-*,
+  -readability-magic-numbers,
+  -readability-identifier-length,
+  -bugprone-easily-swappable-parameters,
+  -misc-include-cleaner,
+  -cert-dcl37-c,
+  -cert-dcl51-c
+
+# WS-REQ-LNT-033
+WarningsAsErrors: '*'
+
+# WS-REQ-LNT-032 - only analyse our own headers, not vendor/HAL/BSP
+HeaderFilterRegex: '^.*/src/.*'
+
+# WS-REQ-LNT-034 - rationale for disabled checks
+# -readability-magic-numbers: hardware register values, CAN IDs, pin numbers are idiomatic inline
+# -readability-identifier-length: short names (i, x, y, z) are standard in embedded C
+# -bugprone-easily-swappable-parameters: HAL APIs use multiple same-type params by design
+# -misc-include-cleaner: false positives without cross-compile sysroot
+# -cert-dcl37-c, -cert-dcl51-c: triggered by underscore-prefixed identifiers in vendor headers
