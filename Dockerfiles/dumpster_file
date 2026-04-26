@@ -1,0 +1,18 @@
+# base source: https://circleci.com/blog/ssh-into-docker-container/
+
+
+FROM astfes_image:latest
+RUN apt install -y openssh-server
+RUN mkdir -p /run/sshd
+
+
+RUN sed -i 's/#PermitRootLogin prohibit-password/PermitRootLogin yes/' /etc/ssh/sshd_config
+RUN sed -i 's/#PasswordAuthentication yes/PasswordAuthentication yes/' /etc/ssh/sshd_config
+
+ARG COMPUTER_NAME="astfes-pc"
+RUN useradd -m -s /bin/bash ${COMPUTER_NAME}
+RUN echo "${COMPUTER_NAME}:dumpster" | chpasswd
+
+EXPOSE 22
+
+CMD ["/usr/sbin/sshd", "-D"]

@@ -1,0 +1,7 @@
+FROM ubuntu:24.04
+
+RUN apt update -y && apt upgrade -y
+RUN apt install python3-pip git openocd -y
+
+WORKDIR /home/astfes-pc
+COPY . .
