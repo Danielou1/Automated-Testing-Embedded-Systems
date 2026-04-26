@@ -2,6 +2,16 @@
     "version": "0.2.0",
     "configurations": [
         {
+            "type": "bashdb",
+            "request": "launch",
+            "name": "transfer_files",
+            "cwd": "${workspaceFolder}",
+            "program": "${workspaceFolder}/scripts/transfer_files.sh",
+            "args": ["-h", "ameline", "-p", "2222"]
+        },
+
+
+        {
             "name": "Debug STM32F429",
             "type": "cortex-debug",
             "request": "launch",

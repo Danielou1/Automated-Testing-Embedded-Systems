@@ -33,6 +33,25 @@
             "command": "./scripts/flash.sh",
             "args": ["release"],
             "problemMatcher": "$gcc"
+        },
+        {
+            "label": "transfer files",
+            "type": "shell",
+            "command": "./scripts/transfer_files.sh",
+            "args": []
+        },
+        {
+            "label": "transfer files",
+            "type": "shell",
+            "command": "./scripts/transfer_files.sh",
+            "args": []
+        },
+        {
+            "label": "Flash Release",
+            "type": "shell",
+            "command": "./scripts/flash.sh",
+            "args": ["release"],
+            "problemMatcher": "$gcc"
         }
     ]
 }

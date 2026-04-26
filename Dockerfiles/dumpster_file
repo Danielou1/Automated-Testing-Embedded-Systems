@@ -2,7 +2,8 @@
 
 
 FROM astfes_image:latest
-RUN apt install -y openssh-server
+RUN apt install -y openssh-server rsync
+
 RUN mkdir -p /run/sshd
 
 
@@ -12,7 +13,9 @@ RUN sed -i 's/#PasswordAuthentication yes/PasswordAuthentication yes/' /etc/ssh/
 ARG COMPUTER_NAME="astfes-pc"
 RUN useradd -m -s /bin/bash ${COMPUTER_NAME}
 RUN echo "${COMPUTER_NAME}:dumpster" | chpasswd
+RUN chown -R astfes-pc:astfes-pc /home/astfes-pc
 
 EXPOSE 22
+EXPOSE 3333
 
 CMD ["/usr/sbin/sshd", "-D"]

@@ -1,0 +1,1 @@
+./scripts/ssh_remote_access.sh scripts/docker/docker_dumpster_generator.sh
