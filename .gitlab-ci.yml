@@ -18,10 +18,18 @@ workflow:
 # ---------------------------------------------------------------------------
 # Stage: lint
 # ---------------------------------------------------------------------------
-lint:
+# WS-REQ-LNT-020 - clang-format over all files under src/
+clang-format:
   stage: lint
   script:
-    - echo "lint stage placeholder"
+    - find src/ -name '*.c' -o -name '*.h' | xargs clang-format --dry-run --Werror
+
+# WS-REQ-LNT-030 - clang-tidy using compile_commands.json from CMake
+clang-tidy:
+  stage: lint
+  script:
+    - cmake -DCMAKE_TOOLCHAIN_FILE=cmake/stm32f429.cmake -DBUILD_CONFIG=DEBUG -B build/lint -S .
+    - find src/ -name '*.c' | xargs clang-tidy -p build/lint
 
 # ---------------------------------------------------------------------------
 # Stage: build
