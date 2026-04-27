@@ -17,13 +17,13 @@
  * @brief System states.
  */
 typedef enum {
-    SYS_STATE_BOOT        = 0x00, /**< Initial state after power-on or reset */
-    SYS_STATE_SELFTEST    = 0x01, /**< Running peripheral self-tests */
-    SYS_STATE_ACTIVE      = 0x02, /**< Normal operation — sensors read, CAN broadcasts active */
+    SYS_STATE_BOOT = 0x00,        /**< Initial state after power-on or reset */
+    SYS_STATE_SELFTEST = 0x01,    /**< Running peripheral self-tests */
+    SYS_STATE_ACTIVE = 0x02,      /**< Normal operation — sensors read, CAN broadcasts active */
     SYS_STATE_MAINTENANCE = 0x03, /**< Authenticated maintenance — config writes allowed */
-    SYS_STATE_SAFE        = 0x04, /**< Safety shutdown — broadcasts stopped, fan at fixed duty */
-    SYS_STATE_STANDBY     = 0x05, /**< Low-power standby, wakeup via NRST */
-    SYS_STATE_FAULT       = 0x06, /**< Unrecoverable fault — auto-reset after timeout */
+    SYS_STATE_SAFE = 0x04,        /**< Safety shutdown — broadcasts stopped, fan at fixed duty */
+    SYS_STATE_STANDBY = 0x05,     /**< Low-power standby, wakeup via NRST */
+    SYS_STATE_FAULT = 0x06,       /**< Unrecoverable fault — auto-reset after timeout */
 } SystemState_t;
 
 /** Timeout before NVIC_SystemReset in FAULT state (ms). */

@@ -12,6 +12,7 @@
  * exit path (`CMD_CLEAR_WATCHDOG` → SELFTEST → ACTIVE or FAULT).
  */
 #include "state_machine.h"
+
 #include "FreeRTOS.h"
 #include "can_tx.h"
 #include "config.h"
@@ -34,10 +35,10 @@
 #define LOG_CODE_STATE_SAFE 0x0009U
 /** @} */
 
-static SystemState_t current_state      = SYS_STATE_BOOT;
-static SystemState_t requested_state    = SYS_STATE_BOOT;
-static bool          transition_pending = false;
-static TickType_t    fault_entry_tick   = 0;
+static SystemState_t current_state = SYS_STATE_BOOT;
+static SystemState_t requested_state = SYS_STATE_BOOT;
+static bool transition_pending = false;
+static TickType_t fault_entry_tick = 0;
 
 /* SAFE_STATE machinery. `watchdog_cleared` is set by
  * state_machine_clear_watchdog() and consumed on the next SAFE tick. */
@@ -50,7 +51,7 @@ static bool watchdog_cleared;
  * @param log_code   Log event code for the transition.
  */
 static void transition_to(SystemState_t new_state, uint32_t log_code) {
-    current_state         = new_state;
+    current_state = new_state;
     g_status.system.state = new_state;
     if (new_state == SYS_STATE_FAULT) {
         fault_entry_tick = xTaskGetTickCount();
@@ -78,10 +79,10 @@ static void enter_safe_state(void) {
     }
 
     uint8_t safe_duty = g_config.fan.safe_state_duty_cycle;
-    fan.set_duty((float)safe_duty);
+    fan.set_duty((float) safe_duty);
     xSemaphoreTake(g_status_fan_mutex, portMAX_DELAY);
     g_status.fan.current_duty_cycle = safe_duty;
-    g_status.fan.pid_active         = false;
+    g_status.fan.pid_active = false;
     xSemaphoreGive(g_status_fan_mutex);
 
     can_tx_broadcast_safe_state();
@@ -91,7 +92,7 @@ static void enter_safe_state(void) {
 }
 
 void state_machine_init(void) {
-    current_state         = SYS_STATE_BOOT;
+    current_state = SYS_STATE_BOOT;
     g_status.system.state = SYS_STATE_BOOT;
     log_write(LOG_LEVEL_INFO, LOG_SOURCE_SYSTEM, LOG_CODE_STATE_BOOT);
     debug_printf("[STATE] BOOT");
@@ -193,13 +194,13 @@ SystemState_t state_machine_get_state(void) { return current_state; }
 
 void state_machine_request_transition(SystemState_t new_state) {
     if (current_state == SYS_STATE_ACTIVE && new_state == SYS_STATE_MAINTENANCE) {
-        requested_state    = new_state;
+        requested_state = new_state;
         transition_pending = true;
     } else if (current_state == SYS_STATE_MAINTENANCE && new_state == SYS_STATE_ACTIVE) {
-        requested_state    = new_state;
+        requested_state = new_state;
         transition_pending = true;
     } else if (current_state == SYS_STATE_ACTIVE && new_state == SYS_STATE_STANDBY) {
-        requested_state    = new_state;
+        requested_state = new_state;
         transition_pending = true;
     }
 }
@@ -216,12 +217,12 @@ uint8_t state_machine_get_fault_countdown_s(void) {
         return 0U;
     }
     TickType_t elapsed_ticks = xTaskGetTickCount() - fault_entry_tick;
-    uint32_t   elapsed_ms    = (uint32_t)elapsed_ticks * 1000U / configTICK_RATE_HZ;
+    uint32_t elapsed_ms = (uint32_t) elapsed_ticks * 1000U / configTICK_RATE_HZ;
     if (elapsed_ms >= FAULT_AUTO_RESET_TIMEOUT_MS) {
         return 0U;
     }
     uint32_t remaining_ms = FAULT_AUTO_RESET_TIMEOUT_MS - elapsed_ms;
-    return (uint8_t)((remaining_ms + 999U) / 1000U);
+    return (uint8_t) ((remaining_ms + 999U) / 1000U);
 }
 
 const char *state_machine_get_state_name(SystemState_t state) {

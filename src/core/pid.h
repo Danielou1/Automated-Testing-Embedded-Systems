@@ -24,7 +24,7 @@ typedef struct {
     float out_max;          /**< Output saturation upper bound */
     float integral;         /**< Accumulated integral term */
     float prev_measurement; /**< Previous measurement for derivative */
-    bool  have_prev;        /**< Guards first-call derivative kick */
+    bool have_prev;         /**< Guards first-call derivative kick */
 } Pid_t;
 
 /**
