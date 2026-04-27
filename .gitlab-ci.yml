@@ -1,0 +1,83 @@
+# WS-REQ-CI-011 - required stages in order
+stages:
+  - lint
+  - build
+  - unit-test-host
+  - unit-test-target
+  - integration-test
+  - system-test
+  - docs
+  - deploy-pages
+
+# WS-REQ-CI-012 - run on every push and every MR targeting default branch
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH
+
+# ---------------------------------------------------------------------------
+# Stage: lint
+# ---------------------------------------------------------------------------
+lint:
+  stage: lint
+  script:
+    - echo "lint stage placeholder"
+
+# ---------------------------------------------------------------------------
+# Stage: build
+# ---------------------------------------------------------------------------
+build:
+  stage: build
+  script:
+    - echo "build stage placeholder"
+
+# ---------------------------------------------------------------------------
+# Stage: unit-test-host
+# ---------------------------------------------------------------------------
+unit-test-host:
+  stage: unit-test-host
+  script:
+    - echo "unit-test-host stage placeholder"
+
+# ---------------------------------------------------------------------------
+# Stage: unit-test-target
+# ---------------------------------------------------------------------------
+unit-test-target:
+  stage: unit-test-target
+  script:
+    - echo "unit-test-target stage placeholder"
+
+# ---------------------------------------------------------------------------
+# Stage: integration-test
+# ---------------------------------------------------------------------------
+integration-test:
+  stage: integration-test
+  script:
+    - echo "integration-test stage placeholder"
+
+# ---------------------------------------------------------------------------
+# Stage: system-test
+# ---------------------------------------------------------------------------
+system-test:
+  stage: system-test
+  script:
+    - echo "system-test stage placeholder"
+
+# ---------------------------------------------------------------------------
+# Stage: docs
+# ---------------------------------------------------------------------------
+docs:
+  stage: docs
+  script:
+    - echo "docs stage placeholder"
+
+# ---------------------------------------------------------------------------
+# Stage: deploy-pages
+# WS-REQ-CI-013 - only runs on default branch
+# ---------------------------------------------------------------------------
+pages:
+  stage: deploy-pages
+  script:
+    - echo "deploy-pages placeholder"
+  rules:
+    - if: $CI_COMMIT_BRANCH == "master"
