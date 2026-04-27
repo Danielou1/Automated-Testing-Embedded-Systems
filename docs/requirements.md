@@ -459,9 +459,18 @@ artifacts it produces.
   and block merge of the MR. The mandatory stages are all stages listed in
   WS-REQ-CI-011 except `deploy-pages`, which SHALL run only on the
   default branch.
-- **WS-REQ-CI-014** — Host-only stages (`lint`, `build`, `unit-test-host`,
-  `integration-test`, `docs`) SHALL complete within 10 minutes with a
-  cold cache and within 3 minutes with a warm cache.
+- **WS-REQ-CI-014** — The host-only stages (`lint`, `build`,
+  `unit-test-host`, `integration-test`, `docs`) SHALL complete within
+  10 minutes with a cold cache and within 3 minutes with a warm cache.
+  Both budgets are aggregate wall-clock times measured across all
+  host-only stages of a single pipeline run, from the start of the first
+  host-only stage to the end of the last. A **cold-cache** run is one in
+  which no reusable artifacts from prior pipeline runs are available —
+  applies to the first pipeline run, the first run after a cache
+  invalidation, and any run on a freshly provisioned runner. A
+  **warm-cache** run is one in which artifacts from earlier pipeline
+  runs are still available to the job and inputs that have not changed
+  since the cached run do not cause rework.
 - **WS-REQ-CI-015** — Pipeline runs SHALL leave the group's hardware in a
   usable state. If a job enters a failing state that leaves the board in
   STANDBY, SAFE, a corrupted-flash condition, or a stalled fan, the
