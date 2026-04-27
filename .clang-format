@@ -1,0 +1,37 @@
+# WS-REQ-LNT-010
+BasedOnStyle: LLVM
+Language: Cpp
+
+# WS-REQ-LNT-011
+IndentWidth: 4
+UseTab: Never
+TabWidth: 4
+
+# WS-REQ-LNT-012
+ColumnLimit: 120
+
+# WS-REQ-LNT-013 - K&R brace style
+BreakBeforeBraces: Attach
+
+# WS-REQ-LNT-014
+PointerAlignment: Right
+
+# WS-REQ-LNT-015
+InsertBraces: true
+
+# WS-REQ-LNT-016 - sorted includes, blank line between system and project
+SortIncludes: CaseSensitive
+IncludeBlocks: Regroup
+IncludeCategories:
+  - Regex: '^<.*>'
+    Priority: 2
+    SortPriority: 2
+  - Regex: '^".*"'
+    Priority: 1
+    SortPriority: 1
+
+# WS-REQ-LNT-017
+SpaceAfterCStyleCast: true
+
+# WS-REQ-LNT-019
+InsertNewlineAtEOF: true
