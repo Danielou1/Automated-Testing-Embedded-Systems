@@ -29,36 +29,36 @@
 
 /* ---- Oscillator values -------------------------------------------------- */
 #if !defined(HSE_VALUE)
-#define HSE_VALUE ((uint32_t)8000000U) /* 8 MHz crystal on Discovery board */
+#define HSE_VALUE ((uint32_t) 8000000U) /* 8 MHz crystal on Discovery board */
 #endif
 
 #if !defined(HSE_STARTUP_TIMEOUT)
-#define HSE_STARTUP_TIMEOUT ((uint32_t)100U) /* ms */
+#define HSE_STARTUP_TIMEOUT ((uint32_t) 100U) /* ms */
 #endif
 
 #if !defined(HSI_VALUE)
-#define HSI_VALUE ((uint32_t)16000000U) /* 16 MHz internal RC */
+#define HSI_VALUE ((uint32_t) 16000000U) /* 16 MHz internal RC */
 #endif
 
 #if !defined(LSI_VALUE)
-#define LSI_VALUE ((uint32_t)32000U)
+#define LSI_VALUE ((uint32_t) 32000U)
 #endif
 
 #if !defined(LSE_VALUE)
-#define LSE_VALUE ((uint32_t)32768U)
+#define LSE_VALUE ((uint32_t) 32768U)
 #endif
 
 #if !defined(LSE_STARTUP_TIMEOUT)
-#define LSE_STARTUP_TIMEOUT ((uint32_t)5000U)
+#define LSE_STARTUP_TIMEOUT ((uint32_t) 5000U)
 #endif
 
 #if !defined(EXTERNAL_CLOCK_VALUE)
-#define EXTERNAL_CLOCK_VALUE ((uint32_t)12288000U)
+#define EXTERNAL_CLOCK_VALUE ((uint32_t) 12288000U)
 #endif
 
 /* ---- System configuration ----------------------------------------------- */
-#define VDD_VALUE ((uint32_t)3300U) /* mV */
-#define TICK_INT_PRIORITY ((uint32_t)0x0FU)
+#define VDD_VALUE ((uint32_t) 3300U) /* mV */
+#define TICK_INT_PRIORITY ((uint32_t) 0x0FU)
 #define USE_RTOS 0U
 #define PREFETCH_ENABLE 1U
 #define INSTRUCTION_CACHE_ENABLE 1U
@@ -148,10 +148,10 @@
 /* ---- Assert macro ------------------------------------------------------- */
 /* #define USE_FULL_ASSERT  1U */
 #ifdef USE_FULL_ASSERT
-#define assert_param(expr) ((expr) ? (void)0U : assert_failed((uint8_t *)__FILE__, __LINE__))
+#define assert_param(expr) ((expr) ? (void) 0U : assert_failed((uint8_t *) __FILE__, __LINE__))
 void assert_failed(uint8_t *file, uint32_t line);
 #else
-#define assert_param(expr) ((void)0U)
+#define assert_param(expr) ((void) 0U)
 #endif
 
 #endif /* STM32F4XX_HAL_CONF_H */

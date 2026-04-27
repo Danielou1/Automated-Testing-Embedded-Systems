@@ -57,15 +57,15 @@
  * @brief Status identifier for CMD_READ_STATUS queries.
  */
 typedef enum {
-    STATUS_ID_SYSTEM_STATE      = 0x00, /**< Current SystemState_t */
+    STATUS_ID_SYSTEM_STATE = 0x00,      /**< Current SystemState_t */
     STATUS_ID_LAST_RESET_REASON = 0x02, /**< Last ResetReason_t */
-    STATUS_ID_CONFIG_SOURCE     = 0x03, /**< ConfigSource_t */
-    STATUS_ID_UPTIME            = 0x04, /**< System uptime in seconds */
-    STATUS_ID_BME280            = 0x10, /**< BME280 sensor status */
-    STATUS_ID_GYRO              = 0x20, /**< Gyroscope status */
-    STATUS_ID_FAN               = 0x30, /**< Fan status */
-    STATUS_ID_FLASH             = 0x50, /**< Flash status */
-    STATUS_ID_LOG               = 0x60, /**< Log entry count */
+    STATUS_ID_CONFIG_SOURCE = 0x03,     /**< ConfigSource_t */
+    STATUS_ID_UPTIME = 0x04,            /**< System uptime in seconds */
+    STATUS_ID_BME280 = 0x10,            /**< BME280 sensor status */
+    STATUS_ID_GYRO = 0x20,              /**< Gyroscope status */
+    STATUS_ID_FAN = 0x30,               /**< Fan status */
+    STATUS_ID_FLASH = 0x50,             /**< Flash status */
+    STATUS_ID_LOG = 0x60,               /**< Log entry count */
 } StatusId_t;
 
 /* ---- Config sub-IDs (byte 0 of CMD_READ_CONFIG / RESP_CONFIG) ----------- */
@@ -74,17 +74,17 @@ typedef enum {
  * @brief Config identifier for CMD_READ_CONFIG queries.
  */
 typedef enum {
-    CONFIG_ID_BME280_INTERVAL    = 0x00, /**< BME280 sample interval (ms) */
-    CONFIG_ID_BME280_TEMP_HIGH   = 0x01, /**< BME280 temp threshold high */
-    CONFIG_ID_BME280_HUM_HIGH    = 0x02, /**< BME280 humidity threshold high */
-    CONFIG_ID_BME280_PRES_LOW    = 0x03, /**< BME280 pressure threshold low */
-    CONFIG_ID_GYRO_INTERVAL      = 0x10, /**< Gyro sample interval (ms) */
-    CONFIG_ID_GYRO_SHOCK_THRESH  = 0x11, /**< Gyro shock threshold (dps) */
-    CONFIG_ID_FAN_TARGET_RPM     = 0x20, /**< Fan target RPM */
-    CONFIG_ID_FAN_PID_KP         = 0x21, /**< Fan PID Kp */
-    CONFIG_ID_FAN_PID_KI         = 0x22, /**< Fan PID Ki */
-    CONFIG_ID_FAN_PID_KD         = 0x23, /**< Fan PID Kd */
-    CONFIG_ID_FAN_SAFE_DUTY      = 0x26, /**< Fan safe-state duty cycle */
+    CONFIG_ID_BME280_INTERVAL = 0x00,    /**< BME280 sample interval (ms) */
+    CONFIG_ID_BME280_TEMP_HIGH = 0x01,   /**< BME280 temp threshold high */
+    CONFIG_ID_BME280_HUM_HIGH = 0x02,    /**< BME280 humidity threshold high */
+    CONFIG_ID_BME280_PRES_LOW = 0x03,    /**< BME280 pressure threshold low */
+    CONFIG_ID_GYRO_INTERVAL = 0x10,      /**< Gyro sample interval (ms) */
+    CONFIG_ID_GYRO_SHOCK_THRESH = 0x11,  /**< Gyro shock threshold (dps) */
+    CONFIG_ID_FAN_TARGET_RPM = 0x20,     /**< Fan target RPM */
+    CONFIG_ID_FAN_PID_KP = 0x21,         /**< Fan PID Kp */
+    CONFIG_ID_FAN_PID_KI = 0x22,         /**< Fan PID Ki */
+    CONFIG_ID_FAN_PID_KD = 0x23,         /**< Fan PID Kd */
+    CONFIG_ID_FAN_SAFE_DUTY = 0x26,      /**< Fan safe-state duty cycle */
     CONFIG_ID_FLASH_LOG_INTERVAL = 0x30, /**< Flash log interval (s) */
 } ConfigId_t;
 

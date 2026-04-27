@@ -41,13 +41,13 @@ void debug_uart_send(const char *buf, uint16_t len);
 #define debug_printf(fmt, ...)                                                                                         \
     do {                                                                                                               \
         char _dbg_buf[128];                                                                                            \
-        int  _dbg_n = snprintf(_dbg_buf, sizeof(_dbg_buf), fmt "\r\n", ##__VA_ARGS__);                                 \
+        int _dbg_n = snprintf(_dbg_buf, sizeof(_dbg_buf), fmt "\r\n", ##__VA_ARGS__);                                  \
         if (_dbg_n > 0) {                                                                                              \
-            debug_uart_send(_dbg_buf, (uint16_t)_dbg_n);                                                               \
+            debug_uart_send(_dbg_buf, (uint16_t) _dbg_n);                                                              \
         }                                                                                                              \
     } while (0)
 #else
-#define debug_printf(fmt, ...) ((void)0)
+#define debug_printf(fmt, ...) ((void) 0)
 #endif
 
 #endif /* CORE_DEBUG_H */

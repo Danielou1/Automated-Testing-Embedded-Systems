@@ -47,7 +47,7 @@ static TIM_HandleTypeDef htim2_tacho;
 
 static volatile uint32_t tacho_last_capture_us;
 static volatile uint32_t tacho_delta_us;
-static volatile bool     tacho_have_edge;
+static volatile bool tacho_have_edge;
 static volatile uint32_t tacho_last_edge_tick;
 
 /* ---- Internal helpers --------------------------------------------------- */
@@ -57,28 +57,28 @@ static bool pwm_init(void) {
     __HAL_RCC_TIM3_CLK_ENABLE();
 
     GPIO_InitTypeDef gpio = {0};
-    gpio.Pin              = GPIO_PIN_4;
-    gpio.Mode             = GPIO_MODE_AF_OD;
-    gpio.Pull             = GPIO_NOPULL;
-    gpio.Speed            = GPIO_SPEED_FREQ_LOW;
-    gpio.Alternate        = GPIO_AF2_TIM3;
+    gpio.Pin = GPIO_PIN_4;
+    gpio.Mode = GPIO_MODE_AF_OD;
+    gpio.Pull = GPIO_NOPULL;
+    gpio.Speed = GPIO_SPEED_FREQ_LOW;
+    gpio.Alternate = GPIO_AF2_TIM3;
     HAL_GPIO_Init(GPIOB, &gpio);
 
-    htim3_pwm.Instance               = TIM3;
-    htim3_pwm.Init.Prescaler         = FAN_PWM_PSC;
-    htim3_pwm.Init.CounterMode       = TIM_COUNTERMODE_UP;
-    htim3_pwm.Init.Period            = FAN_PWM_ARR;
-    htim3_pwm.Init.ClockDivision     = TIM_CLOCKDIVISION_DIV1;
+    htim3_pwm.Instance = TIM3;
+    htim3_pwm.Init.Prescaler = FAN_PWM_PSC;
+    htim3_pwm.Init.CounterMode = TIM_COUNTERMODE_UP;
+    htim3_pwm.Init.Period = FAN_PWM_ARR;
+    htim3_pwm.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
     htim3_pwm.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_ENABLE;
     if (HAL_TIM_PWM_Init(&htim3_pwm) != HAL_OK) {
         return false;
     }
 
     TIM_OC_InitTypeDef oc = {0};
-    oc.OCMode             = TIM_OCMODE_PWM1;
-    oc.Pulse              = 0;
-    oc.OCPolarity         = TIM_OCPOLARITY_HIGH;
-    oc.OCFastMode         = TIM_OCFAST_DISABLE;
+    oc.OCMode = TIM_OCMODE_PWM1;
+    oc.Pulse = 0;
+    oc.OCPolarity = TIM_OCPOLARITY_HIGH;
+    oc.OCFastMode = TIM_OCFAST_DISABLE;
     if (HAL_TIM_PWM_ConfigChannel(&htim3_pwm, &oc, TIM_CHANNEL_1) != HAL_OK) {
         return false;
     }
@@ -91,28 +91,28 @@ static bool tacho_init(void) {
     __HAL_RCC_TIM2_CLK_ENABLE();
 
     GPIO_InitTypeDef gpio = {0};
-    gpio.Pin              = GPIO_PIN_5;
-    gpio.Mode             = GPIO_MODE_AF_PP;
-    gpio.Pull             = GPIO_PULLUP;
-    gpio.Speed            = GPIO_SPEED_FREQ_LOW;
-    gpio.Alternate        = GPIO_AF1_TIM2;
+    gpio.Pin = GPIO_PIN_5;
+    gpio.Mode = GPIO_MODE_AF_PP;
+    gpio.Pull = GPIO_PULLUP;
+    gpio.Speed = GPIO_SPEED_FREQ_LOW;
+    gpio.Alternate = GPIO_AF1_TIM2;
     HAL_GPIO_Init(GPIOA, &gpio);
 
-    htim2_tacho.Instance               = TIM2;
-    htim2_tacho.Init.Prescaler         = FAN_TACHO_PSC;
-    htim2_tacho.Init.CounterMode       = TIM_COUNTERMODE_UP;
-    htim2_tacho.Init.Period            = 0xFFFFFFFFU;
-    htim2_tacho.Init.ClockDivision     = TIM_CLOCKDIVISION_DIV1;
+    htim2_tacho.Instance = TIM2;
+    htim2_tacho.Init.Prescaler = FAN_TACHO_PSC;
+    htim2_tacho.Init.CounterMode = TIM_COUNTERMODE_UP;
+    htim2_tacho.Init.Period = 0xFFFFFFFFU;
+    htim2_tacho.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
     htim2_tacho.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_DISABLE;
     if (HAL_TIM_IC_Init(&htim2_tacho) != HAL_OK) {
         return false;
     }
 
     TIM_IC_InitTypeDef ic = {0};
-    ic.ICPolarity         = TIM_ICPOLARITY_RISING;
-    ic.ICSelection        = TIM_ICSELECTION_DIRECTTI;
-    ic.ICPrescaler        = TIM_ICPSC_DIV1;
-    ic.ICFilter           = 0x0F;
+    ic.ICPolarity = TIM_ICPOLARITY_RISING;
+    ic.ICSelection = TIM_ICSELECTION_DIRECTTI;
+    ic.ICPrescaler = TIM_ICPSC_DIV1;
+    ic.ICFilter = 0x0F;
     if (HAL_TIM_IC_ConfigChannel(&htim2_tacho, &ic, TIM_CHANNEL_1) != HAL_OK) {
         return false;
     }
@@ -127,9 +127,9 @@ static bool tacho_init(void) {
 
 static bool fan_driver_init(void) {
     tacho_last_capture_us = 0;
-    tacho_delta_us        = 0;
-    tacho_have_edge       = false;
-    tacho_last_edge_tick  = 0;
+    tacho_delta_us = 0;
+    tacho_have_edge = false;
+    tacho_last_edge_tick = 0;
 
     if (!pwm_init()) {
         return false;
@@ -146,7 +146,7 @@ static void fan_set_duty(float pct) {
     }
     /* Scale against the full ARR to preserve all 1200 PWM steps; the PID's
      * percent output carries sub-percent resolution that we want to honour. */
-    uint32_t pulse = (uint32_t)lroundf(pct * ((float)(FAN_PWM_ARR + 1U) / 100.0f));
+    uint32_t pulse = (uint32_t) lroundf(pct * ((float) (FAN_PWM_ARR + 1U) / 100.0f));
     if (pulse > FAN_PWM_ARR + 1U) {
         pulse = FAN_PWM_ARR + 1U;
     }
@@ -175,19 +175,19 @@ static uint16_t fan_get_rpm(void) {
     if (rpm > 0xFFFFU) {
         rpm = 0xFFFFU;
     }
-    return (uint16_t)rpm;
+    return (uint16_t) rpm;
 }
 
 static void fan_reset_tacho(void) {
-    tacho_have_edge      = false;
-    tacho_delta_us       = 0;
+    tacho_have_edge = false;
+    tacho_delta_us = 0;
     tacho_last_edge_tick = HAL_GetTick();
 }
 
 FanInterface_t fan = {
-    .init        = fan_driver_init,
-    .set_duty    = fan_set_duty,
-    .get_rpm     = fan_get_rpm,
+    .init = fan_driver_init,
+    .set_duty = fan_set_duty,
+    .get_rpm = fan_get_rpm,
     .reset_tacho = fan_reset_tacho,
 };
 
@@ -217,6 +217,6 @@ void HAL_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim) {
         tacho_delta_us = delta;
     }
     tacho_last_capture_us = capture;
-    tacho_have_edge       = true;
-    tacho_last_edge_tick  = HAL_GetTick();
+    tacho_have_edge = true;
+    tacho_last_edge_tick = HAL_GetTick();
 }
