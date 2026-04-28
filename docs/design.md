@@ -29,7 +29,7 @@ Observable behaviour is exposed exclusively through:
 - The **SWD** debug interface (for invasive inspection with a debugger).
 
 CAN is the only programmable observation channel. The firmware does not
-emit a debug UART in the delivered build.
+emit debug UART output in the delivered build.
 
 ---
 
