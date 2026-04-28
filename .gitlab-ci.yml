@@ -30,6 +30,12 @@ clang-tidy:
   stage: lint
   tags: [host]
   timeout: 10 minutes
+  cache:
+    key:
+      files:
+        - cmake/dependencies.cmake
+    paths:
+      - build/lint/
   script:
     - cmake -DCMAKE_TOOLCHAIN_FILE=cmake/stm32f429.cmake -DBUILD_CONFIG=DEBUG -B build/lint -S .
     - |
