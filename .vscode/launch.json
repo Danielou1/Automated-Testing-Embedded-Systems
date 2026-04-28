@@ -2,6 +2,22 @@
     "version": "0.2.0",
     "configurations": [
         {
+            "cwd": "${workspaceRoot}",
+            "executable": "${workspaceFolder}/build/debug/weather_station",
+            "name": "remote: Debug STM32F429",
+            "request": "launch",
+            "type": "cortex-debug",
+            "gdbPath": "gdb-multiarch",
+            "servertype": "external",
+            "gdbTarget": "10.20.5.118:3333",
+            "device": "STM32F429ZI",
+            "interface": "swd",
+            "configFiles": [],
+            "searchDir": [],
+            "runToEntryPoint": "main",
+            "showDevDebugOutput": "raw"
+        },
+        {
             "name": "remote: (gdb) Launch system_states_and_transitions.bin",
             "type": "cppdbg",
             "request": "launch",

@@ -1,0 +1,1 @@
+openocd -f interface/stlink.cfg -f target/stm32f4x.cfg -c "bindto 0.0.0.0" -c "gdb_port 3333"
