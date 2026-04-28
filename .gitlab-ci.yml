@@ -1,3 +1,6 @@
+# WS-REQ-CI-016 Secrets SHALL be provided via GitLab CI variables or an equivalent out-of-band mechanism.
+variables: {}
+
 # WS-REQ-CI-011 - required stages in order
 stages:
   - lint
@@ -18,6 +21,7 @@ workflow:
 # ---------------------------------------------------------------------------
 # Stage: lint
 # ---------------------------------------------------------------------------
+
 # WS-REQ-LNT-020 - clang-format over all files under src/
 clang-format:
   stage: lint
@@ -30,6 +34,10 @@ clang-tidy:
   script:
     - cmake -DCMAKE_TOOLCHAIN_FILE=cmake/stm32f429.cmake -DBUILD_CONFIG=DEBUG -B build/lint -S .
     - find src/ -name '*.c' | xargs clang-tidy -p build/lint
+
+    # (DEBUG OPTION - safe environment inspection, optional)
+    - set +x
+    - printenv | sed 's/=.*/=***MASKED***/'
 
 # ---------------------------------------------------------------------------
 # Stage: build
@@ -69,7 +77,13 @@ integration-test:
 system-test:
   stage: system-test
   script:
+    - test -n "$MAINTENANCE_SECRET"
+    - test -n "$OPENOCD_PASSWORD"
     - echo "system-test stage placeholder"
+
+    # (DEBUG OPTION - safe environment inspection, optional)
+    - set +x
+    - printenv | sed 's/=.*/=***MASKED***/'
 
 # ---------------------------------------------------------------------------
 # Stage: docs
