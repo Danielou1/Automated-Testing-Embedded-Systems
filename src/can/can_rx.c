@@ -20,9 +20,9 @@ static TaskHandle_t rx_task;
 
 /** @name Maintenance challenge state */
 /** @{ */
-static uint32_t maint_challenge;       /**< Current challenge value */
-static bool     maint_challenge_valid; /**< true if a challenge is pending */
-static uint32_t maint_challenge_tick;  /**< Tick count when challenge was issued */
+static uint32_t maint_challenge;      /**< Current challenge value */
+static bool maint_challenge_valid;    /**< true if a challenge is pending */
+static uint32_t maint_challenge_tick; /**< Tick count when challenge was issued */
 /** @} */
 
 /* ---- Response helpers --------------------------------------------------- */
@@ -36,14 +36,14 @@ static uint32_t maint_challenge_tick;  /**< Tick count when challenge was issued
  */
 static void send_response(uint32_t id, const uint8_t *payload, uint8_t dlc) {
     CAN_TxHeaderTypeDef header = {0};
-    header.StdId               = id;
-    header.IDE                 = CAN_ID_STD;
-    header.RTR                 = CAN_RTR_DATA;
-    header.DLC                 = dlc;
-    header.TransmitGlobalTime  = DISABLE;
+    header.StdId = id;
+    header.IDE = CAN_ID_STD;
+    header.RTR = CAN_RTR_DATA;
+    header.DLC = dlc;
+    header.TransmitGlobalTime = DISABLE;
 
     uint32_t mailbox;
-    HAL_CAN_AddTxMessage(&g_hcan1, &header, (uint8_t *)payload, &mailbox);
+    HAL_CAN_AddTxMessage(&g_hcan1, &header, (uint8_t *) payload, &mailbox);
 }
 
 /* ---- Status query handler ----------------------------------------------- */
@@ -60,23 +60,23 @@ static void handle_read_status(const uint8_t *rx_data, uint8_t dlc) {
     }
 
     uint8_t status_id = rx_data[0];
-    uint8_t resp[8]   = {0};
-    resp[0]           = status_id;
+    uint8_t resp[8] = {0};
+    resp[0] = status_id;
 
     debug_printf("[CAN] rx status_id=0x%02x", status_id);
 
     /* Per status.h @ref status_locking: system.* and log.entry_count are
      * atomic scalars read lock-free. Grouped sections take their section
      * mutex for the duration of the coherent read. */
-    switch ((StatusId_t)status_id) {
+    switch ((StatusId_t) status_id) {
     case STATUS_ID_SYSTEM_STATE:
-        resp[1] = (uint8_t)g_status.system.state;
+        resp[1] = (uint8_t) g_status.system.state;
         break;
     case STATUS_ID_LAST_RESET_REASON:
-        resp[1] = (uint8_t)g_status.system.last_reset_reason;
+        resp[1] = (uint8_t) g_status.system.last_reset_reason;
         break;
     case STATUS_ID_CONFIG_SOURCE:
-        resp[1] = (uint8_t)g_status.system.config_source;
+        resp[1] = (uint8_t) g_status.system.config_source;
         break;
     case STATUS_ID_UPTIME: {
         uint32_t uptime = g_status.system.uptime_s;
@@ -135,14 +135,14 @@ static void handle_read_config(const uint8_t *rx_data, uint8_t dlc) {
     }
 
     uint8_t config_id = rx_data[0];
-    uint8_t resp[8]   = {0};
-    resp[0]           = config_id;
+    uint8_t resp[8] = {0};
+    resp[0] = config_id;
 
     debug_printf("[CAN] rx config_id=0x%02x", config_id);
 
     xSemaphoreTake(g_config_mutex, portMAX_DELAY);
 
-    switch ((ConfigId_t)config_id) {
+    switch ((ConfigId_t) config_id) {
     case CONFIG_ID_BME280_INTERVAL:
         memcpy(&resp[1], &g_config.bme280.sample_interval_ms, sizeof(uint16_t));
         break;
@@ -211,9 +211,9 @@ static void handle_get_log_entry(const uint8_t *rx_data, uint8_t dlc) {
 
     /* Response: level(1) + source(1) + code(1) + seq(4) = 7 bytes + padding */
     uint8_t resp[8] = {0};
-    resp[0]         = (uint8_t)entry.level;
-    resp[1]         = (uint8_t)entry.source;
-    resp[2]         = (uint8_t)entry.code;
+    resp[0] = (uint8_t) entry.level;
+    resp[1] = (uint8_t) entry.source;
+    resp[2] = (uint8_t) entry.code;
     memcpy(&resp[3], &entry.timestamp_seq, sizeof(uint32_t));
 
     send_response(CAN_ID_RESP_LOG_ENTRY, resp, 8);
@@ -238,9 +238,9 @@ static void handle_enter_maint(void) {
         return;
     }
 
-    maint_challenge       = challenge;
+    maint_challenge = challenge;
     maint_challenge_valid = true;
-    maint_challenge_tick  = xTaskGetTickCount();
+    maint_challenge_tick = xTaskGetTickCount();
 
     uint8_t resp[8] = {0};
     memcpy(&resp[0], &challenge, sizeof(uint32_t));
@@ -259,9 +259,9 @@ static void handle_auth_maint(const uint8_t *rx_data, uint8_t dlc) {
     }
 
     /* Invalidate challenge regardless of outcome */
-    bool     valid        = maint_challenge_valid;
-    uint32_t challenge    = maint_challenge;
-    uint32_t issued_at    = maint_challenge_tick;
+    bool valid = maint_challenge_valid;
+    uint32_t challenge = maint_challenge;
+    uint32_t issued_at = maint_challenge_tick;
     maint_challenge_valid = false;
 
     uint32_t response = 0;
@@ -355,9 +355,9 @@ static void handle_write_config(const uint8_t *rx_data, uint8_t dlc) {
     uint8_t config_id = rx_data[0];
     debug_printf("[CAN] rx write_config id=0x%02x", config_id);
 
-    void   *field_ptr  = NULL;
+    void *field_ptr = NULL;
     uint8_t field_size = 0;
-    if (!config_get_descriptor((ConfigId_t)config_id, &field_ptr, &field_size)) {
+    if (!config_get_descriptor((ConfigId_t) config_id, &field_ptr, &field_size)) {
         return;
     }
 
@@ -391,7 +391,7 @@ void can_rx_notify(void) {
 
 void can_rx_handle(void) {
     CAN_RxHeaderTypeDef header;
-    uint8_t             data[8];
+    uint8_t data[8];
 
     if (HAL_CAN_GetRxMessage(&g_hcan1, CAN_RX_FIFO0, &header, data) == HAL_OK) {
         switch (header.StdId) {

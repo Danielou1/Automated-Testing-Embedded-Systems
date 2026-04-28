@@ -4,6 +4,7 @@
  * @ingroup core
  */
 #include "rng.h"
+
 #include "stm32f4xx_hal.h"
 
 static RNG_HandleTypeDef hrng;
@@ -14,7 +15,7 @@ static RNG_HandleTypeDef hrng;
  * @param hrng_param  RNG handle (unused, single instance).
  */
 void HAL_RNG_MspInit(RNG_HandleTypeDef *hrng_param) {
-    (void)hrng_param;
+    (void) hrng_param;
     __HAL_RCC_RNG_CLK_ENABLE();
 }
 
