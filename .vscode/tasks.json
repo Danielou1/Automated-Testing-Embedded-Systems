@@ -5,7 +5,9 @@
             "label": "Build Debug",
             "type": "shell",
             "command": "./scripts/build.sh",
-            "args": ["debug"],
+            "args": [
+                "debug"
+            ],
             "group": {
                 "kind": "build",
                 "isDefault": true
@@ -16,7 +18,9 @@
             "label": "Build Release",
             "type": "shell",
             "command": "./scripts/build.sh",
-            "args": ["release"],
+            "args": [
+                "release"
+            ],
             "group": "build",
             "problemMatcher": "$gcc"
         },
@@ -24,34 +28,73 @@
             "label": "Flash Debug",
             "type": "shell",
             "command": "./scripts/flash.sh",
-            "args": ["debug"],
+            "args": [
+                "debug"
+            ],
             "problemMatcher": "$gcc"
         },
         {
             "label": "Flash Release",
             "type": "shell",
             "command": "./scripts/flash.sh",
-            "args": ["release"],
+            "args": [
+                "release"
+            ],
             "problemMatcher": "$gcc"
         },
         {
-            "label": "transfer files",
+            "label": "transfer_files",
             "type": "shell",
-            "command": "./scripts/transfer_files.sh",
+            "command": "${cwd}/scripts/transfer_files.sh",
+            "args": [
+                "-h",
+                "astfes-pc",
+                "-p",
+                "2222"
+            ]
+        },
+        {
+            "label": "remote: docker_dumpster_generator",
+            "type": "shell",
+            "command": "${cwd}/scripts/docker/remote_docker_dumpster_generator.sh",
             "args": []
         },
         {
-            "label": "transfer files",
+            "label": "remote: docker_dumpster_extinguisher",
             "type": "shell",
-            "command": "./scripts/transfer_files.sh",
+            "command": "${cwd}/scripts/docker/remote_docker_dumpster_extinguisher.sh",
             "args": []
         },
         {
-            "label": "Flash Release",
+            "label": "generate makefiles tests",
             "type": "shell",
-            "command": "./scripts/flash.sh",
-            "args": ["release"],
-            "problemMatcher": "$gcc"
+            "command": "cmake",
+            "args": [
+                "-B",
+                "${cwd}/build/test",
+                "-S",
+                "test",
+                "-DCMAKE_BUILD_TYPE:STRING=Debug",
+                "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON"
+            ]
+        },
+        {
+            "label": "delete tests",
+            "type": "shell",
+            "command": "rm",
+            "args": [
+                "-r",
+                "build/test"
+            ]
+        },
+        {
+            "label": "build tests",
+            "type": "shell",
+            "command": "cmake",
+            "args": [
+                "--build",
+                "${cwd}/build/test"
+            ]
         }
     ]
 }
