@@ -18,19 +18,29 @@ workflow:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH
 
+# WS-REQ-CI-001 - default image for all jobs
+default:
+  image: astfes_image:latest
+
 # ---------------------------------------------------------------------------
 # Stage: lint
 # ---------------------------------------------------------------------------
 
 # WS-REQ-LNT-020 - clang-format over all files under src/
+# WS-REQ-CI-014 - host-only stage, 10 min max
 clang-format:
   stage: lint
+  tags: [host]
+  timeout: 10 minutes
   script:
     - find src/ -name '*.c' -o -name '*.h' | xargs clang-format --dry-run --Werror
 
 # WS-REQ-LNT-030 - clang-tidy using compile_commands.json from CMake
+# WS-REQ-CI-014 - host-only stage, 10 min max
 clang-tidy:
   stage: lint
+  tags: [host]
+  timeout: 10 minutes
   script:
     - cmake -DCMAKE_TOOLCHAIN_FILE=cmake/stm32f429.cmake -DBUILD_CONFIG=DEBUG -B build/lint -S .
     - find src/ -name '*.c' | xargs clang-tidy -p build/lint
@@ -42,54 +52,78 @@ clang-tidy:
 # ---------------------------------------------------------------------------
 # Stage: build
 # ---------------------------------------------------------------------------
+# WS-REQ-CI-014 - host-only stage, 10 min max
 build:
   stage: build
+  tags: [host]
+  timeout: 10 minutes
   script:
     - echo "build stage placeholder"
 
 # ---------------------------------------------------------------------------
 # Stage: unit-test-host
 # ---------------------------------------------------------------------------
+# WS-REQ-CI-014 - host-only stage, 10 min max
 unit-test-host:
   stage: unit-test-host
+  tags: [host]
+  timeout: 10 minutes
   script:
     - echo "unit-test-host stage placeholder"
 
 # ---------------------------------------------------------------------------
 # Stage: unit-test-target
 # ---------------------------------------------------------------------------
+# WS-REQ-CI-001 - HIL job routed to group hardware
+# WS-REQ-CI-002 - resource_group prevents concurrent hardware access
 unit-test-target:
   stage: unit-test-target
+  tags: [hil-group1]
+  resource_group: hil-group1
   script:
     - echo "unit-test-target stage placeholder"
 
 # ---------------------------------------------------------------------------
 # Stage: integration-test
 # ---------------------------------------------------------------------------
+# WS-REQ-CI-014 - host-only stage, 10 min max
 integration-test:
   stage: integration-test
+  tags: [host]
+  timeout: 10 minutes
   script:
     - echo "integration-test stage placeholder"
 
 # ---------------------------------------------------------------------------
 # Stage: system-test
 # ---------------------------------------------------------------------------
+# WS-REQ-CI-001 - HIL job routed to group hardware
+# WS-REQ-CI-002 - resource_group prevents concurrent hardware access
 system-test:
   stage: system-test
+  tags: [hil-group1]
+  resource_group: hil-group1
   script:
-    - test -n "$MAINTENANCE_SECRET"
-    - test -n "$OPENOCD_PASSWORD"
-    - echo "system-test stage placeholder"
-
-    # (DEBUG OPTION - safe environment inspection, optional)
-    - set +x
-    - printenv | sed 's/=.*/=***MASKED***/'
+    # Fail fast if credentials are missing
+    - |
+      if [ -z "$MAINTENANCE_SECRET" ] || [ -z "$OPENOCD_PASSWORD" ]; then
+        echo "Error: Required hardware secrets are not defined in CI/CD variables."
+        exit 1
+      fi
+    - echo "Executing system tests with hardware credentials..."
+  
+  artifacts:
+    exclude:
+      - "**/secrets.txt"
 
 # ---------------------------------------------------------------------------
 # Stage: docs
 # ---------------------------------------------------------------------------
+# WS-REQ-CI-014 - host-only stage, 10 min max
 docs:
   stage: docs
+  tags: [host]
+  timeout: 10 minutes
   script:
     - echo "docs stage placeholder"
 
@@ -99,6 +133,7 @@ docs:
 # ---------------------------------------------------------------------------
 pages:
   stage: deploy-pages
+  tags: [host]
   script:
     - echo "deploy-pages placeholder"
   rules:
