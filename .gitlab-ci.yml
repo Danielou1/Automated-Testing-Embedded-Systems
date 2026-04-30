@@ -67,13 +67,23 @@ build:
 # ---------------------------------------------------------------------------
 # Stage: unit-test-host
 # ---------------------------------------------------------------------------
-# WS-REQ-CI-014 - host-only stage, 10 min max
+# WS-REQ-CI-014  - host-only stage, 10 min max
+# WS-REQ-UT-010  - host build configuration
+# WS-REQ-UT-031  - Unity test framework
+# WS-REQ-RPT-010 - JUnit XML for GitLab test report UI
 unit-test-host:
   stage: unit-test-host
   tags: [host]
   timeout: 10 minutes
   script:
-    - echo "unit-test-host stage placeholder"
+    - cmake -B build/tests -S . -DBUILD_UNIT_TESTING=ON
+    - cmake --build build/tests
+    - ctest --test-dir build/tests --output-on-failure --output-junit junit.xml
+  artifacts:
+    when: always
+    reports:
+      junit: build/tests/junit.xml
+    expire_in: 30 days
 
 # ---------------------------------------------------------------------------
 # Stage: unit-test-target
