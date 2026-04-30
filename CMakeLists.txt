@@ -57,17 +57,17 @@ option(BUILD_UNIT_TESTING "Build unit tests" OFF)
 # Flag to enable coverage
 option(ENABLE_COVERAGE "Enable coverage instrumentation" OFF)
 
-# Enable Coverage if flag is set
-if(ENABLE_COVERAGE)
-    if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-        add_compile_options(-O0 -g --coverage)
-        add_link_options(--coverage)
-    else()
-        message(FATAL_ERROR "Coverage only supported with GCC/Clang")
-    endif()
-endif()
-
 if(BUILD_UNIT_TESTING)
+    # Enable Coverage if flag is set
+    if(ENABLE_COVERAGE)
+        if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+            add_compile_options(-O0 -g --coverage)
+            add_link_options(--coverage)
+        else()
+            message(FATAL_ERROR "Coverage only supported with GCC/Clang")
+        endif()
+    endif()
+
     # Build unit tests
     message(STATUS "Building tests (BUILD_UNIT_TESTING=ON)")
     enable_testing()
