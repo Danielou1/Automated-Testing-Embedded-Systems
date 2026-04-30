@@ -1,10 +1,10 @@
-# WS-REQ-CI-016 Secrets SHALL be provided via GitLab CI variables or an equivalent out-of-band mechanism.
+# WS-REQ-CI-016 Secrets SHALL NOT be committed to the repository
 variables: {}
 
 # WS-REQ-CI-011 - required stages in order
 stages:
   - lint
-  - build
+  - builds
   - unit-test-host
   - unit-test-target
   - integration-test
@@ -48,6 +48,19 @@ clang-tidy:
     # (DEBUG OPTION - safe environment inspection, optional)
     - set +x
     - printenv | sed 's/=.*/=***MASKED***/'
+
+# WS-REQ-CI-016 Secrets SHALL NOT be committed to the repository
+secret-scan:
+  stage: lint
+  script:
+    - |
+      if grep -RInE '\b(secret|token|password)\b[^=]{0,20}=\s*["'\''`][^"'\''`]+["'\''`]' \
+        --exclude-dir={.git,doxygen,build} \
+        --include=\*.{c,h,cpp,hpp} \
+        .; then
+        echo "Potential hardcoded secrets found"
+        exit 1
+      fi
 
 # ---------------------------------------------------------------------------
 # Stage: build
@@ -99,12 +112,12 @@ integration-test:
 # ---------------------------------------------------------------------------
 # WS-REQ-CI-001 - HIL job routed to group hardware
 # WS-REQ-CI-002 - resource_group prevents concurrent hardware access
+# WS-REQ-CI-016 Secrets SHALL be provided via GitLab CI variables
 system-test:
   stage: system-test
   tags: [hil-group1]
   resource_group: hil-group1
   script:
-    # Fail fast if credentials are missing
     - |
       if [ -z "$MAINTENANCE_SECRET" ] || [ -z "$OPENOCD_PASSWORD" ]; then
         echo "Error: Required hardware secrets are not defined in CI/CD variables."
