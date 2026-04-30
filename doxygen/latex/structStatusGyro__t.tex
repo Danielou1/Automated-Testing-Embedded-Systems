@@ -1,0 +1,67 @@
+\doxysection{Status\+Gyro\+\_\+t Struct Reference}
+\hypertarget{structStatusGyro__t}{}\label{structStatusGyro__t}\index{StatusGyro\_t@{StatusGyro\_t}}
+
+
+Gyroscope status section.  
+
+
+
+
+{\ttfamily \#include $<$status.\+h$>$}
+
+\doxysubsubsection*{Public Attributes}
+\begin{DoxyCompactItemize}
+\item 
+volatile bool \mbox{\hyperlink{structStatusGyro__t_a235c1f24b74a822128924e1717af2c5b}{sensor\+\_\+ok}}
+\item 
+bool \mbox{\hyperlink{structStatusGyro__t_a5120855bf42470bddd2217fb1aa75878}{shock\+\_\+detected}}
+\item 
+float \mbox{\hyperlink{structStatusGyro__t_a6ad2ad4e6019accec729d77e77fe05ca}{current\+\_\+x\+\_\+dps}}
+\item 
+float \mbox{\hyperlink{structStatusGyro__t_a2f41906434db4f47cb80476057473e75}{current\+\_\+y\+\_\+dps}}
+\item 
+float \mbox{\hyperlink{structStatusGyro__t_a7e62fd9c8649a3cc58a53fb1e0edca7c}{current\+\_\+z\+\_\+dps}}
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Gyroscope status section. 
+
+Writers take {\ttfamily g\+\_\+status\+\_\+gyro\+\_\+mutex}. {\ttfamily sensor\+\_\+ok} is {\ttfamily volatile} for the same reason as in {\ttfamily \doxylink{structStatusBme280__t}{Status\+Bme280\+\_\+t}}. 
+
+\doxysubsection{Member Data Documentation}
+\Hypertarget{structStatusGyro__t_a6ad2ad4e6019accec729d77e77fe05ca}\label{structStatusGyro__t_a6ad2ad4e6019accec729d77e77fe05ca} 
+\index{StatusGyro\_t@{StatusGyro\_t}!current\_x\_dps@{current\_x\_dps}}
+\index{current\_x\_dps@{current\_x\_dps}!StatusGyro\_t@{StatusGyro\_t}}
+\doxysubsubsection{\texorpdfstring{current\_x\_dps}{current\_x\_dps}}
+{\footnotesize\ttfamily float Status\+Gyro\+\_\+t\+::current\+\_\+x\+\_\+dps}
+
+Last X-\/axis angular rate in deg/s \Hypertarget{structStatusGyro__t_a2f41906434db4f47cb80476057473e75}\label{structStatusGyro__t_a2f41906434db4f47cb80476057473e75} 
+\index{StatusGyro\_t@{StatusGyro\_t}!current\_y\_dps@{current\_y\_dps}}
+\index{current\_y\_dps@{current\_y\_dps}!StatusGyro\_t@{StatusGyro\_t}}
+\doxysubsubsection{\texorpdfstring{current\_y\_dps}{current\_y\_dps}}
+{\footnotesize\ttfamily float Status\+Gyro\+\_\+t\+::current\+\_\+y\+\_\+dps}
+
+Last Y-\/axis angular rate in deg/s \Hypertarget{structStatusGyro__t_a7e62fd9c8649a3cc58a53fb1e0edca7c}\label{structStatusGyro__t_a7e62fd9c8649a3cc58a53fb1e0edca7c} 
+\index{StatusGyro\_t@{StatusGyro\_t}!current\_z\_dps@{current\_z\_dps}}
+\index{current\_z\_dps@{current\_z\_dps}!StatusGyro\_t@{StatusGyro\_t}}
+\doxysubsubsection{\texorpdfstring{current\_z\_dps}{current\_z\_dps}}
+{\footnotesize\ttfamily float Status\+Gyro\+\_\+t\+::current\+\_\+z\+\_\+dps}
+
+Last Z-\/axis angular rate in deg/s \Hypertarget{structStatusGyro__t_a235c1f24b74a822128924e1717af2c5b}\label{structStatusGyro__t_a235c1f24b74a822128924e1717af2c5b} 
+\index{StatusGyro\_t@{StatusGyro\_t}!sensor\_ok@{sensor\_ok}}
+\index{sensor\_ok@{sensor\_ok}!StatusGyro\_t@{StatusGyro\_t}}
+\doxysubsubsection{\texorpdfstring{sensor\_ok}{sensor\_ok}}
+{\footnotesize\ttfamily volatile bool Status\+Gyro\+\_\+t\+::sensor\+\_\+ok}
+
+true if last read succeeded (atomic; also covered by section mutex) \Hypertarget{structStatusGyro__t_a5120855bf42470bddd2217fb1aa75878}\label{structStatusGyro__t_a5120855bf42470bddd2217fb1aa75878} 
+\index{StatusGyro\_t@{StatusGyro\_t}!shock\_detected@{shock\_detected}}
+\index{shock\_detected@{shock\_detected}!StatusGyro\_t@{StatusGyro\_t}}
+\doxysubsubsection{\texorpdfstring{shock\_detected}{shock\_detected}}
+{\footnotesize\ttfamily bool Status\+Gyro\+\_\+t\+::shock\+\_\+detected}
+
+true if any axis rate exceeds shock threshold 
+
+The documentation for this struct was generated from the following file\+:\begin{DoxyCompactItemize}
+\item 
+src/app/\mbox{\hyperlink{status_8h}{status.\+h}}\end{DoxyCompactItemize}

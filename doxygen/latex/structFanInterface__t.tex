@@ -1,0 +1,57 @@
+\doxysection{Fan\+Interface\+\_\+t Struct Reference}
+\hypertarget{structFanInterface__t}{}\label{structFanInterface__t}\index{FanInterface\_t@{FanInterface\_t}}
+
+
+Fan driver interface (function-\/pointer struct for testability).  
+
+
+
+
+{\ttfamily \#include $<$fan.\+h$>$}
+
+\doxysubsubsection*{Public Attributes}
+\begin{DoxyCompactItemize}
+\item 
+bool(\texorpdfstring{$\ast$}{*} \mbox{\hyperlink{structFanInterface__t_ac4fd85e632c60bf4906082a5f85cbbb0}{init}} )(void)
+\item 
+void(\texorpdfstring{$\ast$}{*} \mbox{\hyperlink{structFanInterface__t_aaa6cf2fc838d241e32d43f8cc8a19c4e}{set\+\_\+duty}} )(float pct)
+\item 
+uint16\+\_\+t(\texorpdfstring{$\ast$}{*} \mbox{\hyperlink{structFanInterface__t_abf315bf1c3a6f39c62b8b7cf9606792a}{get\+\_\+rpm}} )(void)
+\item 
+void(\texorpdfstring{$\ast$}{*} \mbox{\hyperlink{structFanInterface__t_a570854fee49d2fdb03b4cfedd1133af2}{reset\+\_\+tacho}} )(void)
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Fan driver interface (function-\/pointer struct for testability). 
+
+\doxysubsection{Member Data Documentation}
+\Hypertarget{structFanInterface__t_abf315bf1c3a6f39c62b8b7cf9606792a}\label{structFanInterface__t_abf315bf1c3a6f39c62b8b7cf9606792a} 
+\index{FanInterface\_t@{FanInterface\_t}!get\_rpm@{get\_rpm}}
+\index{get\_rpm@{get\_rpm}!FanInterface\_t@{FanInterface\_t}}
+\doxysubsubsection{\texorpdfstring{get\_rpm}{get\_rpm}}
+{\footnotesize\ttfamily uint16\+\_\+t(\texorpdfstring{$\ast$}{*} Fan\+Interface\+\_\+t\+::get\+\_\+rpm) (void)}
+
+Current shaft RPM (0 if no recent edge) \Hypertarget{structFanInterface__t_ac4fd85e632c60bf4906082a5f85cbbb0}\label{structFanInterface__t_ac4fd85e632c60bf4906082a5f85cbbb0} 
+\index{FanInterface\_t@{FanInterface\_t}!init@{init}}
+\index{init@{init}!FanInterface\_t@{FanInterface\_t}}
+\doxysubsubsection{\texorpdfstring{init}{init}}
+{\footnotesize\ttfamily bool(\texorpdfstring{$\ast$}{*} Fan\+Interface\+\_\+t\+::init) (void)}
+
+Configure TIM3 PWM + TIM2 input capture \Hypertarget{structFanInterface__t_a570854fee49d2fdb03b4cfedd1133af2}\label{structFanInterface__t_a570854fee49d2fdb03b4cfedd1133af2} 
+\index{FanInterface\_t@{FanInterface\_t}!reset\_tacho@{reset\_tacho}}
+\index{reset\_tacho@{reset\_tacho}!FanInterface\_t@{FanInterface\_t}}
+\doxysubsubsection{\texorpdfstring{reset\_tacho}{reset\_tacho}}
+{\footnotesize\ttfamily void(\texorpdfstring{$\ast$}{*} Fan\+Interface\+\_\+t\+::reset\+\_\+tacho) (void)}
+
+Clear edge history — call on PID start \Hypertarget{structFanInterface__t_aaa6cf2fc838d241e32d43f8cc8a19c4e}\label{structFanInterface__t_aaa6cf2fc838d241e32d43f8cc8a19c4e} 
+\index{FanInterface\_t@{FanInterface\_t}!set\_duty@{set\_duty}}
+\index{set\_duty@{set\_duty}!FanInterface\_t@{FanInterface\_t}}
+\doxysubsubsection{\texorpdfstring{set\_duty}{set\_duty}}
+{\footnotesize\ttfamily void(\texorpdfstring{$\ast$}{*} Fan\+Interface\+\_\+t\+::set\+\_\+duty) (float pct)}
+
+Set PWM duty cycle, 0.\+0–100.0 \% (sub-\/percent values honoured) 
+
+The documentation for this struct was generated from the following file\+:\begin{DoxyCompactItemize}
+\item 
+src/drivers/\mbox{\hyperlink{fan_8h}{fan.\+h}}\end{DoxyCompactItemize}

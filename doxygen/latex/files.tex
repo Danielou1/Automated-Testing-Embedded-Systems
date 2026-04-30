@@ -1,0 +1,43 @@
+\doxysection{File List}
+Here is a list of all documented files with brief descriptions\+:\begin{DoxyCompactList}
+\item\contentsline{section}{src/\mbox{\hyperlink{FreeRTOSConfig_8h_source}{Free\+RTOSConfig.\+h}} }{\pageref{FreeRTOSConfig_8h_source}}{}
+\item\contentsline{section}{src/\mbox{\hyperlink{main_8c}{main.\+c}} \\*Application entry point — peripheral init, Free\+RTOS task creation, and ISR handlers }{\pageref{main_8c}}{}
+\item\contentsline{section}{src/\mbox{\hyperlink{stm32f4xx__hal__conf_8h_source}{stm32f4xx\+\_\+hal\+\_\+conf.\+h}} }{\pageref{stm32f4xx__hal__conf_8h_source}}{}
+\item\contentsline{section}{src/app/\mbox{\hyperlink{config_8c}{config.\+c}} \\*Configuration — defaults, flash persistence, CRC32, and descriptor table }{\pageref{config_8c}}{}
+\item\contentsline{section}{src/app/\mbox{\hyperlink{config_8h}{config.\+h}} \\*System configuration — per-\/module parameter structs, defaults, and flash persistence }{\pageref{config_8h}}{}
+\item\contentsline{section}{src/app/\mbox{\hyperlink{log_8c}{log.\+c}} \\*Event log ring buffer implementation }{\pageref{log_8c}}{}
+\item\contentsline{section}{src/app/\mbox{\hyperlink{log_8h}{log.\+h}} \\*Event logging — ring buffer for timestamped system events }{\pageref{log_8h}}{}
+\item\contentsline{section}{src/app/\mbox{\hyperlink{state__machine_8c}{state\+\_\+machine.\+c}} \\*State machine implementation — BOOT/\+SELFTEST/\+ACTIVE/\+SAFE/\+MAINTENANCE/\+FAULT/\+STANDBY transitions }{\pageref{state__machine_8c}}{}
+\item\contentsline{section}{src/app/\mbox{\hyperlink{state__machine_8h}{state\+\_\+machine.\+h}} \\*System state machine — states and transitions }{\pageref{state__machine_8h}}{}
+\item\contentsline{section}{src/app/\mbox{\hyperlink{status_8c}{status.\+c}} \\*Status initialisation — zeroes g\+\_\+status and sets boot defaults }{\pageref{status_8c}}{}
+\item\contentsline{section}{src/app/\mbox{\hyperlink{status_8h}{status.\+h}} \\*Runtime status — aggregated sensor, CAN, flash, and system state }{\pageref{status_8h}}{}
+\item\contentsline{section}{src/can/\mbox{\hyperlink{can_8c}{can.\+c}} \\*CAN1 peripheral initialisation — GPIO, bit timing, filter, and start }{\pageref{can_8c}}{}
+\item\contentsline{section}{src/can/\mbox{\hyperlink{can_8h}{can.\+h}} \\*CAN1 peripheral initialisation — GPIO, bit timing, and filter setup }{\pageref{can_8h}}{}
+\item\contentsline{section}{src/can/\mbox{\hyperlink{can__protocol_8h}{can\+\_\+protocol.\+h}} \\*CAN protocol definitions — frame IDs, sub-\/\+IDs, and authentication constants }{\pageref{can__protocol_8h}}{}
+\item\contentsline{section}{src/can/\mbox{\hyperlink{can__rx_8c}{can\+\_\+rx.\+c}} \\*CAN RX command handler — dispatches status, config, and log queries }{\pageref{can__rx_8c}}{}
+\item\contentsline{section}{src/can/\mbox{\hyperlink{can__rx_8h}{can\+\_\+rx.\+h}} \\*CAN RX command handler — interrupt-\/driven reception and dispatch }{\pageref{can__rx_8h}}{}
+\item\contentsline{section}{src/can/\mbox{\hyperlink{can__tx_8c}{can\+\_\+tx.\+c}} \\*CAN TX broadcast implementation — packs float + seq into CAN frames }{\pageref{can__tx_8c}}{}
+\item\contentsline{section}{src/can/\mbox{\hyperlink{can__tx_8h}{can\+\_\+tx.\+h}} \\*CAN TX broadcast functions — sensor data frames to the host }{\pageref{can__tx_8h}}{}
+\item\contentsline{section}{src/core/\mbox{\hyperlink{debug_8c}{debug.\+c}} \\*UART1 debug output — initialisation and transmit }{\pageref{debug_8c}}{}
+\item\contentsline{section}{src/core/\mbox{\hyperlink{debug_8h}{debug.\+h}} \\*UART debug output — printf-\/style logging over UART1 }{\pageref{debug_8h}}{}
+\item\contentsline{section}{src/core/\mbox{\hyperlink{pid_8c}{pid.\+c}} \\*Generic discrete PID controller implementation }{\pageref{pid_8c}}{}
+\item\contentsline{section}{src/core/\mbox{\hyperlink{pid_8h}{pid.\+h}} \\*Generic discrete PID controller }{\pageref{pid_8h}}{}
+\item\contentsline{section}{src/core/\mbox{\hyperlink{reset_8c}{reset.\+c}} \\*Reset reason detection and FAULT-\/triggered software reset }{\pageref{reset_8c}}{}
+\item\contentsline{section}{src/core/\mbox{\hyperlink{reset_8h}{reset.\+h}} \\*Reset reason detection and FAULT-\/triggered software reset }{\pageref{reset_8h}}{}
+\item\contentsline{section}{src/core/\mbox{\hyperlink{rng_8c}{rng.\+c}} \\*Hardware RNG — HAL wrapper for random number generation }{\pageref{rng_8c}}{}
+\item\contentsline{section}{src/core/\mbox{\hyperlink{rng_8h}{rng.\+h}} \\*Hardware RNG peripheral — init and random number generation }{\pageref{rng_8h}}{}
+\item\contentsline{section}{src/core/\mbox{\hyperlink{system__clock_8c}{system\+\_\+clock.\+c}} \\*System clock configuration — PLL setup and bus clock dividers }{\pageref{system__clock_8c}}{}
+\item\contentsline{section}{src/core/\mbox{\hyperlink{system__clock_8h}{system\+\_\+clock.\+h}} \\*System clock configuration — HSE + PLL to 180 MHz }{\pageref{system__clock_8h}}{}
+\item\contentsline{section}{src/drivers/\mbox{\hyperlink{bme280_8c}{bme280.\+c}} \\*BME280 driver — adapter between the Bosch API and the weather station interface }{\pageref{bme280_8c}}{}
+\item\contentsline{section}{src/drivers/\mbox{\hyperlink{bme280_8h}{bme280.\+h}} \\*BME280 temperature/humidity/pressure driver interface }{\pageref{bme280_8h}}{}
+\item\contentsline{section}{src/drivers/\mbox{\hyperlink{fan_8c}{fan.\+c}} \\*Fan driver — TIM3\+\_\+\+CH1 PWM on PB4 (open-\/drain, 25 k\+Hz) and TIM2\+\_\+\+CH1 input capture on PA5 }{\pageref{fan_8c}}{}
+\item\contentsline{section}{src/drivers/\mbox{\hyperlink{fan_8h}{fan.\+h}} \\*Fan driver interface — PWM output on TIM3\+\_\+\+CH1 (PB4), tacho input capture on TIM2\+\_\+\+CH2 (PA1) }{\pageref{fan_8h}}{}
+\item\contentsline{section}{src/drivers/\mbox{\hyperlink{flash_8c}{flash.\+c}} \\*Flash storage driver — HAL-\/based sector erase and word-\/aligned write }{\pageref{flash_8c}}{}
+\item\contentsline{section}{src/drivers/\mbox{\hyperlink{flash_8h}{flash.\+h}} \\*Flash storage driver interface — sector erase and word-\/aligned write }{\pageref{flash_8h}}{}
+\item\contentsline{section}{src/drivers/\mbox{\hyperlink{gyro_8c}{gyro.\+c}} \\*Gyroscope driver — thin adapter around the STM32\+F429\+I-\/\+Discovery BSP }{\pageref{gyro_8c}}{}
+\item\contentsline{section}{src/drivers/\mbox{\hyperlink{gyro_8h}{gyro.\+h}} \\*Gyroscope driver interface — angular rate readings via BSP }{\pageref{gyro_8h}}{}
+\item\contentsline{section}{src/drivers/\mbox{\hyperlink{lcd_8c}{lcd.\+c}} \\*LCD display driver — BSP ILI9341 init and text-\/based UI rendering }{\pageref{lcd_8c}}{}
+\item\contentsline{section}{src/drivers/\mbox{\hyperlink{lcd_8h}{lcd.\+h}} \\*LCD display driver — ILI9341 via BSP LTDC + SDRAM framebuffer }{\pageref{lcd_8h}}{}
+\item\contentsline{section}{src/drivers/\mbox{\hyperlink{watchdog_8c}{watchdog.\+c}} \\*IWDG driver implementation — thin HAL wrapper }{\pageref{watchdog_8c}}{}
+\item\contentsline{section}{src/drivers/\mbox{\hyperlink{watchdog_8h}{watchdog.\+h}} \\*Independent watchdog (IWDG) driver — init and refresh }{\pageref{watchdog_8h}}{}
+\end{DoxyCompactList}

@@ -1,0 +1,45 @@
+\doxysection{src/core/system\+\_\+clock.c File Reference}
+\hypertarget{system__clock_8c}{}\label{system__clock_8c}\index{src/core/system\_clock.c@{src/core/system\_clock.c}}
+
+
+System clock configuration — PLL setup and bus clock dividers.  
+
+
+{\ttfamily \#include "{}system\+\_\+clock.\+h"{}}\newline
+{\ttfamily \#include "{}stm32f4xx\+\_\+hal.\+h"{}}\newline
+Include dependency graph for system\+\_\+clock.\+c\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=288pt]{system__clock_8c__incl}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \mbox{\hyperlink{system__clock_8c_a70af21c671abfcc773614a9a4f63d920}{System\+Clock\+\_\+\+Config}} (void)
+\begin{DoxyCompactList}\small\item\em Configure the system clock to 180 MHz using HSE (8 MHz) through PLL. \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+System clock configuration — PLL setup and bus clock dividers. 
+
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{system__clock_8c_a70af21c671abfcc773614a9a4f63d920}\label{system__clock_8c_a70af21c671abfcc773614a9a4f63d920} 
+\index{system\_clock.c@{system\_clock.c}!SystemClock\_Config@{SystemClock\_Config}}
+\index{SystemClock\_Config@{SystemClock\_Config}!system\_clock.c@{system\_clock.c}}
+\doxysubsubsection{\texorpdfstring{SystemClock\_Config()}{SystemClock\_Config()}}
+{\footnotesize\ttfamily void System\+Clock\+\_\+\+Config (\begin{DoxyParamCaption}\item[{void}]{ }\end{DoxyParamCaption})}
+
+
+
+Configure the system clock to 180 MHz using HSE (8 MHz) through PLL. 
+
+SYSCLK = 180 MHz, AHB = 180 MHz, APB1 = 45 MHz (max for APB1 peripherals, e.\+g. CAN), APB2 = 90 MHz, Flash = 5 wait states (required at 180 MHz / 3.\+3 V).
+
+\begin{DoxyWarning}{Warning}
+Hangs in an infinite loop on HAL\+\_\+\+RCC\+\_\+\+Osc\+Config or HAL\+\_\+\+PWREx\+\_\+\+Enable\+Over\+Drive failure — intended for debugger inspection. 
+\end{DoxyWarning}

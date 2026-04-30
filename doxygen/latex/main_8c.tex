@@ -1,0 +1,110 @@
+\doxysection{src/main.c File Reference}
+\hypertarget{main_8c}{}\label{main_8c}\index{src/main.c@{src/main.c}}
+
+
+Application entry point — peripheral init, Free\+RTOS task creation, and ISR handlers.  
+
+
+{\ttfamily \#include "{}Free\+RTOS.\+h"{}}\newline
+{\ttfamily \#include "{}semphr.\+h"{}}\newline
+{\ttfamily \#include "{}stm32f4xx\+\_\+hal.\+h"{}}\newline
+{\ttfamily \#include "{}system\+\_\+clock.\+h"{}}\newline
+{\ttfamily \#include "{}task.\+h"{}}\newline
+{\ttfamily \#include "{}bme280.\+h"{}}\newline
+{\ttfamily \#include "{}can.\+h"{}}\newline
+{\ttfamily \#include "{}can\+\_\+rx.\+h"{}}\newline
+{\ttfamily \#include "{}can\+\_\+tx.\+h"{}}\newline
+{\ttfamily \#include "{}config.\+h"{}}\newline
+{\ttfamily \#include "{}debug.\+h"{}}\newline
+{\ttfamily \#include "{}fan.\+h"{}}\newline
+{\ttfamily \#include "{}gyro.\+h"{}}\newline
+{\ttfamily \#include "{}lcd.\+h"{}}\newline
+{\ttfamily \#include "{}log.\+h"{}}\newline
+{\ttfamily \#include "{}pid.\+h"{}}\newline
+{\ttfamily \#include "{}reset.\+h"{}}\newline
+{\ttfamily \#include "{}rng.\+h"{}}\newline
+{\ttfamily \#include "{}state\+\_\+machine.\+h"{}}\newline
+{\ttfamily \#include "{}status.\+h"{}}\newline
+{\ttfamily \#include "{}stm32f429i\+\_\+discovery\+\_\+sdram.\+h"{}}\newline
+{\ttfamily \#include "{}watchdog.\+h"{}}\newline
+{\ttfamily \#include $<$math.\+h$>$}\newline
+Include dependency graph for main.\+c\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{main_8c__incl}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{main_8c_a840291bc02cba5474a4cb46a9b9566fe}\label{main_8c_a840291bc02cba5474a4cb46a9b9566fe} 
+int {\bfseries main} (void)
+\item 
+\Hypertarget{main_8c_a78100b2d36913d0b45565be8975e5de8}\label{main_8c_a78100b2d36913d0b45565be8975e5de8} 
+void {\bfseries x\+Port\+Sys\+Tick\+Handler} (void)
+\item 
+\Hypertarget{main_8c_ab5e09814056d617c521549e542639b7e}\label{main_8c_ab5e09814056d617c521549e542639b7e} 
+void {\bfseries Sys\+Tick\+\_\+\+Handler} (void)
+\begin{DoxyCompactList}\small\item\em Sys\+Tick interrupt handler — drives HAL tick and Free\+RTOS scheduler. \end{DoxyCompactList}\item 
+\Hypertarget{main_8c_aaf6ce196dde98712e1223b99766e06c0}\label{main_8c_aaf6ce196dde98712e1223b99766e06c0} 
+void {\bfseries DMA2\+\_\+\+Stream0\+\_\+\+IRQHandler} (void)
+\begin{DoxyCompactList}\small\item\em DMA2 Stream0 interrupt — forwards to BSP SDRAM DMA handler. \end{DoxyCompactList}\item 
+\Hypertarget{main_8c_a38ad4725462bdc5e86c4ead4f04b9fc2}\label{main_8c_a38ad4725462bdc5e86c4ead4f04b9fc2} 
+void {\bfseries TIM2\+\_\+\+IRQHandler} (void)
+\begin{DoxyCompactList}\small\item\em TIM2 interrupt — forwards to fan driver\textquotesingle{}s input-\/capture handler. \end{DoxyCompactList}\item 
+\Hypertarget{main_8c_a4dcf621094d563287c456f7aa751e86b}\label{main_8c_a4dcf621094d563287c456f7aa751e86b} 
+void {\bfseries CAN1\+\_\+\+RX0\+\_\+\+IRQHandler} (void)
+\begin{DoxyCompactList}\small\item\em CAN1 RX FIFO0 interrupt handler. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{main_8c_a7368d39e78009c017d6f81ccf33b9b2c}{HAL\+\_\+\+CAN\+\_\+\+Rx\+Fifo0\+Msg\+Pending\+Callback}} (CAN\+\_\+\+Handle\+Type\+Def \texorpdfstring{$\ast$}{*}hcan)
+\begin{DoxyCompactList}\small\item\em HAL callback when a CAN message is pending in RX FIFO0. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{main_8c_a54b14b665d04a631991869b21065bf90}{v\+Application\+Stack\+Overflow\+Hook}} (Task\+Handle\+\_\+t x\+Task, char \texorpdfstring{$\ast$}{*}pc\+Task\+Name)
+\begin{DoxyCompactList}\small\item\em Free\+RTOS stack overflow hook — hangs for debugger inspection. \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Application entry point — peripheral init, Free\+RTOS task creation, and ISR handlers. 
+
+Initialisation order\+: HAL → clock → debug UART → app-\/level init (log, config, status, state machine) → sensor drivers → peripheral stubs → LCD → CAN → mutex → Free\+RTOS tasks → scheduler.
+
+\begin{DoxyNote}{Note}
+CAN init must run after LCD init because PA11/\+PA12 are shared with BSP LTDC (R4/\+R5). CAN reclaims the pins — only red colour bits are lost. 
+\end{DoxyNote}
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{main_8c_a7368d39e78009c017d6f81ccf33b9b2c}\label{main_8c_a7368d39e78009c017d6f81ccf33b9b2c} 
+\index{main.c@{main.c}!HAL\_CAN\_RxFifo0MsgPendingCallback@{HAL\_CAN\_RxFifo0MsgPendingCallback}}
+\index{HAL\_CAN\_RxFifo0MsgPendingCallback@{HAL\_CAN\_RxFifo0MsgPendingCallback}!main.c@{main.c}}
+\doxysubsubsection{\texorpdfstring{HAL\_CAN\_RxFifo0MsgPendingCallback()}{HAL\_CAN\_RxFifo0MsgPendingCallback()}}
+{\footnotesize\ttfamily void HAL\+\_\+\+CAN\+\_\+\+Rx\+Fifo0\+Msg\+Pending\+Callback (\begin{DoxyParamCaption}\item[{CAN\+\_\+\+Handle\+Type\+Def \texorpdfstring{$\ast$}{*}}]{hcan }\end{DoxyParamCaption})}
+
+
+
+HAL callback when a CAN message is pending in RX FIFO0. 
+
+The FIFO0 message-\/pending interrupt is level-\/triggered — it fires as long as the FIFO is non-\/empty. Since we defer message reading to the task, we must disable the interrupt here to prevent an ISR storm. The task re-\/enables it after draining the FIFO.
+
+
+\begin{DoxyParams}{Parameters}
+{\em hcan} & CAN handle (expected to be g\+\_\+hcan2). \\
+\hline
+\end{DoxyParams}
+\Hypertarget{main_8c_a54b14b665d04a631991869b21065bf90}\label{main_8c_a54b14b665d04a631991869b21065bf90} 
+\index{main.c@{main.c}!vApplicationStackOverflowHook@{vApplicationStackOverflowHook}}
+\index{vApplicationStackOverflowHook@{vApplicationStackOverflowHook}!main.c@{main.c}}
+\doxysubsubsection{\texorpdfstring{vApplicationStackOverflowHook()}{vApplicationStackOverflowHook()}}
+{\footnotesize\ttfamily void v\+Application\+Stack\+Overflow\+Hook (\begin{DoxyParamCaption}\item[{Task\+Handle\+\_\+t}]{x\+Task,  }\item[{char \texorpdfstring{$\ast$}{*}}]{pc\+Task\+Name }\end{DoxyParamCaption})}
+
+
+
+Free\+RTOS stack overflow hook — hangs for debugger inspection. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em x\+Task} & Handle of the offending task. \\
+\hline
+{\em pc\+Task\+Name} & Name string of the offending task. \\
+\hline
+\end{DoxyParams}

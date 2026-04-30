@@ -1,0 +1,43 @@
+\doxysection{Status\+Flash\+\_\+t Struct Reference}
+\hypertarget{structStatusFlash__t}{}\label{structStatusFlash__t}\index{StatusFlash\_t@{StatusFlash\_t}}
+
+
+Flash status section.  
+
+
+
+
+{\ttfamily \#include $<$status.\+h$>$}
+
+\doxysubsubsection*{Public Attributes}
+\begin{DoxyCompactItemize}
+\item 
+uint32\+\_\+t \mbox{\hyperlink{structStatusFlash__t_a0c6a122228bb728ce0eeffb413da8236}{write\+\_\+cycles}}
+\item 
+bool \mbox{\hyperlink{structStatusFlash__t_ad32ec73984a2927436597a91a2bb4e50}{last\+\_\+write\+\_\+ok}}
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Flash status section. 
+
+Writers take {\ttfamily g\+\_\+status\+\_\+flash\+\_\+mutex}. 
+
+\doxysubsection{Member Data Documentation}
+\Hypertarget{structStatusFlash__t_ad32ec73984a2927436597a91a2bb4e50}\label{structStatusFlash__t_ad32ec73984a2927436597a91a2bb4e50} 
+\index{StatusFlash\_t@{StatusFlash\_t}!last\_write\_ok@{last\_write\_ok}}
+\index{last\_write\_ok@{last\_write\_ok}!StatusFlash\_t@{StatusFlash\_t}}
+\doxysubsubsection{\texorpdfstring{last\_write\_ok}{last\_write\_ok}}
+{\footnotesize\ttfamily bool Status\+Flash\+\_\+t\+::last\+\_\+write\+\_\+ok}
+
+true if last flash write succeeded \Hypertarget{structStatusFlash__t_a0c6a122228bb728ce0eeffb413da8236}\label{structStatusFlash__t_a0c6a122228bb728ce0eeffb413da8236} 
+\index{StatusFlash\_t@{StatusFlash\_t}!write\_cycles@{write\_cycles}}
+\index{write\_cycles@{write\_cycles}!StatusFlash\_t@{StatusFlash\_t}}
+\doxysubsubsection{\texorpdfstring{write\_cycles}{write\_cycles}}
+{\footnotesize\ttfamily uint32\+\_\+t Status\+Flash\+\_\+t\+::write\+\_\+cycles}
+
+Total flash sector write cycles (wear counter) 
+
+The documentation for this struct was generated from the following file\+:\begin{DoxyCompactItemize}
+\item 
+src/app/\mbox{\hyperlink{status_8h}{status.\+h}}\end{DoxyCompactItemize}

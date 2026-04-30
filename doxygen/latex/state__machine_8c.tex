@@ -1,0 +1,77 @@
+\doxysection{src/app/state\+\_\+machine.c File Reference}
+\hypertarget{state__machine_8c}{}\label{state__machine_8c}\index{src/app/state\_machine.c@{src/app/state\_machine.c}}
+
+
+State machine implementation — BOOT/\+SELFTEST/\+ACTIVE/\+SAFE/\+MAINTENANCE/\+FAULT/\+STANDBY transitions.  
+
+
+{\ttfamily \#include "{}state\+\_\+machine.\+h"{}}\newline
+{\ttfamily \#include "{}Free\+RTOS.\+h"{}}\newline
+{\ttfamily \#include "{}can\+\_\+tx.\+h"{}}\newline
+{\ttfamily \#include "{}config.\+h"{}}\newline
+{\ttfamily \#include "{}debug.\+h"{}}\newline
+{\ttfamily \#include "{}fan.\+h"{}}\newline
+{\ttfamily \#include "{}log.\+h"{}}\newline
+{\ttfamily \#include "{}reset.\+h"{}}\newline
+{\ttfamily \#include "{}status.\+h"{}}\newline
+{\ttfamily \#include "{}stm32f4xx\+\_\+hal.\+h"{}}\newline
+{\ttfamily \#include "{}task.\+h"{}}\newline
+Include dependency graph for state\+\_\+machine.\+c\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{state__machine_8c__incl}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Macros}
+\begin{Indent}\textbf{ Log event codes for state transitions}\par
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{state__machine_8c_af7f0ca4a10a954e1159bf6ae7fb06a50}\label{state__machine_8c_af7f0ca4a10a954e1159bf6ae7fb06a50} 
+\#define {\bfseries LOG\+\_\+\+CODE\+\_\+\+STATE\+\_\+\+BOOT}~0x0001U
+\item 
+\Hypertarget{state__machine_8c_a4d8c2e180391deed1286c227806df701}\label{state__machine_8c_a4d8c2e180391deed1286c227806df701} 
+\#define {\bfseries LOG\+\_\+\+CODE\+\_\+\+STATE\+\_\+\+SELFTEST}~0x0002U
+\item 
+\Hypertarget{state__machine_8c_afb6937c72955a738fcd6bafc9c20881b}\label{state__machine_8c_afb6937c72955a738fcd6bafc9c20881b} 
+\#define {\bfseries LOG\+\_\+\+CODE\+\_\+\+STATE\+\_\+\+ACTIVE}~0x0003U
+\item 
+\Hypertarget{state__machine_8c_a679cb7ec1095137138159a6f95406ae2}\label{state__machine_8c_a679cb7ec1095137138159a6f95406ae2} 
+\#define {\bfseries LOG\+\_\+\+CODE\+\_\+\+STATE\+\_\+\+MAINTENANCE}~0x0004U
+\item 
+\Hypertarget{state__machine_8c_a14bb136c457098cd324eeaa7850b6b81}\label{state__machine_8c_a14bb136c457098cd324eeaa7850b6b81} 
+\#define {\bfseries LOG\+\_\+\+CODE\+\_\+\+STATE\+\_\+\+MAINTENANCE\+\_\+\+EXIT}~0x0005U
+\item 
+\Hypertarget{state__machine_8c_abd3a6db8de2c2b0dae4909187ec1e403}\label{state__machine_8c_abd3a6db8de2c2b0dae4909187ec1e403} 
+\#define {\bfseries LOG\+\_\+\+CODE\+\_\+\+STATE\+\_\+\+FAULT}~0x0006U
+\item 
+\Hypertarget{state__machine_8c_aa7836bb9f0ce7c1382d4e15cce139c9c}\label{state__machine_8c_aa7836bb9f0ce7c1382d4e15cce139c9c} 
+\#define {\bfseries LOG\+\_\+\+CODE\+\_\+\+STATE\+\_\+\+SAFE}~0x0009U
+\end{DoxyCompactItemize}
+\end{Indent}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+void {\bfseries state\+\_\+machine\+\_\+init} (void)
+\begin{DoxyCompactList}\small\item\em Initialise the state machine. Sets state to BOOT, logs the event. \end{DoxyCompactList}\item 
+void {\bfseries state\+\_\+machine\+\_\+run} (void)
+\begin{DoxyCompactList}\small\item\em Run one iteration of the state machine (called from task\+\_\+state). \end{DoxyCompactList}\item 
+\mbox{\hyperlink{group__app_ga12ca3c5ef7a39ba95fe5adada9124a8f}{System\+State\+\_\+t}} \mbox{\hyperlink{group__app_gac54e8a91676bb0b16311a37a7f4d5fb8}{state\+\_\+machine\+\_\+get\+\_\+state}} (void)
+\begin{DoxyCompactList}\small\item\em Get the current system state. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{group__app_gab3964164822ea060c7b05e3d4318ae05}{state\+\_\+machine\+\_\+request\+\_\+transition}} (\mbox{\hyperlink{group__app_ga12ca3c5ef7a39ba95fe5adada9124a8f}{System\+State\+\_\+t}} new\+\_\+state)
+\begin{DoxyCompactList}\small\item\em Request a state transition from outside the state machine task. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{group__app_ga67e0e9cfa38fec53fbe276d72df4384a}{state\+\_\+machine\+\_\+clear\+\_\+watchdog}} (void)
+\begin{DoxyCompactList}\small\item\em Clear the SAFE\+\_\+\+STATE watchdog latch (host-\/triggered). \end{DoxyCompactList}\item 
+uint8\+\_\+t \mbox{\hyperlink{group__app_gae9492cc1123a118d6305e24c1194daa1}{state\+\_\+machine\+\_\+get\+\_\+fault\+\_\+countdown\+\_\+s}} (void)
+\begin{DoxyCompactList}\small\item\em Seconds remaining until FAULT auto-\/reset. \end{DoxyCompactList}\item 
+const char \texorpdfstring{$\ast$}{*} \mbox{\hyperlink{group__app_ga3370118aaa48ff94108b43c8f722326e}{state\+\_\+machine\+\_\+get\+\_\+state\+\_\+name}} (\mbox{\hyperlink{group__app_ga12ca3c5ef7a39ba95fe5adada9124a8f}{System\+State\+\_\+t}} state)
+\begin{DoxyCompactList}\small\item\em Get a human-\/readable name for a state. \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+State machine implementation — BOOT/\+SELFTEST/\+ACTIVE/\+SAFE/\+MAINTENANCE/\+FAULT/\+STANDBY transitions. 
+
+{\ttfamily g\+\_\+status.\+system.\+state} and {\ttfamily g\+\_\+status.\+system.\+uptime\+\_\+s} are {\ttfamily volatile} atomic scalars. The {\ttfamily bme280.\+sensor\+\_\+ok} / {\ttfamily gyro.\+sensor\+\_\+ok} booleans read in SELFTEST are likewise atomic. The fan section mutex is taken briefly when dropping PID on SAFE entry.
+
+SAFE\+\_\+\+STATE has a single entry trigger (watchdog-\/reset-\/at-\/boot) and a single exit path ({\ttfamily CMD\+\_\+\+CLEAR\+\_\+\+WATCHDOG} → SELFTEST → ACTIVE or FAULT). 

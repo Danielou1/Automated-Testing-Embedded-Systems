@@ -1,0 +1,93 @@
+\doxysection{src/core/rng.c File Reference}
+\hypertarget{rng_8c}{}\label{rng_8c}\index{src/core/rng.c@{src/core/rng.c}}
+
+
+Hardware RNG — HAL wrapper for random number generation.  
+
+
+{\ttfamily \#include "{}rng.\+h"{}}\newline
+{\ttfamily \#include "{}stm32f4xx\+\_\+hal.\+h"{}}\newline
+Include dependency graph for rng.\+c\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=283pt]{rng_8c__incl}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \mbox{\hyperlink{rng_8c_aaac86efbc06ecaf07fd8b2a82763c8c5}{HAL\+\_\+\+RNG\+\_\+\+Msp\+Init}} (RNG\+\_\+\+Handle\+Type\+Def \texorpdfstring{$\ast$}{*}hrng\+\_\+param)
+\begin{DoxyCompactList}\small\item\em RNG MSP init — enables the RNG clock on AHB2. \end{DoxyCompactList}\item 
+bool \mbox{\hyperlink{rng_8c_a87a09962f4410d0e70d4bcb7515b1293}{rng\+\_\+init}} (void)
+\begin{DoxyCompactList}\small\item\em Initialise the hardware RNG peripheral. \end{DoxyCompactList}\item 
+bool \mbox{\hyperlink{rng_8c_aa37bbc25e20550f703ce12a2f3eddfb5}{rng\+\_\+generate}} (uint32\+\_\+t \texorpdfstring{$\ast$}{*}out)
+\begin{DoxyCompactList}\small\item\em Generate a 32-\/bit random number. \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Hardware RNG — HAL wrapper for random number generation. 
+
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{rng_8c_aaac86efbc06ecaf07fd8b2a82763c8c5}\label{rng_8c_aaac86efbc06ecaf07fd8b2a82763c8c5} 
+\index{rng.c@{rng.c}!HAL\_RNG\_MspInit@{HAL\_RNG\_MspInit}}
+\index{HAL\_RNG\_MspInit@{HAL\_RNG\_MspInit}!rng.c@{rng.c}}
+\doxysubsubsection{\texorpdfstring{HAL\_RNG\_MspInit()}{HAL\_RNG\_MspInit()}}
+{\footnotesize\ttfamily void HAL\+\_\+\+RNG\+\_\+\+Msp\+Init (\begin{DoxyParamCaption}\item[{RNG\+\_\+\+Handle\+Type\+Def \texorpdfstring{$\ast$}{*}}]{hrng\+\_\+param }\end{DoxyParamCaption})}
+
+
+
+RNG MSP init — enables the RNG clock on AHB2. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em hrng\+\_\+param} & RNG handle (unused, single instance). \\
+\hline
+\end{DoxyParams}
+\Hypertarget{rng_8c_aa37bbc25e20550f703ce12a2f3eddfb5}\label{rng_8c_aa37bbc25e20550f703ce12a2f3eddfb5} 
+\index{rng.c@{rng.c}!rng\_generate@{rng\_generate}}
+\index{rng\_generate@{rng\_generate}!rng.c@{rng.c}}
+\doxysubsubsection{\texorpdfstring{rng\_generate()}{rng\_generate()}}
+{\footnotesize\ttfamily bool rng\+\_\+generate (\begin{DoxyParamCaption}\item[{uint32\+\_\+t \texorpdfstring{$\ast$}{*}}]{out }\end{DoxyParamCaption})}
+
+
+
+Generate a 32-\/bit random number. 
+
+
+\begin{DoxyParams}[1]{Parameters}
+\mbox{\texttt{ out}}  & {\em out} & Pointer to store the generated value.\\
+\hline
+\end{DoxyParams}
+
+\begin{DoxyRetVals}{Return values}
+{\em true} & Random number generated successfully. \\
+\hline
+{\em false} & RNG generation failed.\\
+\hline
+\end{DoxyRetVals}
+\begin{DoxyPrecond}{Precondition}
+\doxylink{rng_8h_a87a09962f4410d0e70d4bcb7515b1293}{rng\+\_\+init()} has been called. 
+\end{DoxyPrecond}
+\Hypertarget{rng_8c_a87a09962f4410d0e70d4bcb7515b1293}\label{rng_8c_a87a09962f4410d0e70d4bcb7515b1293} 
+\index{rng.c@{rng.c}!rng\_init@{rng\_init}}
+\index{rng\_init@{rng\_init}!rng.c@{rng.c}}
+\doxysubsubsection{\texorpdfstring{rng\_init()}{rng\_init()}}
+{\footnotesize\ttfamily bool rng\+\_\+init (\begin{DoxyParamCaption}\item[{void}]{ }\end{DoxyParamCaption})}
+
+
+
+Initialise the hardware RNG peripheral. 
+
+Enables the RNG clock (AHB2) and configures the peripheral.
+
+
+\begin{DoxyRetVals}{Return values}
+{\em true} & RNG initialised successfully. \\
+\hline
+{\em false} & HAL\+\_\+\+RNG\+\_\+\+Init() failed. \\
+\hline
+\end{DoxyRetVals}

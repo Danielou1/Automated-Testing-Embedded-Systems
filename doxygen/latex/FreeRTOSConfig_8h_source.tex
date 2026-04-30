@@ -1,0 +1,78 @@
+\doxysection{Free\+RTOSConfig.\+h}
+\hypertarget{FreeRTOSConfig_8h_source}{}\label{FreeRTOSConfig_8h_source}\index{src/FreeRTOSConfig.h@{src/FreeRTOSConfig.h}}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ \textcolor{preprocessor}{\#ifndef\ FREERTOS\_CONFIG\_H}}
+\DoxyCodeLine{00002\ \textcolor{preprocessor}{\#define\ FREERTOS\_CONFIG\_H}}
+\DoxyCodeLine{00003\ }
+\DoxyCodeLine{00004\ \textcolor{comment}{/*\ ==========================================================================}}
+\DoxyCodeLine{00005\ \textcolor{comment}{\ *\ FreeRTOS\ Kernel\ Configuration\ –\ Weather\ Station\ (STM32F429ZIT6\ @\ 180\ MHz)}}
+\DoxyCodeLine{00006\ \textcolor{comment}{\ *}}
+\DoxyCodeLine{00007\ \textcolor{comment}{\ *\ Reference:\ https://www.freertos.org/a00110.html}}
+\DoxyCodeLine{00008\ \textcolor{comment}{\ *\ ==========================================================================\ */}}
+\DoxyCodeLine{00009\ }
+\DoxyCodeLine{00010\ \textcolor{comment}{/*\ -\/-\/-\/-\/\ Scheduler\ -\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/\ */}}
+\DoxyCodeLine{00011\ \textcolor{preprocessor}{\#define\ configUSE\_PREEMPTION\ 1}}
+\DoxyCodeLine{00012\ \textcolor{preprocessor}{\#define\ configUSE\_PORT\_OPTIMISED\_TASK\_SELECTION\ 1}}
+\DoxyCodeLine{00013\ \textcolor{preprocessor}{\#define\ configUSE\_IDLE\_HOOK\ 0}}
+\DoxyCodeLine{00014\ \textcolor{preprocessor}{\#define\ configUSE\_TICK\_HOOK\ 0}}
+\DoxyCodeLine{00015\ \textcolor{preprocessor}{\#define\ configCPU\_CLOCK\_HZ\ ((uint32\_t)180000000)}}
+\DoxyCodeLine{00016\ \textcolor{preprocessor}{\#define\ configTICK\_RATE\_HZ\ ((TickType\_t)1000)}}
+\DoxyCodeLine{00017\ \textcolor{preprocessor}{\#define\ configMAX\_PRIORITIES\ 7}}
+\DoxyCodeLine{00018\ \textcolor{preprocessor}{\#define\ configMINIMAL\_STACK\_SIZE\ ((uint16\_t)128)}}
+\DoxyCodeLine{00019\ \textcolor{preprocessor}{\#define\ configTOTAL\_HEAP\_SIZE\ ((size\_t)32768)}}
+\DoxyCodeLine{00020\ \textcolor{preprocessor}{\#define\ configMAX\_TASK\_NAME\_LEN\ 16}}
+\DoxyCodeLine{00021\ \textcolor{preprocessor}{\#define\ configUSE\_16\_BIT\_TICKS\ 0}}
+\DoxyCodeLine{00022\ \textcolor{preprocessor}{\#define\ configIDLE\_SHOULD\_YIELD\ 1}}
+\DoxyCodeLine{00023\ }
+\DoxyCodeLine{00024\ \textcolor{comment}{/*\ -\/-\/-\/-\/\ Memory\ allocation\ -\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/\ */}}
+\DoxyCodeLine{00025\ \textcolor{preprocessor}{\#define\ configSUPPORT\_STATIC\_ALLOCATION\ 0}}
+\DoxyCodeLine{00026\ \textcolor{preprocessor}{\#define\ configSUPPORT\_DYNAMIC\_ALLOCATION\ 1}}
+\DoxyCodeLine{00027\ }
+\DoxyCodeLine{00028\ \textcolor{comment}{/*\ -\/-\/-\/-\/\ Hook\ functions\ -\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/\ */}}
+\DoxyCodeLine{00029\ \textcolor{preprocessor}{\#define\ configUSE\_MALLOC\_FAILED\_HOOK\ 0}}
+\DoxyCodeLine{00030\ \textcolor{preprocessor}{\#define\ configCHECK\_FOR\_STACK\_OVERFLOW\ 2}}
+\DoxyCodeLine{00031\ }
+\DoxyCodeLine{00032\ \textcolor{comment}{/*\ -\/-\/-\/-\/\ Run-\/time\ stats\ -\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/\ */}}
+\DoxyCodeLine{00033\ \textcolor{preprocessor}{\#define\ configGENERATE\_RUN\_TIME\_STATS\ 0}}
+\DoxyCodeLine{00034\ \textcolor{preprocessor}{\#define\ configUSE\_TRACE\_FACILITY\ 0}}
+\DoxyCodeLine{00035\ \textcolor{preprocessor}{\#define\ configUSE\_STATS\_FORMATTING\_FUNCTIONS\ 0}}
+\DoxyCodeLine{00036\ }
+\DoxyCodeLine{00037\ \textcolor{comment}{/*\ -\/-\/-\/-\/\ Co-\/routines\ -\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/\ */}}
+\DoxyCodeLine{00038\ \textcolor{preprocessor}{\#define\ configUSE\_CO\_ROUTINES\ 0}}
+\DoxyCodeLine{00039\ }
+\DoxyCodeLine{00040\ \textcolor{comment}{/*\ -\/-\/-\/-\/\ Software\ timers\ -\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/\ */}}
+\DoxyCodeLine{00041\ \textcolor{preprocessor}{\#define\ configUSE\_TIMERS\ 1}}
+\DoxyCodeLine{00042\ \textcolor{preprocessor}{\#define\ configTIMER\_TASK\_PRIORITY\ 2}}
+\DoxyCodeLine{00043\ \textcolor{preprocessor}{\#define\ configTIMER\_QUEUE\_LENGTH\ 10}}
+\DoxyCodeLine{00044\ \textcolor{preprocessor}{\#define\ configTIMER\_TASK\_STACK\_DEPTH\ (configMINIMAL\_STACK\_SIZE\ *\ 2)}}
+\DoxyCodeLine{00045\ }
+\DoxyCodeLine{00046\ \textcolor{comment}{/*\ -\/-\/-\/-\/\ Mutex\ /\ Semaphore\ -\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/\ */}}
+\DoxyCodeLine{00047\ \textcolor{preprocessor}{\#define\ configUSE\_MUTEXES\ 1}}
+\DoxyCodeLine{00048\ \textcolor{preprocessor}{\#define\ configUSE\_COUNTING\_SEMAPHORES\ 1}}
+\DoxyCodeLine{00049\ \textcolor{preprocessor}{\#define\ configUSE\_RECURSIVE\_MUTEXES\ 1}}
+\DoxyCodeLine{00050\ \textcolor{preprocessor}{\#define\ configQUEUE\_REGISTRY\_SIZE\ 8}}
+\DoxyCodeLine{00051\ }
+\DoxyCodeLine{00052\ \textcolor{comment}{/*\ -\/-\/-\/-\/\ Cortex-\/M4\ interrupt\ priority\ configuration\ -\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/\ */}}
+\DoxyCodeLine{00053\ \textcolor{preprocessor}{\#define\ configPRIO\_BITS\ 4}}
+\DoxyCodeLine{00054\ \textcolor{preprocessor}{\#define\ configLIBRARY\_LOWEST\_INTERRUPT\_PRIORITY\ 15}}
+\DoxyCodeLine{00055\ \textcolor{preprocessor}{\#define\ configLIBRARY\_MAX\_SYSCALL\_INTERRUPT\_PRIORITY\ 5}}
+\DoxyCodeLine{00056\ \textcolor{preprocessor}{\#define\ configKERNEL\_INTERRUPT\_PRIORITY\ (configLIBRARY\_LOWEST\_INTERRUPT\_PRIORITY\ <<\ (8\ -\/\ configPRIO\_BITS))}}
+\DoxyCodeLine{00057\ \textcolor{preprocessor}{\#define\ configMAX\_SYSCALL\_INTERRUPT\_PRIORITY\ (configLIBRARY\_MAX\_SYSCALL\_INTERRUPT\_PRIORITY\ <<\ (8\ -\/\ configPRIO\_BITS))}}
+\DoxyCodeLine{00058\ }
+\DoxyCodeLine{00059\ \textcolor{comment}{/*\ -\/-\/-\/-\/\ CMSIS-\/compatible\ interrupt\ handler\ names\ for\ Cortex-\/M\ -\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/\ */}}
+\DoxyCodeLine{00060\ \textcolor{preprocessor}{\#define\ xPortPendSVHandler\ PendSV\_Handler}}
+\DoxyCodeLine{00061\ \textcolor{preprocessor}{\#define\ vPortSVCHandler\ SVC\_Handler}}
+\DoxyCodeLine{00062\ }
+\DoxyCodeLine{00063\ \textcolor{comment}{/*\ -\/-\/-\/-\/\ Optional\ API\ functions\ -\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/\ */}}
+\DoxyCodeLine{00064\ \textcolor{preprocessor}{\#define\ INCLUDE\_vTaskPrioritySet\ 1}}
+\DoxyCodeLine{00065\ \textcolor{preprocessor}{\#define\ INCLUDE\_uxTaskPriorityGet\ 1}}
+\DoxyCodeLine{00066\ \textcolor{preprocessor}{\#define\ INCLUDE\_vTaskDelete\ 1}}
+\DoxyCodeLine{00067\ \textcolor{preprocessor}{\#define\ INCLUDE\_vTaskSuspend\ 1}}
+\DoxyCodeLine{00068\ \textcolor{preprocessor}{\#define\ INCLUDE\_vTaskDelayUntil\ 1}}
+\DoxyCodeLine{00069\ \textcolor{preprocessor}{\#define\ INCLUDE\_vTaskDelay\ 1}}
+\DoxyCodeLine{00070\ \textcolor{preprocessor}{\#define\ INCLUDE\_xTimerPendFunctionCall\ 1}}
+\DoxyCodeLine{00071\ }
+\DoxyCodeLine{00072\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{/*\ FREERTOS\_CONFIG\_H\ */}\textcolor{preprocessor}{}}
+
+\end{DoxyCode}

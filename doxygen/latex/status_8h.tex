@@ -1,0 +1,152 @@
+\doxysection{src/app/status.h File Reference}
+\hypertarget{status_8h}{}\label{status_8h}\index{src/app/status.h@{src/app/status.h}}
+
+
+Runtime status — aggregated sensor, CAN, flash, and system state.  
+
+
+{\ttfamily \#include "{}Free\+RTOS.\+h"{}}\newline
+{\ttfamily \#include "{}config.\+h"{}}\newline
+{\ttfamily \#include "{}reset.\+h"{}}\newline
+{\ttfamily \#include "{}semphr.\+h"{}}\newline
+{\ttfamily \#include "{}state\+\_\+machine.\+h"{}}\newline
+{\ttfamily \#include $<$stdbool.\+h$>$}\newline
+{\ttfamily \#include $<$stdint.\+h$>$}\newline
+Include dependency graph for status.\+h\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{status_8h__incl}
+\end{center}
+\end{figure}
+This graph shows which files directly or indirectly include this file\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{status_8h__dep__incl}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Classes}
+\begin{DoxyCompactItemize}
+\item 
+struct \mbox{\hyperlink{structStatusSystem__t}{Status\+System\+\_\+t}}
+\begin{DoxyCompactList}\small\item\em System status section. \end{DoxyCompactList}\item 
+struct \mbox{\hyperlink{structStatusBme280__t}{Status\+Bme280\+\_\+t}}
+\begin{DoxyCompactList}\small\item\em BME280 status section. \end{DoxyCompactList}\item 
+struct \mbox{\hyperlink{structStatusGyro__t}{Status\+Gyro\+\_\+t}}
+\begin{DoxyCompactList}\small\item\em Gyroscope status section. \end{DoxyCompactList}\item 
+struct \mbox{\hyperlink{structStatusFan__t}{Status\+Fan\+\_\+t}}
+\begin{DoxyCompactList}\small\item\em Fan status section. \end{DoxyCompactList}\item 
+struct \mbox{\hyperlink{structStatusFlash__t}{Status\+Flash\+\_\+t}}
+\begin{DoxyCompactList}\small\item\em Flash status section. \end{DoxyCompactList}\item 
+struct \mbox{\hyperlink{structStatusLog__t}{Status\+Log\+\_\+t}}
+\begin{DoxyCompactList}\small\item\em Log status section. \end{DoxyCompactList}\item 
+struct \mbox{\hyperlink{structStatus__t}{Status\+\_\+t}}
+\begin{DoxyCompactList}\small\item\em Complete system status. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \mbox{\hyperlink{status_8h_aa57cbecfaf88dc9cb5d6f1bfd9a25844}{status\+\_\+init}} (void)
+\begin{DoxyCompactList}\small\item\em Initialise status with safe defaults. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Variables}
+\begin{DoxyCompactItemize}
+\item 
+\mbox{\hyperlink{structStatus__t}{Status\+\_\+t}} \mbox{\hyperlink{status_8h_a7caa22b1a7c16e70625cd1d5fc99233e}{g\+\_\+status}}
+\end{DoxyCompactItemize}
+\begin{Indent}\textbf{ Per-\/section mutexes — see @ref status\+\_\+locking}\par
+\begin{DoxyCompactItemize}
+\item 
+Semaphore\+Handle\+\_\+t \mbox{\hyperlink{status_8h_a7c16bd4b038718d31607daec10c6f46a}{g\+\_\+status\+\_\+bme280\+\_\+mutex}}
+\item 
+Semaphore\+Handle\+\_\+t \mbox{\hyperlink{status_8h_a3562d58a92a0bfd661be1b54f3860f48}{g\+\_\+status\+\_\+gyro\+\_\+mutex}}
+\item 
+Semaphore\+Handle\+\_\+t \mbox{\hyperlink{status_8h_a90b872ebc76a6809540a3cc4e320606b}{g\+\_\+status\+\_\+fan\+\_\+mutex}}
+\item 
+Semaphore\+Handle\+\_\+t \mbox{\hyperlink{status_8h_a563362691bd0127563374e3e2f5c8a31}{g\+\_\+status\+\_\+flash\+\_\+mutex}}
+\end{DoxyCompactItemize}
+\end{Indent}
+
+
+\doxysubsection{Detailed Description}
+Runtime status — aggregated sensor, CAN, flash, and system state. 
+
+\hypertarget{status_8h_status_locking}{}\doxysubsection{\texorpdfstring{Locking discipline}{Locking discipline}}\label{status_8h_status_locking}
+{\ttfamily g\+\_\+status} uses a hybrid locking model\+:
+
+
+\begin{DoxyItemize}
+\item {\bfseries{Atomic scalar fields}} are declared {\ttfamily volatile} and accessed without any mutex. On Cortex-\/\+M4 all aligned ≤32-\/bit loads/stores are atomic; readers never observe a torn value. The {\ttfamily volatile} qualifier prevents the compiler from caching or reordering the access across tasks.
+\begin{DoxyItemize}
+\item {\ttfamily system.\+state}, {\ttfamily system.\+last\+\_\+reset\+\_\+reason}, {\ttfamily system.\+config\+\_\+source} (all enum/u8)
+\item {\ttfamily system.\+uptime\+\_\+s} (u32)
+\item {\ttfamily log.\+entry\+\_\+count} (u16)
+\end{DoxyItemize}
+\item {\bfseries{Section mutexes}} guard groups of fields that must be read as a coherent snapshot (one writer updates several related values together, a reader must see all-\/old or all-\/new)\+:
+\begin{DoxyItemize}
+\item {\ttfamily g\+\_\+status\+\_\+bme280\+\_\+mutex} → {\ttfamily bme280.\texorpdfstring{$\ast$}{*}}
+\item {\ttfamily g\+\_\+status\+\_\+gyro\+\_\+mutex} → {\ttfamily gyro.\texorpdfstring{$\ast$}{*}}
+\item {\ttfamily g\+\_\+status\+\_\+fan\+\_\+mutex} → {\ttfamily fan.\texorpdfstring{$\ast$}{*}}
+\item {\ttfamily g\+\_\+status\+\_\+flash\+\_\+mutex} → {\ttfamily flash.\texorpdfstring{$\ast$}{*}}
+\end{DoxyItemize}
+\item {\bfseries{Exceptions}}\+:
+\begin{DoxyItemize}
+\item {\ttfamily task\+\_\+lcd} reads multiple sections without taking any mutex. Display tearing is cosmetic and accepted; taking five locks every 500 ms would be pointless.
+\item {\ttfamily bme280.\+sensor\+\_\+ok} and {\ttfamily gyro.\+sensor\+\_\+ok} are also read lock-\/free from the SELFTEST state (scalar booleans, atomic). Writers still update them under the section mutex so that a section-\/mutex reader observes a coherent snapshot of the whole section.
+\end{DoxyItemize}
+\end{DoxyItemize}
+
+{\ttfamily g\+\_\+config} keeps a single coarse mutex ({\ttfamily g\+\_\+config\+\_\+mutex} in {\ttfamily \doxylink{config_8h}{config.\+h}}). Its contention is effectively zero (writes happen only in MAINTENANCE, when sensor readers are paused), so per-\/section locking would add complexity without a measurable benefit. 
+
+\doxysubsection{Function Documentation}
+\Hypertarget{status_8h_aa57cbecfaf88dc9cb5d6f1bfd9a25844}\label{status_8h_aa57cbecfaf88dc9cb5d6f1bfd9a25844} 
+\index{status.h@{status.h}!status\_init@{status\_init}}
+\index{status\_init@{status\_init}!status.h@{status.h}}
+\doxysubsubsection{\texorpdfstring{status\_init()}{status\_init()}}
+{\footnotesize\ttfamily void status\+\_\+init (\begin{DoxyParamCaption}\item[{void}]{ }\end{DoxyParamCaption})}
+
+
+
+Initialise status with safe defaults. 
+
+\begin{DoxyPostcond}{Postcondition}
+g\+\_\+status is zeroed, system.\+state = SYS\+\_\+\+STATE\+\_\+\+BOOT, system.\+config\+\_\+source = CONFIG\+\_\+\+FROM\+\_\+\+DEFAULT.
+\end{DoxyPostcond}
+\begin{DoxyNote}{Note}
+Section mutexes are created separately in {\ttfamily main()} after peripheral init and before the scheduler starts. 
+\end{DoxyNote}
+
+
+\doxysubsection{Variable Documentation}
+\Hypertarget{status_8h_a7caa22b1a7c16e70625cd1d5fc99233e}\label{status_8h_a7caa22b1a7c16e70625cd1d5fc99233e} 
+\index{status.h@{status.h}!g\_status@{g\_status}}
+\index{g\_status@{g\_status}!status.h@{status.h}}
+\doxysubsubsection{\texorpdfstring{g\_status}{g\_status}}
+{\footnotesize\ttfamily \mbox{\hyperlink{structStatus__t}{Status\+\_\+t}} g\+\_\+status\hspace{0.3cm}{\ttfamily [extern]}}
+
+Global status instance. \Hypertarget{status_8h_a7c16bd4b038718d31607daec10c6f46a}\label{status_8h_a7c16bd4b038718d31607daec10c6f46a} 
+\index{status.h@{status.h}!g\_status\_bme280\_mutex@{g\_status\_bme280\_mutex}}
+\index{g\_status\_bme280\_mutex@{g\_status\_bme280\_mutex}!status.h@{status.h}}
+\doxysubsubsection{\texorpdfstring{g\_status\_bme280\_mutex}{g\_status\_bme280\_mutex}}
+{\footnotesize\ttfamily Semaphore\+Handle\+\_\+t g\+\_\+status\+\_\+bme280\+\_\+mutex\hspace{0.3cm}{\ttfamily [extern]}}
+
+Protects {\ttfamily g\+\_\+status.\+bme280.\texorpdfstring{$\ast$}{*}} \Hypertarget{status_8h_a90b872ebc76a6809540a3cc4e320606b}\label{status_8h_a90b872ebc76a6809540a3cc4e320606b} 
+\index{status.h@{status.h}!g\_status\_fan\_mutex@{g\_status\_fan\_mutex}}
+\index{g\_status\_fan\_mutex@{g\_status\_fan\_mutex}!status.h@{status.h}}
+\doxysubsubsection{\texorpdfstring{g\_status\_fan\_mutex}{g\_status\_fan\_mutex}}
+{\footnotesize\ttfamily Semaphore\+Handle\+\_\+t g\+\_\+status\+\_\+fan\+\_\+mutex\hspace{0.3cm}{\ttfamily [extern]}}
+
+Protects {\ttfamily g\+\_\+status.\+fan.\texorpdfstring{$\ast$}{*}} \Hypertarget{status_8h_a563362691bd0127563374e3e2f5c8a31}\label{status_8h_a563362691bd0127563374e3e2f5c8a31} 
+\index{status.h@{status.h}!g\_status\_flash\_mutex@{g\_status\_flash\_mutex}}
+\index{g\_status\_flash\_mutex@{g\_status\_flash\_mutex}!status.h@{status.h}}
+\doxysubsubsection{\texorpdfstring{g\_status\_flash\_mutex}{g\_status\_flash\_mutex}}
+{\footnotesize\ttfamily Semaphore\+Handle\+\_\+t g\+\_\+status\+\_\+flash\+\_\+mutex\hspace{0.3cm}{\ttfamily [extern]}}
+
+Protects {\ttfamily g\+\_\+status.\+flash.\texorpdfstring{$\ast$}{*}} \Hypertarget{status_8h_a3562d58a92a0bfd661be1b54f3860f48}\label{status_8h_a3562d58a92a0bfd661be1b54f3860f48} 
+\index{status.h@{status.h}!g\_status\_gyro\_mutex@{g\_status\_gyro\_mutex}}
+\index{g\_status\_gyro\_mutex@{g\_status\_gyro\_mutex}!status.h@{status.h}}
+\doxysubsubsection{\texorpdfstring{g\_status\_gyro\_mutex}{g\_status\_gyro\_mutex}}
+{\footnotesize\ttfamily Semaphore\+Handle\+\_\+t g\+\_\+status\+\_\+gyro\+\_\+mutex\hspace{0.3cm}{\ttfamily [extern]}}
+
+Protects {\ttfamily g\+\_\+status.\+gyro.\texorpdfstring{$\ast$}{*}} 

@@ -1,0 +1,92 @@
+\doxysection{src/drivers/watchdog.h File Reference}
+\hypertarget{watchdog_8h}{}\label{watchdog_8h}\index{src/drivers/watchdog.h@{src/drivers/watchdog.h}}
+
+
+Independent watchdog (IWDG) driver — init and refresh.  
+
+
+{\ttfamily \#include $<$stdbool.\+h$>$}\newline
+Include dependency graph for watchdog.\+h\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=206pt]{watchdog_8h__incl}
+\end{center}
+\end{figure}
+This graph shows which files directly or indirectly include this file\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=290pt]{watchdog_8h__dep__incl}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Macros}
+\begin{DoxyCompactItemize}
+\item 
+\#define \mbox{\hyperlink{watchdog_8h_a7806944d3d2580d7208d9f051a19f310}{WATCHDOG\+\_\+\+TIMEOUT\+\_\+\+MS}}~250U
+\begin{DoxyCompactList}\small\item\em Nominal IWDG timeout in milliseconds. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+bool \mbox{\hyperlink{watchdog_8h_a5d7d97def2af9abe7ea396ff75a5b326}{watchdog\+\_\+init}} (void)
+\begin{DoxyCompactList}\small\item\em Initialise and start the IWDG. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{watchdog_8h_a4ae5ad65c961268051560516eeff623f}{watchdog\+\_\+refresh}} (void)
+\begin{DoxyCompactList}\small\item\em Refresh the IWDG counter. \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Independent watchdog (IWDG) driver — init and refresh. 
+
+
+
+\doxysubsection{Macro Definition Documentation}
+\Hypertarget{watchdog_8h_a7806944d3d2580d7208d9f051a19f310}\label{watchdog_8h_a7806944d3d2580d7208d9f051a19f310} 
+\index{watchdog.h@{watchdog.h}!WATCHDOG\_TIMEOUT\_MS@{WATCHDOG\_TIMEOUT\_MS}}
+\index{WATCHDOG\_TIMEOUT\_MS@{WATCHDOG\_TIMEOUT\_MS}!watchdog.h@{watchdog.h}}
+\doxysubsubsection{\texorpdfstring{WATCHDOG\_TIMEOUT\_MS}{WATCHDOG\_TIMEOUT\_MS}}
+{\footnotesize\ttfamily \#define WATCHDOG\+\_\+\+TIMEOUT\+\_\+\+MS~250U}
+
+
+
+Nominal IWDG timeout in milliseconds. 
+
+Prescaler /32 + reload 250 at LSI 32 k\+Hz gives \texorpdfstring{$\sim$}{\string~}250 ms nominal. LSI spread of roughly ±40\% means the real-\/world range is \texorpdfstring{$\sim$}{\string~}170–470 ms. 
+
+\doxysubsection{Function Documentation}
+\Hypertarget{watchdog_8h_a5d7d97def2af9abe7ea396ff75a5b326}\label{watchdog_8h_a5d7d97def2af9abe7ea396ff75a5b326} 
+\index{watchdog.h@{watchdog.h}!watchdog\_init@{watchdog\_init}}
+\index{watchdog\_init@{watchdog\_init}!watchdog.h@{watchdog.h}}
+\doxysubsubsection{\texorpdfstring{watchdog\_init()}{watchdog\_init()}}
+{\footnotesize\ttfamily bool watchdog\+\_\+init (\begin{DoxyParamCaption}\item[{void}]{ }\end{DoxyParamCaption})}
+
+
+
+Initialise and start the IWDG. 
+
+
+\begin{DoxyRetVals}{Return values}
+{\em true} & HAL\+\_\+\+IWDG\+\_\+\+Init() succeeded. \\
+\hline
+{\em false} & HAL reported an error.\\
+\hline
+\end{DoxyRetVals}
+\begin{DoxyNote}{Note}
+Once started, the IWDG cannot be stopped except by a chip reset. 
+\end{DoxyNote}
+\Hypertarget{watchdog_8h_a4ae5ad65c961268051560516eeff623f}\label{watchdog_8h_a4ae5ad65c961268051560516eeff623f} 
+\index{watchdog.h@{watchdog.h}!watchdog\_refresh@{watchdog\_refresh}}
+\index{watchdog\_refresh@{watchdog\_refresh}!watchdog.h@{watchdog.h}}
+\doxysubsubsection{\texorpdfstring{watchdog\_refresh()}{watchdog\_refresh()}}
+{\footnotesize\ttfamily void watchdog\+\_\+refresh (\begin{DoxyParamCaption}\item[{void}]{ }\end{DoxyParamCaption})}
+
+
+
+Refresh the IWDG counter. 
+
+Called from task\+\_\+watchdog every 100 ms and from main() between peripheral init steps during boot.
+
+\begin{DoxyNote}{Note}
+Safe from any task context — writes a single register. 
+\end{DoxyNote}

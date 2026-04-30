@@ -1,0 +1,809 @@
+\chapter{Weather Station — Design Document}
+\hypertarget{md_docs_2design}{}\label{md_docs_2design}\index{Weather Station — Design Document@{Weather Station — Design Document}}
+\label{md_docs_2design_autotoc_md0}%
+\Hypertarget{md_docs_2design_autotoc_md0}%
+ This document describes the design of the weather station device (the SUT — System Under Test). It is the reference specification cited by {\ttfamily requirements.\+md} and is the authoritative source for protocol formats, data-\/point layouts, state-\/machine behaviour, and peripheral mapping.
+
+The document is descriptive. It states {\itshape what the firmware does}. Normative shall-\/statements against which the firmware is verified live in {\ttfamily requirements.\+md}.
+
+\DoxyHorRuler{0}
+\hypertarget{md_docs_2design_autotoc_md2}{}\doxysection{\texorpdfstring{1. Introduction}{1. Introduction}}\label{md_docs_2design_autotoc_md2}
+The weather station is an embedded device built around the STM32\+F429\+I-\/\+DISC1 evaluation board. It samples environmental data (temperature, humidity, pressure, 3-\/axis angular rate), regulates a 5 V PWM fan to a configurable target speed, displays status information on the on-\/board LCD, persists its configuration across power cycles, and communicates with an external host over a CAN bus.
+
+Observable behaviour is exposed exclusively through\+:
+
+
+\begin{DoxyItemize}
+\item The {\bfseries{CAN bus}} (broadcasts, command/response frames).
+\item The on-\/board {\bfseries{LCD}} (human-\/readable status).
+\item Board-\/level signals observable with a logic analyzer (fan PWM, fan tacho).
+\item The {\bfseries{USER button}} (PA0 / WKUP1) and {\bfseries{NRST}} (hard reset).
+\item The {\bfseries{SWD}} debug interface (for invasive inspection with a debugger).
+\end{DoxyItemize}
+
+CAN is the only programmable observation channel. The firmware does not emit debug UART output in the delivered build.
+
+\DoxyHorRuler{0}
+\hypertarget{md_docs_2design_autotoc_md4}{}\doxysection{\texorpdfstring{2. Hardware platform}{2. Hardware platform}}\label{md_docs_2design_autotoc_md4}
+\tabulinesep=1mm
+\begin{longtabu}spread 0pt [c]{*{2}{|X[-1]}|}
+\hline
+\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Component   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Part / details    }\\\cline{1-2}
+\endfirsthead
+\hline
+\endfoot
+\hline
+\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Component   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Part / details    }\\\cline{1-2}
+\endhead
+Board   &STMicroelectronics STM32\+F429\+I-\/\+DISC1 Discovery    \\\cline{1-2}
+MCU   &STM32\+F429\+ZIT6 — ARM Cortex-\/\+M4F, 180 MHz, FPU    \\\cline{1-2}
+Internal flash   &2 MB (firmware + configuration block)    \\\cline{1-2}
+SRAM   &192 KB + 64 KB CCMRAM    \\\cline{1-2}
+External SDRAM   &64 Mbit (IS42\+S16400J) — used as LCD framebuffer    \\\cline{1-2}
+LCD   &2.\+4″ QVGA TFT, ILI9341, 240×320 px, SPI-\/based, driven via LTDC    \\\cline{1-2}
+BME280   &Bosch temperature / humidity / pressure sensor, I²C    \\\cline{1-2}
+Gyroscope   &STMicroelectronics I3\+G4250D / L3\+GD20, 3-\/axis, SPI    \\\cline{1-2}
+Fan   &Noctua 5 V PWM fan, 4-\/wire (PWM input, tacho output)    \\\cline{1-2}
+CAN transceiver   &External USB–\+CAN adapter on host side; SUT uses the on-\/chip CAN1 peripheral    \\\cline{1-2}
+Reset button   &B2 on the board, NRST pin    \\\cline{1-2}
+User button   &B1 on the board, connected to PA0 / SYS\+\_\+\+WKUP1    \\\cline{1-2}
+Debugger   &ST-\/\+LINK/\+V2-\/B on-\/board, SWD   \\\cline{1-2}
+\end{longtabu}
+
+
+\DoxyHorRuler{0}
+\hypertarget{md_docs_2design_autotoc_md6}{}\doxysection{\texorpdfstring{3. Pin and peripheral map}{3. Pin and peripheral map}}\label{md_docs_2design_autotoc_md6}
+All pins listed below are the concrete pins used by the SUT firmware.
+
+\tabulinesep=1mm
+\begin{longtabu}spread 0pt [c]{*{4}{|X[-1]}|}
+\hline
+\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Peripheral   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Pin(s)   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ AF   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Notes    }\\\cline{1-4}
+\endfirsthead
+\hline
+\endfoot
+\hline
+\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Peripheral   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Pin(s)   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ AF   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Notes    }\\\cline{1-4}
+\endhead
+CAN1 RX   &PA11   &AF9   &Push-\/pull. Shared with LTDC R4 — CAN is initialised {\itshape after} LCD init to reclaim the pin; only the red channel loses a bit, the display is used white-\/on-\/black.    \\\cline{1-4}
+CAN1 TX   &PA12   &AF9   &Push-\/pull. Shared with LTDC R5 (same note).    \\\cline{1-4}
+I²\+C3 SCL   &PA8   &AF4   &Open-\/drain. BME280 sensor. 100 k\+Hz standard mode.    \\\cline{1-4}
+I²\+C3 SDA   &PC9   &AF4   &Open-\/drain. BME280 sensor.    \\\cline{1-4}
+SPI5   &PF7, PF8, PF9, PC1   &AF5   &Gyroscope. Managed by the on-\/board BSP driver.    \\\cline{1-4}
+TIM3 CH1   &PB4   &AF2   &Fan PWM output. 25 k\+Hz, open-\/drain (fan provides its own internal pull-\/up to 5 V).    \\\cline{1-4}
+TIM2 CH1   &PA5   &AF1   &Fan tacho input capture. 1 µs timebase. Rising-\/edge capture.    \\\cline{1-4}
+SYS\+\_\+\+WKUP1   &PA0   &—   &USER button B1 and STANDBY wake pin. {\ttfamily EWUP1} is armed before every STANDBY entry.    \\\cline{1-4}
+LTDC + FMC   &many   &—   &On-\/board LCD and SDRAM. Pins are managed by the board-\/support package.   \\\cline{1-4}
+\end{longtabu}
+
+
+The I3\+G4250D gyroscope is wired on the board such that its interrupt outputs land on PA1 and PA2. Those two pins are therefore unusable as general-\/purpose inputs regardless of GPIO configuration.
+
+\DoxyHorRuler{0}
+\hypertarget{md_docs_2design_autotoc_md8}{}\doxysection{\texorpdfstring{4. Observable interfaces}{4. Observable interfaces}}\label{md_docs_2design_autotoc_md8}
+\tabulinesep=1mm
+\begin{longtabu}spread 0pt [c]{*{3}{|X[-1]}|}
+\hline
+\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Interface   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Direction   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Purpose    }\\\cline{1-3}
+\endfirsthead
+\hline
+\endfoot
+\hline
+\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Interface   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Direction   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Purpose    }\\\cline{1-3}
+\endhead
+CAN1   &bidirectional   &Periodic broadcasts (sensor data, state); query/response for status, configuration, log retrieval; commands (maintenance, standby, clear-\/watchdog, write-\/config). {\bfseries{Primary programmable observation channel.}}    \\\cline{1-3}
+LCD   &SUT → human   &Current state, live sensor values, fan RPM / duty, FAULT countdown, SAFE / STANDBY / MAINTENANCE banners.    \\\cline{1-3}
+Fan PWM (PB4)   &SUT → external   &PWM signal observable with a logic analyzer. Frequency 25 k\+Hz, duty 0..100 \%.    \\\cline{1-3}
+Fan tacho (PA5)   &external → SUT   &Tacho pulse train from the Noctua fan, 2 pulses per revolution. Observable with a logic analyzer.    \\\cline{1-3}
+USER button B1   &human → SUT   &Only input that wakes the device from STANDBY short of a hard reset.    \\\cline{1-3}
+NRST   &human → SUT   &Hard reset from any state.    \\\cline{1-3}
+SWD   &bidirectional   &Debugger connection. Permits invasive state inspection with GDB / Open\+OCD.   \\\cline{1-3}
+\end{longtabu}
+
+
+\DoxyHorRuler{0}
+\hypertarget{md_docs_2design_autotoc_md10}{}\doxysection{\texorpdfstring{5. System state machine}{5. System state machine}}\label{md_docs_2design_autotoc_md10}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{Power-\/On\ ──▶\ BOOT\ ──▶\ SELFTEST\ ──▶\ ACTIVE\ ⇄\ MAINTENANCE}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ │\ \ \ \ \ \ \ \ \ │\ \ \ \ \ \ \ \ \ \ \ \ \ │}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ │\ \ \ \ \ \ \ \ \ │\ (failure)\ \ \ │}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ │\ \ \ \ \ \ \ \ \ ▼\ \ \ \ \ \ \ \ \ \ \ \ \ ▼}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ │\ \ \ \ \ \ \ FAULT\ \ \ \ \ \ \ \ \ STANDBY}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ │\ \ \ \ \ \ \ \ \ │\ \ \ \ \ \ \ \ \ \ \ \ \ │}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ │\ \ \ \ \ \ \ \ \ │\ (30\ s)\ \ \ \ \ \ │\ (B1\ /\ NRST)}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ │\ \ \ \ \ \ \ \ \ ▼\ \ \ \ \ \ \ \ \ \ \ \ \ ▼}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ │\ \ \ NVIC\_SystemReset\ \ BOOT}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ │}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ │\ (previous\ reset\ was\ watchdog)}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ ▼}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ SAFE}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ │}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ │\ (CMD\_CLEAR\_WATCHDOG)}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ ▼}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ SELFTEST\ ──▶\ ACTIVE}
+
+\end{DoxyCode}
+\hypertarget{md_docs_2design_autotoc_md11}{}\doxysubsection{\texorpdfstring{5.\+1 States}{5.1 States}}\label{md_docs_2design_autotoc_md11}
+\tabulinesep=1mm
+\begin{longtabu}spread 0pt [c]{*{3}{|X[-1]}|}
+\hline
+\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Code   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ State   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Meaning    }\\\cline{1-3}
+\endfirsthead
+\hline
+\endfoot
+\hline
+\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Code   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ State   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Meaning    }\\\cline{1-3}
+\endhead
+0x00   &BOOT   &Very early after reset. Classifies the reset cause and selects the next state.    \\\cline{1-3}
+0x01   &SELFTEST   &Runs sensor presence checks (BME280, gyroscope).    \\\cline{1-3}
+0x02   &ACTIVE   &Normal operation\+: sensor broadcasts, fan PID regulation, CAN queries served.    \\\cline{1-3}
+0x03   &MAINTENANCE   &Authenticated configuration window. Sensor tasks, fan, and periodic flash write-\/back are paused.    \\\cline{1-3}
+0x04   &SAFE   &Degraded mode entered after a watchdog-\/triggered reset. Sensor broadcasts suspended, fan at a fixed duty cycle, waiting for {\ttfamily CMD\+\_\+\+CLEAR\+\_\+\+WATCHDOG}.    \\\cline{1-3}
+0x05   &STANDBY   &Low-\/power mode entered on host command. Only NRST or B1 can wake the device.    \\\cline{1-3}
+0x06   &FAULT   &Unrecoverable condition (for example, SELFTEST failure). 30 s countdown then {\ttfamily NVIC\+\_\+\+System\+Reset}.   \\\cline{1-3}
+\end{longtabu}
+\hypertarget{md_docs_2design_autotoc_md12}{}\doxysubsection{\texorpdfstring{5.\+2 Transitions}{5.2 Transitions}}\label{md_docs_2design_autotoc_md12}
+\tabulinesep=1mm
+\begin{longtabu}spread 0pt [c]{*{3}{|X[-1]}|}
+\hline
+\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ From   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ To   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Trigger    }\\\cline{1-3}
+\endfirsthead
+\hline
+\endfoot
+\hline
+\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ From   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ To   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Trigger    }\\\cline{1-3}
+\endhead
+BOOT   &SELFTEST   &last reset was anything other than watchdog    \\\cline{1-3}
+BOOT   &SAFE   &last reset reason equals {\ttfamily RESET\+\_\+\+REASON\+\_\+\+WATCHDOG}    \\\cline{1-3}
+SELFTEST   &ACTIVE   &all sensor init successful    \\\cline{1-3}
+SELFTEST   &FAULT   &any sensor init failed    \\\cline{1-3}
+ACTIVE   &MAINTENANCE   &{\ttfamily CMD\+\_\+\+AUTH\+\_\+\+MAINT} with correct response    \\\cline{1-3}
+MAINTENANCE   &ACTIVE   &{\ttfamily CMD\+\_\+\+EXIT\+\_\+\+MAINT}    \\\cline{1-3}
+ACTIVE   &STANDBY   &{\ttfamily CMD\+\_\+\+ENTER\+\_\+\+STANDBY}    \\\cline{1-3}
+STANDBY   &BOOT   &B1 press (WKUP1) or NRST press    \\\cline{1-3}
+SAFE   &SELFTEST   &{\ttfamily CMD\+\_\+\+CLEAR\+\_\+\+WATCHDOG}    \\\cline{1-3}
+FAULT   &—   &auto-\/reset after 30 s via {\ttfamily NVIC\+\_\+\+System\+Reset}   \\\cline{1-3}
+\end{longtabu}
+\hypertarget{md_docs_2design_autotoc_md13}{}\doxysubsection{\texorpdfstring{5.\+3 Entry actions}{5.3 Entry actions}}\label{md_docs_2design_autotoc_md13}
+
+\begin{DoxyItemize}
+\item {\bfseries{SELFTEST}}\+: BME280 and gyroscope are probed. Failures are logged as per-\/sensor FATAL entries and the state transitions to FAULT.
+\item {\bfseries{ACTIVE}}\+: fan PID is enabled and re-\/seeded. {\ttfamily LOG\+\_\+\+CODE\+\_\+\+FAN\+\_\+\+PID\+\_\+\+START} (INFO, source FAN) is logged.
+\item {\bfseries{MAINTENANCE}}\+: sensor tasks, fan task, and periodic config write-\/back are paused. {\ttfamily task\+\_\+lcd} shows a MAINTENANCE banner.
+\item {\bfseries{STANDBY}}\+: any dirty configuration is flushed to flash, an INFO log entry {\ttfamily LOG\+\_\+\+CODE\+\_\+\+STANDBY\+\_\+\+ENTRY} is written, the LCD is updated with a STANDBY panel, {\ttfamily EWUP1} is armed on PA0, and {\ttfamily HAL\+\_\+\+PWR\+\_\+\+Enter\+STANDBYMode()} is called.
+\item {\bfseries{SAFE}}\+: the configuration is flushed to flash, the fan PID is disabled and the fan is driven at the fixed duty {\ttfamily cfg.\+fan.\+safe\+\_\+state\+\_\+duty\+\_\+cycle}, sensor broadcasts (0x100–0x105) are suspended, a single {\ttfamily BROADCAST\+\_\+\+SAFE\+\_\+\+STATE} frame (0x106) is emitted, an ERROR log entry {\ttfamily LOG\+\_\+\+CODE\+\_\+\+SAFE\+\_\+\+WATCHDOG\+\_\+\+RESET} is written, and MAINTENANCE entry is refused for the duration of SAFE.
+\item {\bfseries{FAULT}}\+: a FATAL log entry is written, the LCD displays a FAULT panel with a live countdown, and after {\ttfamily FAULT\+\_\+\+AUTO\+\_\+\+RESET\+\_\+\+TIMEOUT\+\_\+\+MS} the device resets itself. The next boot classifies the reset as {\ttfamily RESET\+\_\+\+REASON\+\_\+\+FAULT}.
+\end{DoxyItemize}
+
+\DoxyHorRuler{0}
+\hypertarget{md_docs_2design_autotoc_md15}{}\doxysection{\texorpdfstring{6. Free\+RTOS task structure}{6. FreeRTOS task structure}}\label{md_docs_2design_autotoc_md15}
+\tabulinesep=1mm
+\begin{longtabu}spread 0pt [c]{*{4}{|X[-1]}|}
+\hline
+\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Task   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Priority   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Stack (words)   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Period    }\\\cline{1-4}
+\endfirsthead
+\hline
+\endfoot
+\hline
+\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Task   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Priority   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Stack (words)   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Period    }\\\cline{1-4}
+\endhead
+{\ttfamily task\+\_\+can\+\_\+rx}   &4   &256   &event-\/driven (unblocked from CAN RX ISR via task notification)    \\\cline{1-4}
+{\ttfamily task\+\_\+state}   &4   &512   &100 ms    \\\cline{1-4}
+{\ttfamily task\+\_\+bme280}   &3   &512   &{\ttfamily cfg.\+bme280.\+sample\+\_\+interval\+\_\+ms}    \\\cline{1-4}
+{\ttfamily task\+\_\+gyro}   &3   &512   &{\ttfamily cfg.\+gyro.\+sample\+\_\+interval\+\_\+ms}    \\\cline{1-4}
+{\ttfamily task\+\_\+fan}   &3   &256   &50 ms    \\\cline{1-4}
+{\ttfamily task\+\_\+config}   &3   &512   &periodic dirty-\/flag flush every {\ttfamily CONFIG\+\_\+\+WRITE\+\_\+\+INTERVAL\+\_\+\+MS}    \\\cline{1-4}
+{\ttfamily task\+\_\+lcd}   &2   &512   &500 ms    \\\cline{1-4}
+{\ttfamily task\+\_\+watchdog}   &1   &128   &100 ms   \\\cline{1-4}
+\end{longtabu}
+
+
+All sensor and fan tasks pause themselves whenever the system is not in ACTIVE (they wake at their normal period, re-\/check state, and sleep again).
+
+\DoxyHorRuler{0}
+\hypertarget{md_docs_2design_autotoc_md17}{}\doxysection{\texorpdfstring{7. CAN protocol}{7. CAN protocol}}\label{md_docs_2design_autotoc_md17}
+\hypertarget{md_docs_2design_autotoc_md18}{}\doxysubsection{\texorpdfstring{7.\+1 Parameters}{7.1 Parameters}}\label{md_docs_2design_autotoc_md18}
+
+\begin{DoxyItemize}
+\item Bitrate\+: {\bfseries{500 kbit/s}}
+\item Identifier format\+: {\bfseries{standard (11-\/bit)}}
+\item All payload multi-\/byte fields are {\bfseries{little-\/endian}}.
+\item All broadcast frames are transmitted with {\bfseries{DLC = 8}}.
+\item Response frames have the DLC required by their payload; unused trailing bytes carry zero.
+\end{DoxyItemize}\hypertarget{md_docs_2design_autotoc_md19}{}\doxysubsection{\texorpdfstring{7.\+2 Broadcast frames (\+SUT → host)}{7.2 Broadcast frames (SUT → host)}}\label{md_docs_2design_autotoc_md19}
+\tabulinesep=1mm
+\begin{longtabu}spread 0pt [c]{*{4}{|X[-1]}|}
+\hline
+\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ CAN ID   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Name   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Bytes 0–3   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Bytes 4–7    }\\\cline{1-4}
+\endfirsthead
+\hline
+\endfoot
+\hline
+\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ CAN ID   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Name   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Bytes 0–3   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Bytes 4–7    }\\\cline{1-4}
+\endhead
+0x100   &{\ttfamily BROADCAST\+\_\+\+BME280\+\_\+\+TEMP}   &{\ttfamily float temperature\+\_\+degC}   &{\ttfamily uint32\+\_\+t seq}    \\\cline{1-4}
+0x101   &{\ttfamily BROADCAST\+\_\+\+BME280\+\_\+\+HUM}   &{\ttfamily float humidity\+\_\+percent}   &{\ttfamily uint32\+\_\+t seq}    \\\cline{1-4}
+0x102   &{\ttfamily BROADCAST\+\_\+\+BME280\+\_\+\+PRES}   &{\ttfamily float pressure\+\_\+h\+Pa}   &{\ttfamily uint32\+\_\+t seq}    \\\cline{1-4}
+0x103   &{\ttfamily BROADCAST\+\_\+\+GYRO\+\_\+X}   &{\ttfamily float angular\+\_\+rate\+\_\+x\+\_\+dps}   &{\ttfamily uint32\+\_\+t seq}    \\\cline{1-4}
+0x104   &{\ttfamily BROADCAST\+\_\+\+GYRO\+\_\+Y}   &{\ttfamily float angular\+\_\+rate\+\_\+y\+\_\+dps}   &{\ttfamily uint32\+\_\+t seq}    \\\cline{1-4}
+0x105   &{\ttfamily BROADCAST\+\_\+\+GYRO\+\_\+Z}   &{\ttfamily float angular\+\_\+rate\+\_\+z\+\_\+dps}   &{\ttfamily uint32\+\_\+t seq}    \\\cline{1-4}
+0x106   &{\ttfamily BROADCAST\+\_\+\+SAFE\+\_\+\+STATE}   &8 reserved bytes (all zero)   &—   \\\cline{1-4}
+\end{longtabu}
+
+
+{\bfseries{Sequence counter invariants\+:}}
+
+
+\begin{DoxyItemize}
+\item The three BME280 frames of one measurement round carry the same {\ttfamily seq} value. Consecutive rounds increment {\ttfamily seq} by exactly 1.
+\item The three gyroscope frames of one measurement round carry the same {\ttfamily seq} value. Consecutive rounds increment {\ttfamily seq} by exactly 1.
+\item The BME280 and gyroscope {\ttfamily seq} counters are independent of each other.
+\end{DoxyItemize}
+
+{\ttfamily BROADCAST\+\_\+\+SAFE\+\_\+\+STATE} is emitted {\bfseries{exactly once}} on SAFE entry. It is not re-\/transmitted for the duration of SAFE.
+
+While in SAFE, the sensor broadcasts (0x100–0x105) are suspended.\hypertarget{md_docs_2design_autotoc_md20}{}\doxysubsection{\texorpdfstring{7.\+3 Command frames (host → SUT)}{7.3 Command frames (host → SUT)}}\label{md_docs_2design_autotoc_md20}
+\tabulinesep=1mm
+\begin{longtabu}spread 0pt [c]{*{4}{|X[-1]}|}
+\hline
+\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ CAN ID   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Name   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Byte 0   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Bytes 1–7    }\\\cline{1-4}
+\endfirsthead
+\hline
+\endfoot
+\hline
+\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ CAN ID   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Name   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Byte 0   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Bytes 1–7    }\\\cline{1-4}
+\endhead
+0x200   &{\ttfamily CMD\+\_\+\+READ\+\_\+\+STATUS}   &{\ttfamily Status\+Id\+\_\+t id}   &—    \\\cline{1-4}
+0x201   &{\ttfamily CMD\+\_\+\+READ\+\_\+\+CONFIG}   &{\ttfamily Config\+Id\+\_\+t id}   &—    \\\cline{1-4}
+0x202   &{\ttfamily CMD\+\_\+\+WRITE\+\_\+\+CONFIG}   &{\ttfamily Config\+Id\+\_\+t id}   &value (up to 7 bytes, little-\/endian)    \\\cline{1-4}
+0x203   &{\ttfamily CMD\+\_\+\+ENTER\+\_\+\+MAINT}   &0x01   &—    \\\cline{1-4}
+0x204   &{\ttfamily CMD\+\_\+\+AUTH\+\_\+\+MAINT}   &—   &bytes 0–3\+: {\ttfamily uint32\+\_\+t response}    \\\cline{1-4}
+0x205   &{\ttfamily CMD\+\_\+\+EXIT\+\_\+\+MAINT}   &0x01   &—    \\\cline{1-4}
+0x207   &{\ttfamily CMD\+\_\+\+ENTER\+\_\+\+STANDBY}   &0x01   &—    \\\cline{1-4}
+0x208   &{\ttfamily CMD\+\_\+\+GET\+\_\+\+LOG\+\_\+\+ENTRY}   &{\ttfamily uint8\+\_\+t index} (0 = newest)   &—    \\\cline{1-4}
+0x209   &{\ttfamily CMD\+\_\+\+CLEAR\+\_\+\+WATCHDOG}   &0x01   &—   \\\cline{1-4}
+\end{longtabu}
+\hypertarget{md_docs_2design_autotoc_md21}{}\doxysubsection{\texorpdfstring{7.\+4 Response frames (\+SUT → host)}{7.4 Response frames (SUT → host)}}\label{md_docs_2design_autotoc_md21}
+\tabulinesep=1mm
+\begin{longtabu}spread 0pt [c]{*{4}{|X[-1]}|}
+\hline
+\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ CAN ID   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Name   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Byte 0   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Bytes 1–7    }\\\cline{1-4}
+\endfirsthead
+\hline
+\endfoot
+\hline
+\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ CAN ID   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Name   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Byte 0   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Bytes 1–7    }\\\cline{1-4}
+\endhead
+0x300   &{\ttfamily RESP\+\_\+\+STATUS}   &{\ttfamily Status\+Id\+\_\+t id}   &value (little-\/endian, layout per §8.3)    \\\cline{1-4}
+0x301   &{\ttfamily RESP\+\_\+\+CONFIG}   &{\ttfamily Config\+Id\+\_\+t id}   &value (little-\/endian, layout per §8.4)    \\\cline{1-4}
+0x302   &{\ttfamily RESP\+\_\+\+AUTH\+\_\+\+MAINT}   &0x01 = ACK, 0x00 = NACK   &—    \\\cline{1-4}
+0x303   &{\ttfamily RESP\+\_\+\+ENTER\+\_\+\+MAINT}   &—   &bytes 0–3\+: {\ttfamily uint32\+\_\+t challenge}, bytes 4–7\+: reserved    \\\cline{1-4}
+0x305   &{\ttfamily RESP\+\_\+\+LOG\+\_\+\+ENTRY}   &{\ttfamily uint8\+\_\+t level}   &byte 1\+: {\ttfamily uint8\+\_\+t source}, bytes 2–5\+: {\ttfamily uint32\+\_\+t timestamp\+\_\+seq}, bytes 6–7\+: low 16 bits of {\ttfamily code}   \\\cline{1-4}
+\end{longtabu}
+\hypertarget{md_docs_2design_autotoc_md22}{}\doxysubsection{\texorpdfstring{7.\+5 Error handling}{7.5 Error handling}}\label{md_docs_2design_autotoc_md22}
+
+\begin{DoxyItemize}
+\item A command with an unknown CAN ID is answered with a NACK response on the corresponding {\ttfamily 0x30x} channel where one exists (for example, an unrecognised {\ttfamily Config\+Id\+\_\+t} inside {\ttfamily CMD\+\_\+\+READ\+\_\+\+CONFIG} returns {\ttfamily RESP\+\_\+\+CONFIG} with an error sentinel in the payload).
+\item A command that is valid in principle but not accepted in the current state (for example, {\ttfamily CMD\+\_\+\+WRITE\+\_\+\+CONFIG} outside MAINTENANCE, or {\ttfamily CMD\+\_\+\+CLEAR\+\_\+\+WATCHDOG} outside SAFE) is rejected and takes no effect on state.
+\item A command with a malformed payload (wrong DLC, out-\/of-\/range identifier) is rejected and does not alter device state.
+\item The SUT never silently drops a well-\/formed command; every command yields either a response frame or a log entry (or both).
+\end{DoxyItemize}\hypertarget{md_docs_2design_autotoc_md23}{}\doxysubsection{\texorpdfstring{7.\+6 Maintenance authentication}{7.6 Maintenance authentication}}\label{md_docs_2design_autotoc_md23}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{Host\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ SUT}
+\DoxyCodeLine{\ |────\ CMD\_ENTER\_MAINT\ (0x203)\ ───────────▶\ |}
+\DoxyCodeLine{\ |\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ |\ \ challenge\ =\ RNG(uint32\_t)}
+\DoxyCodeLine{\ |◀───\ RESP\_ENTER\_MAINT\ (0x303,\ challenge)\ ─|}
+\DoxyCodeLine{\ |\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ |}
+\DoxyCodeLine{\ |\ \ response\ =\ challenge\ XOR\ MAINTENANCE\_SECRET}
+\DoxyCodeLine{\ |\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ |}
+\DoxyCodeLine{\ |────\ CMD\_AUTH\_MAINT\ (0x204,\ response)\ ──▶\ |}
+\DoxyCodeLine{\ |◀───\ RESP\_AUTH\_MAINT\ (0x302,\ ACK/NACK)\ ───|}
+
+\end{DoxyCode}
+
+
+
+\begin{DoxyItemize}
+\item {\ttfamily MAINTENANCE\+\_\+\+SECRET = 0x\+DEADBEEF}.
+\item The challenge is generated from the hardware RNG.
+\item The challenge is valid for {\ttfamily MAINTENANCE\+\_\+\+CHALLENGE\+\_\+\+TIMEOUT\+\_\+\+MS} (5000 ms) after it is issued. An {\ttfamily CMD\+\_\+\+AUTH\+\_\+\+MAINT} received after that window is rejected with NACK.
+\item The challenge is invalidated on use, regardless of whether the authentication succeeded or failed. A replay of the same {\ttfamily CMD\+\_\+\+AUTH\+\_\+\+MAINT} is answered with NACK.
+\item Only one challenge is outstanding at a time; issuing a new {\ttfamily CMD\+\_\+\+ENTER\+\_\+\+MAINT} supersedes any pending challenge.
+\item Once authenticated, MAINTENANCE is exited by {\ttfamily CMD\+\_\+\+EXIT\+\_\+\+MAINT}. On exit, any dirty configuration is immediately flushed to flash.
+\end{DoxyItemize}
+
+\DoxyHorRuler{0}
+\hypertarget{md_docs_2design_autotoc_md25}{}\doxysection{\texorpdfstring{8. Data model}{8. Data model}}\label{md_docs_2design_autotoc_md25}
+\hypertarget{md_docs_2design_autotoc_md26}{}\doxysubsection{\texorpdfstring{8.\+1 Configuration data points}{8.1 Configuration data points}}\label{md_docs_2design_autotoc_md26}
+All configuration is held in a single {\ttfamily \doxylink{structConfig__t}{Config\+\_\+t}} structure, loaded from flash on boot. On a CRC mismatch the structure is re-\/initialised to defaults and {\ttfamily status.\+system.\+config\+\_\+source} is set to {\ttfamily CONFIG\+\_\+\+FROM\+\_\+\+DEFAULT}.
+
+Configuration can only be written by the host while the device is in MAINTENANCE, using {\ttfamily CMD\+\_\+\+WRITE\+\_\+\+CONFIG}. A dirty flag drives periodic write-\/back every {\ttfamily CONFIG\+\_\+\+WRITE\+\_\+\+INTERVAL\+\_\+\+MS}. Immediate flushes occur on STANDBY entry, SAFE entry, and {\ttfamily CMD\+\_\+\+EXIT\+\_\+\+MAINT}.\hypertarget{md_docs_2design_autotoc_md27}{}\doxysubsubsection{\texorpdfstring{BME280 ($<$tt$>$cfg.\+bme280$<$/tt$>$)}{BME280 (<tt>cfg.bme280</tt>)}}\label{md_docs_2design_autotoc_md27}
+\tabulinesep=1mm
+\begin{longtabu}spread 0pt [c]{*{4}{|X[-1]}|}
+\hline
+\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Field   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Type   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Default   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Units    }\\\cline{1-4}
+\endfirsthead
+\hline
+\endfoot
+\hline
+\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Field   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Type   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Default   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Units    }\\\cline{1-4}
+\endhead
+{\ttfamily sample\+\_\+interval\+\_\+ms}   &{\ttfamily uint16\+\_\+t}   &5000   &ms    \\\cline{1-4}
+{\ttfamily temp\+\_\+threshold\+\_\+high}   &{\ttfamily float}   &40.\+0   &°C    \\\cline{1-4}
+{\ttfamily humidity\+\_\+threshold\+\_\+high}   &{\ttfamily float}   &80.\+0   &\%    \\\cline{1-4}
+{\ttfamily pressure\+\_\+threshold\+\_\+low}   &{\ttfamily float}   &950.\+0   &h\+Pa   \\\cline{1-4}
+\end{longtabu}
+\hypertarget{md_docs_2design_autotoc_md28}{}\doxysubsubsection{\texorpdfstring{Gyroscope ($<$tt$>$cfg.\+gyro$<$/tt$>$)}{Gyroscope (<tt>cfg.gyro</tt>)}}\label{md_docs_2design_autotoc_md28}
+\tabulinesep=1mm
+\begin{longtabu}spread 0pt [c]{*{4}{|X[-1]}|}
+\hline
+\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Field   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Type   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Default   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Units    }\\\cline{1-4}
+\endfirsthead
+\hline
+\endfoot
+\hline
+\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Field   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Type   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Default   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Units    }\\\cline{1-4}
+\endhead
+{\ttfamily sample\+\_\+interval\+\_\+ms}   &{\ttfamily uint16\+\_\+t}   &100   &ms    \\\cline{1-4}
+{\ttfamily shock\+\_\+threshold\+\_\+dps}   &{\ttfamily float}   &200.\+0   &deg/s   \\\cline{1-4}
+\end{longtabu}
+\hypertarget{md_docs_2design_autotoc_md29}{}\doxysubsubsection{\texorpdfstring{Fan ($<$tt$>$cfg.\+fan$<$/tt$>$)}{Fan (<tt>cfg.fan</tt>)}}\label{md_docs_2design_autotoc_md29}
+\tabulinesep=1mm
+\begin{longtabu}spread 0pt [c]{*{4}{|X[-1]}|}
+\hline
+\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Field   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Type   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Default   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Units    }\\\cline{1-4}
+\endfirsthead
+\hline
+\endfoot
+\hline
+\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Field   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Type   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Default   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Units    }\\\cline{1-4}
+\endhead
+{\ttfamily target\+\_\+rpm}   &{\ttfamily uint16\+\_\+t}   &1500   &RPM    \\\cline{1-4}
+{\ttfamily pid\+\_\+kp}   &{\ttfamily float}   &0.\+2   &—    \\\cline{1-4}
+{\ttfamily pid\+\_\+ki}   &{\ttfamily float}   &0.\+08   &—    \\\cline{1-4}
+{\ttfamily pid\+\_\+kd}   &{\ttfamily float}   &0.\+0   &—    \\\cline{1-4}
+{\ttfamily safe\+\_\+state\+\_\+duty\+\_\+cycle}   &{\ttfamily uint8\+\_\+t}   &50   &\% (0..100)   \\\cline{1-4}
+\end{longtabu}
+\hypertarget{md_docs_2design_autotoc_md30}{}\doxysubsubsection{\texorpdfstring{Flash ($<$tt$>$cfg.\+flash$<$/tt$>$)}{Flash (<tt>cfg.flash</tt>)}}\label{md_docs_2design_autotoc_md30}
+\tabulinesep=1mm
+\begin{longtabu}spread 0pt [c]{*{4}{|X[-1]}|}
+\hline
+\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Field   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Type   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Default   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Units    }\\\cline{1-4}
+\endfirsthead
+\hline
+\endfoot
+\hline
+\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Field   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Type   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Default   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Units    }\\\cline{1-4}
+\endhead
+{\ttfamily log\+\_\+interval\+\_\+s}   &{\ttfamily uint16\+\_\+t}   &300   &s   \\\cline{1-4}
+\end{longtabu}
+\hypertarget{md_docs_2design_autotoc_md31}{}\doxysubsection{\texorpdfstring{8.\+2 Status data points}{8.2 Status data points}}\label{md_docs_2design_autotoc_md31}
+Read-\/only from the host side. Accessed via {\ttfamily CMD\+\_\+\+READ\+\_\+\+STATUS}.\hypertarget{md_docs_2design_autotoc_md32}{}\doxysubsubsection{\texorpdfstring{System ($<$tt$>$status.\+system$<$/tt$>$)}{System (<tt>status.system</tt>)}}\label{md_docs_2design_autotoc_md32}
+\tabulinesep=1mm
+\begin{longtabu}spread 0pt [c]{*{2}{|X[-1]}|}
+\hline
+\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Field   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Type    }\\\cline{1-2}
+\endfirsthead
+\hline
+\endfoot
+\hline
+\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Field   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Type    }\\\cline{1-2}
+\endhead
+{\ttfamily state}   &{\ttfamily System\+State\+\_\+t}    \\\cline{1-2}
+{\ttfamily last\+\_\+reset\+\_\+reason}   &{\ttfamily Reset\+Reason\+\_\+t}    \\\cline{1-2}
+{\ttfamily config\+\_\+source}   &{\ttfamily Config\+Source\+\_\+t}    \\\cline{1-2}
+{\ttfamily uptime\+\_\+s}   &{\ttfamily uint32\+\_\+t}   \\\cline{1-2}
+\end{longtabu}
+\hypertarget{md_docs_2design_autotoc_md33}{}\doxysubsubsection{\texorpdfstring{BME280 ($<$tt$>$status.\+bme280$<$/tt$>$)}{BME280 (<tt>status.bme280</tt>)}}\label{md_docs_2design_autotoc_md33}
+\tabulinesep=1mm
+\begin{longtabu}spread 0pt [c]{*{2}{|X[-1]}|}
+\hline
+\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Field   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Type    }\\\cline{1-2}
+\endfirsthead
+\hline
+\endfoot
+\hline
+\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Field   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Type    }\\\cline{1-2}
+\endhead
+{\ttfamily sensor\+\_\+ok}   &{\ttfamily bool}    \\\cline{1-2}
+{\ttfamily last\+\_\+temp}   &{\ttfamily float} (°C)    \\\cline{1-2}
+{\ttfamily last\+\_\+humidity}   &{\ttfamily float} (\%)    \\\cline{1-2}
+{\ttfamily last\+\_\+pressure}   &{\ttfamily float} (h\+Pa)    \\\cline{1-2}
+{\ttfamily threshold\+\_\+exceeded}   &{\ttfamily uint8\+\_\+t} bitmask — bit 0\+: temp high, bit 1\+: humidity high, bit 2\+: pressure low   \\\cline{1-2}
+\end{longtabu}
+\hypertarget{md_docs_2design_autotoc_md34}{}\doxysubsubsection{\texorpdfstring{Gyroscope ($<$tt$>$status.\+gyro$<$/tt$>$)}{Gyroscope (<tt>status.gyro</tt>)}}\label{md_docs_2design_autotoc_md34}
+\tabulinesep=1mm
+\begin{longtabu}spread 0pt [c]{*{2}{|X[-1]}|}
+\hline
+\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Field   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Type    }\\\cline{1-2}
+\endfirsthead
+\hline
+\endfoot
+\hline
+\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Field   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Type    }\\\cline{1-2}
+\endhead
+{\ttfamily sensor\+\_\+ok}   &{\ttfamily bool}    \\\cline{1-2}
+{\ttfamily shock\+\_\+detected}   &{\ttfamily bool}    \\\cline{1-2}
+{\ttfamily current\+\_\+x\+\_\+dps}   &{\ttfamily float}    \\\cline{1-2}
+{\ttfamily current\+\_\+y\+\_\+dps}   &{\ttfamily float}    \\\cline{1-2}
+{\ttfamily current\+\_\+z\+\_\+dps}   &{\ttfamily float}   \\\cline{1-2}
+\end{longtabu}
+\hypertarget{md_docs_2design_autotoc_md35}{}\doxysubsubsection{\texorpdfstring{Fan ($<$tt$>$status.\+fan$<$/tt$>$)}{Fan (<tt>status.fan</tt>)}}\label{md_docs_2design_autotoc_md35}
+\tabulinesep=1mm
+\begin{longtabu}spread 0pt [c]{*{2}{|X[-1]}|}
+\hline
+\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Field   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Type    }\\\cline{1-2}
+\endfirsthead
+\hline
+\endfoot
+\hline
+\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Field   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Type    }\\\cline{1-2}
+\endhead
+{\ttfamily current\+\_\+rpm}   &{\ttfamily uint16\+\_\+t}    \\\cline{1-2}
+{\ttfamily current\+\_\+duty\+\_\+cycle}   &{\ttfamily uint8\+\_\+t} (0..100 \%)    \\\cline{1-2}
+{\ttfamily pid\+\_\+active}   &{\ttfamily bool}   \\\cline{1-2}
+\end{longtabu}
+\hypertarget{md_docs_2design_autotoc_md36}{}\doxysubsubsection{\texorpdfstring{Flash ($<$tt$>$status.\+flash$<$/tt$>$)}{Flash (<tt>status.flash</tt>)}}\label{md_docs_2design_autotoc_md36}
+\tabulinesep=1mm
+\begin{longtabu}spread 0pt [c]{*{2}{|X[-1]}|}
+\hline
+\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Field   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Type    }\\\cline{1-2}
+\endfirsthead
+\hline
+\endfoot
+\hline
+\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Field   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Type    }\\\cline{1-2}
+\endhead
+{\ttfamily write\+\_\+cycles}   &{\ttfamily uint32\+\_\+t}    \\\cline{1-2}
+{\ttfamily last\+\_\+write\+\_\+ok}   &{\ttfamily bool}   \\\cline{1-2}
+\end{longtabu}
+\hypertarget{md_docs_2design_autotoc_md37}{}\doxysubsubsection{\texorpdfstring{Log ($<$tt$>$status.\+log$<$/tt$>$)}{Log (<tt>status.log</tt>)}}\label{md_docs_2design_autotoc_md37}
+\tabulinesep=1mm
+\begin{longtabu}spread 0pt [c]{*{2}{|X[-1]}|}
+\hline
+\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Field   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Type    }\\\cline{1-2}
+\endfirsthead
+\hline
+\endfoot
+\hline
+\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Field   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Type    }\\\cline{1-2}
+\endhead
+{\ttfamily entry\+\_\+count}   &{\ttfamily uint16\+\_\+t}   \\\cline{1-2}
+\end{longtabu}
+\hypertarget{md_docs_2design_autotoc_md38}{}\doxysubsection{\texorpdfstring{8.\+3 Status IDs}{8.3 Status IDs}}\label{md_docs_2design_autotoc_md38}
+Byte 0 of {\ttfamily CMD\+\_\+\+READ\+\_\+\+STATUS} and {\ttfamily RESP\+\_\+\+STATUS}. The payload layout in bytes 1..7 of the response follows the field type of the underlying {\ttfamily \doxylink{structStatus__t}{Status\+\_\+t}} member. Multi-\/field sections are returned as packed little-\/endian tuples in the order listed in §8.2.
+
+\tabulinesep=1mm
+\begin{longtabu}spread 0pt [c]{*{3}{|X[-1]}|}
+\hline
+\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Value   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Name   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Payload    }\\\cline{1-3}
+\endfirsthead
+\hline
+\endfoot
+\hline
+\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Value   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Name   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Payload    }\\\cline{1-3}
+\endhead
+0x00   &{\ttfamily STATUS\+\_\+\+ID\+\_\+\+SYSTEM\+\_\+\+STATE}   &{\ttfamily uint8\+\_\+t state}    \\\cline{1-3}
+0x02   &{\ttfamily STATUS\+\_\+\+ID\+\_\+\+LAST\+\_\+\+RESET\+\_\+\+REASON}   &{\ttfamily uint8\+\_\+t reason}    \\\cline{1-3}
+0x03   &{\ttfamily STATUS\+\_\+\+ID\+\_\+\+CONFIG\+\_\+\+SOURCE}   &{\ttfamily uint8\+\_\+t source}    \\\cline{1-3}
+0x04   &{\ttfamily STATUS\+\_\+\+ID\+\_\+\+UPTIME}   &{\ttfamily uint32\+\_\+t uptime\+\_\+s}    \\\cline{1-3}
+0x10   &{\ttfamily STATUS\+\_\+\+ID\+\_\+\+BME280}   &{\ttfamily uint8\+\_\+t sensor\+\_\+ok}, {\ttfamily float temp}, {\ttfamily float humidity}, {\ttfamily float pressure}, {\ttfamily uint8\+\_\+t threshold\+\_\+exceeded} — tuple spans bytes 1..7 with {\ttfamily (sensor\+\_\+ok \textbackslash{}\texorpdfstring{$\vert$}{|} threshold\+\_\+exceeded)} packed and the three floats compressed by requesting this section as a sequence of sub-\/frames (see note)    \\\cline{1-3}
+0x20   &{\ttfamily STATUS\+\_\+\+ID\+\_\+\+GYRO}   &{\ttfamily uint8\+\_\+t sensor\+\_\+ok}, {\ttfamily uint8\+\_\+t shock\+\_\+detected}, {\ttfamily float x}, {\ttfamily float y}, {\ttfamily float z}    \\\cline{1-3}
+0x30   &{\ttfamily STATUS\+\_\+\+ID\+\_\+\+FAN}   &{\ttfamily uint16\+\_\+t rpm}, {\ttfamily uint8\+\_\+t duty}, {\ttfamily uint8\+\_\+t pid\+\_\+active}    \\\cline{1-3}
+0x50   &{\ttfamily STATUS\+\_\+\+ID\+\_\+\+FLASH}   &{\ttfamily uint32\+\_\+t write\+\_\+cycles}, {\ttfamily uint8\+\_\+t last\+\_\+write\+\_\+ok}    \\\cline{1-3}
+0x60   &{\ttfamily STATUS\+\_\+\+ID\+\_\+\+LOG}   &{\ttfamily uint16\+\_\+t entry\+\_\+count}   \\\cline{1-3}
+\end{longtabu}
+
+
+Sections whose natural tuple exceeds seven payload bytes (BME280, gyro) are served as multi-\/frame responses\+: the SUT emits one {\ttfamily RESP\+\_\+\+STATUS} frame per field using the same {\ttfamily Status\+Id\+\_\+t} in byte 0, in the order declared in §8.2. A host reading such a section observes the fields of a single measurement cycle.\hypertarget{md_docs_2design_autotoc_md39}{}\doxysubsection{\texorpdfstring{8.\+4 Config IDs}{8.4 Config IDs}}\label{md_docs_2design_autotoc_md39}
+Byte 0 of {\ttfamily CMD\+\_\+\+READ\+\_\+\+CONFIG}, {\ttfamily CMD\+\_\+\+WRITE\+\_\+\+CONFIG}, and {\ttfamily RESP\+\_\+\+CONFIG}. The payload in bytes 1..7 is the raw little-\/endian representation of the field\textquotesingle{}s native C type.
+
+\tabulinesep=1mm
+\begin{longtabu}spread 0pt [c]{*{4}{|X[-1]}|}
+\hline
+\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Value   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Name   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Field   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Type    }\\\cline{1-4}
+\endfirsthead
+\hline
+\endfoot
+\hline
+\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Value   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Name   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Field   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Type    }\\\cline{1-4}
+\endhead
+0x00   &{\ttfamily CONFIG\+\_\+\+ID\+\_\+\+BME280\+\_\+\+INTERVAL}   &{\ttfamily cfg.\+bme280.\+sample\+\_\+interval\+\_\+ms}   &{\ttfamily uint16\+\_\+t}    \\\cline{1-4}
+0x01   &{\ttfamily CONFIG\+\_\+\+ID\+\_\+\+BME280\+\_\+\+TEMP\+\_\+\+HIGH}   &{\ttfamily cfg.\+bme280.\+temp\+\_\+threshold\+\_\+high}   &{\ttfamily float}    \\\cline{1-4}
+0x02   &{\ttfamily CONFIG\+\_\+\+ID\+\_\+\+BME280\+\_\+\+HUM\+\_\+\+HIGH}   &{\ttfamily cfg.\+bme280.\+humidity\+\_\+threshold\+\_\+high}   &{\ttfamily float}    \\\cline{1-4}
+0x03   &{\ttfamily CONFIG\+\_\+\+ID\+\_\+\+BME280\+\_\+\+PRES\+\_\+\+LOW}   &{\ttfamily cfg.\+bme280.\+pressure\+\_\+threshold\+\_\+low}   &{\ttfamily float}    \\\cline{1-4}
+0x10   &{\ttfamily CONFIG\+\_\+\+ID\+\_\+\+GYRO\+\_\+\+INTERVAL}   &{\ttfamily cfg.\+gyro.\+sample\+\_\+interval\+\_\+ms}   &{\ttfamily uint16\+\_\+t}    \\\cline{1-4}
+0x11   &{\ttfamily CONFIG\+\_\+\+ID\+\_\+\+GYRO\+\_\+\+SHOCK\+\_\+\+THRESH}   &{\ttfamily cfg.\+gyro.\+shock\+\_\+threshold\+\_\+dps}   &{\ttfamily float}    \\\cline{1-4}
+0x20   &{\ttfamily CONFIG\+\_\+\+ID\+\_\+\+FAN\+\_\+\+TARGET\+\_\+\+RPM}   &{\ttfamily cfg.\+fan.\+target\+\_\+rpm}   &{\ttfamily uint16\+\_\+t}    \\\cline{1-4}
+0x21   &{\ttfamily CONFIG\+\_\+\+ID\+\_\+\+FAN\+\_\+\+PID\+\_\+\+KP}   &{\ttfamily cfg.\+fan.\+pid\+\_\+kp}   &{\ttfamily float}    \\\cline{1-4}
+0x22   &{\ttfamily CONFIG\+\_\+\+ID\+\_\+\+FAN\+\_\+\+PID\+\_\+\+KI}   &{\ttfamily cfg.\+fan.\+pid\+\_\+ki}   &{\ttfamily float}    \\\cline{1-4}
+0x23   &{\ttfamily CONFIG\+\_\+\+ID\+\_\+\+FAN\+\_\+\+PID\+\_\+\+KD}   &{\ttfamily cfg.\+fan.\+pid\+\_\+kd}   &{\ttfamily float}    \\\cline{1-4}
+0x26   &{\ttfamily CONFIG\+\_\+\+ID\+\_\+\+FAN\+\_\+\+SAFE\+\_\+\+DUTY}   &{\ttfamily cfg.\+fan.\+safe\+\_\+state\+\_\+duty\+\_\+cycle}   &{\ttfamily uint8\+\_\+t}    \\\cline{1-4}
+0x30   &{\ttfamily CONFIG\+\_\+\+ID\+\_\+\+FLASH\+\_\+\+LOG\+\_\+\+INTERVAL}   &{\ttfamily cfg.\+flash.\+log\+\_\+interval\+\_\+s}   &{\ttfamily uint16\+\_\+t}   \\\cline{1-4}
+\end{longtabu}
+
+
+\DoxyHorRuler{0}
+\hypertarget{md_docs_2design_autotoc_md41}{}\doxysection{\texorpdfstring{9. Configuration persistence}{9. Configuration persistence}}\label{md_docs_2design_autotoc_md41}
+
+\begin{DoxyItemize}
+\item Storage\+: internal flash, sector 12 (bank 2), base address {\ttfamily 0x08100000}.
+\item Block layout, little-\/endian\+: {\ttfamily \{ uint32\+\_\+t magic = 0x57534346 "{}\+WSCF"{} ; uint32\+\_\+t wear\+\_\+counter ; \doxylink{structConfig__t}{Config\+\_\+t} config ; uint32\+\_\+t crc32 \}}.
+\item The CRC32 (ISO-\/3309 / zlib polynomial) covers the entire block up to but not including the CRC word itself — i.\+e. magic, wear counter, and {\ttfamily \doxylink{structConfig__t}{Config\+\_\+t}} are all integrity-\/protected.
+\item On boot the block is read; if magic matches and CRC is valid, the configuration is loaded and {\ttfamily status.\+system.\+config\+\_\+source} is set to {\ttfamily CONFIG\+\_\+\+FROM\+\_\+\+FLASH}. Otherwise, defaults are applied and {\ttfamily config\+\_\+source} becomes {\ttfamily CONFIG\+\_\+\+FROM\+\_\+\+DEFAULT}.
+\item On each successful write the wear counter is incremented by 1 and reflected in {\ttfamily status.\+flash.\+write\+\_\+cycles}.
+\item Writes erase the whole sector and then program the block word-\/aligned.
+\end{DoxyItemize}
+
+\DoxyHorRuler{0}
+\hypertarget{md_docs_2design_autotoc_md43}{}\doxysection{\texorpdfstring{10. Logging}{10. Logging}}\label{md_docs_2design_autotoc_md43}
+The device maintains a fixed-\/size ring buffer of {\ttfamily \doxylink{structLogEntry__t}{Log\+Entry\+\_\+t}} records in RAM. It does not log to flash.
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{\textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\{}
+\DoxyCodeLine{\ \ \ \ uint32\_t\ \ \ \ timestamp\_seq;\ \textcolor{comment}{/*\ monotonic\ sequence,\ not\ wall-\/clock\ */}}
+\DoxyCodeLine{\ \ \ \ \mbox{\hyperlink{log_8h_a970b145542640dc66bc5ac58861fc4a1}{LogLevel\_t}}\ \ level;}
+\DoxyCodeLine{\ \ \ \ \mbox{\hyperlink{log_8h_ac418e5e73f01f599ea74e74b8fab5bc8}{LogSource\_t}}\ source;}
+\DoxyCodeLine{\ \ \ \ uint32\_t\ \ \ \ code;}
+\DoxyCodeLine{\}\ \mbox{\hyperlink{structLogEntry__t}{LogEntry\_t}};}
+
+\end{DoxyCode}
+
+
+
+\begin{DoxyItemize}
+\item Buffer size\+: {\ttfamily LOG\+\_\+\+BUFFER\+\_\+\+SIZE} entries (default 64).
+\item The oldest entry is overwritten when the buffer is full; {\ttfamily status.\+log.\+entry\+\_\+count} saturates at {\ttfamily LOG\+\_\+\+BUFFER\+\_\+\+SIZE}.
+\item Entries below {\ttfamily LOG\+\_\+\+LEVEL} (default {\ttfamily LOG\+\_\+\+LEVEL\+\_\+\+INFO}) are discarded.
+\item Entries are retrieved with {\ttfamily CMD\+\_\+\+GET\+\_\+\+LOG\+\_\+\+ENTRY(index)}, where index 0 returns the newest entry.
+\end{DoxyItemize}\hypertarget{md_docs_2design_autotoc_md44}{}\doxysubsection{\texorpdfstring{10.\+1 Log levels}{10.1 Log levels}}\label{md_docs_2design_autotoc_md44}
+\tabulinesep=1mm
+\begin{longtabu}spread 0pt [c]{*{3}{|X[-1]}|}
+\hline
+\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Value   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Name   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Typical use    }\\\cline{1-3}
+\endfirsthead
+\hline
+\endfoot
+\hline
+\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Value   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Name   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Typical use    }\\\cline{1-3}
+\endhead
+0   &{\ttfamily LOG\+\_\+\+LEVEL\+\_\+\+DEBUG}   &Verbose — not emitted at the default level    \\\cline{1-3}
+1   &{\ttfamily LOG\+\_\+\+LEVEL\+\_\+\+INFO}   &Normal operational events (state transitions, init)    \\\cline{1-3}
+2   &{\ttfamily LOG\+\_\+\+LEVEL\+\_\+\+WARN}   &Abnormal but recoverable conditions    \\\cline{1-3}
+3   &{\ttfamily LOG\+\_\+\+LEVEL\+\_\+\+ERROR}   &Errors requiring attention (SAFE triggers)    \\\cline{1-3}
+4   &{\ttfamily LOG\+\_\+\+LEVEL\+\_\+\+FATAL}   &Unrecoverable errors (FAULT entry)   \\\cline{1-3}
+\end{longtabu}
+\hypertarget{md_docs_2design_autotoc_md45}{}\doxysubsection{\texorpdfstring{10.\+2 Log sources}{10.2 Log sources}}\label{md_docs_2design_autotoc_md45}
+\tabulinesep=1mm
+\begin{longtabu}spread 0pt [c]{*{2}{|X[-1]}|}
+\hline
+\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Value   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Name    }\\\cline{1-2}
+\endfirsthead
+\hline
+\endfoot
+\hline
+\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Value   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Name    }\\\cline{1-2}
+\endhead
+0x00   &{\ttfamily LOG\+\_\+\+SOURCE\+\_\+\+SYSTEM}    \\\cline{1-2}
+0x01   &{\ttfamily LOG\+\_\+\+SOURCE\+\_\+\+BME280}    \\\cline{1-2}
+0x02   &{\ttfamily LOG\+\_\+\+SOURCE\+\_\+\+GYRO}    \\\cline{1-2}
+0x03   &{\ttfamily LOG\+\_\+\+SOURCE\+\_\+\+FAN}    \\\cline{1-2}
+0x04   &{\ttfamily LOG\+\_\+\+SOURCE\+\_\+\+CAN}    \\\cline{1-2}
+0x05   &{\ttfamily LOG\+\_\+\+SOURCE\+\_\+\+FLASH}   \\\cline{1-2}
+\end{longtabu}
+\hypertarget{md_docs_2design_autotoc_md46}{}\doxysubsection{\texorpdfstring{10.\+3 Log codes}{10.3 Log codes}}\label{md_docs_2design_autotoc_md46}
+\tabulinesep=1mm
+\begin{longtabu}spread 0pt [c]{*{5}{|X[-1]}|}
+\hline
+\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Value   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Name   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Source   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Level   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Emitted when    }\\\cline{1-5}
+\endfirsthead
+\hline
+\endfoot
+\hline
+\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Value   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Name   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Source   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Level   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Emitted when    }\\\cline{1-5}
+\endhead
+0x0001   &{\ttfamily LOG\+\_\+\+CODE\+\_\+\+STATE\+\_\+\+BOOT}   &SYSTEM   &INFO   &BOOT is entered on any reset    \\\cline{1-5}
+0x0002   &{\ttfamily LOG\+\_\+\+CODE\+\_\+\+STATE\+\_\+\+SELFTEST}   &SYSTEM   &INFO   &SELFTEST is entered    \\\cline{1-5}
+0x0003   &{\ttfamily LOG\+\_\+\+CODE\+\_\+\+STATE\+\_\+\+ACTIVE}   &SYSTEM   &INFO   &ACTIVE is entered    \\\cline{1-5}
+0x0004   &{\ttfamily LOG\+\_\+\+CODE\+\_\+\+STATE\+\_\+\+MAINTENANCE}   &SYSTEM   &INFO   &MAINTENANCE is entered    \\\cline{1-5}
+0x0005   &{\ttfamily LOG\+\_\+\+CODE\+\_\+\+STATE\+\_\+\+MAINTENANCE\+\_\+\+EXIT}   &SYSTEM   &INFO   &ACTIVE is re-\/entered from MAINTENANCE    \\\cline{1-5}
+0x0006   &{\ttfamily LOG\+\_\+\+CODE\+\_\+\+STATE\+\_\+\+FAULT}   &SYSTEM   &INFO   &FAULT is entered    \\\cline{1-5}
+0x0007   &{\ttfamily LOG\+\_\+\+CODE\+\_\+\+SELFTEST\+\_\+\+FAIL}   &per-\/sensor   &FATAL   &SELFTEST finds a sensor not responding    \\\cline{1-5}
+0x0008   &{\ttfamily LOG\+\_\+\+CODE\+\_\+\+STANDBY\+\_\+\+ENTRY}   &SYSTEM   &INFO   &STANDBY is entered    \\\cline{1-5}
+0x0009   &{\ttfamily LOG\+\_\+\+CODE\+\_\+\+STATE\+\_\+\+SAFE}   &SYSTEM   &INFO   &SAFE is entered    \\\cline{1-5}
+0x0010   &{\ttfamily LOG\+\_\+\+CODE\+\_\+\+FAN\+\_\+\+PID\+\_\+\+START}   &FAN   &INFO   &PID control loop (re)starts on entry to ACTIVE    \\\cline{1-5}
+0x0021   &{\ttfamily LOG\+\_\+\+CODE\+\_\+\+SAFE\+\_\+\+WATCHDOG\+\_\+\+RESET}   &SYSTEM   &ERROR   &Paired with {\ttfamily LOG\+\_\+\+CODE\+\_\+\+STATE\+\_\+\+SAFE} when SAFE is entered because the previous reset was a watchdog reset    \\\cline{1-5}
+0x0023   &{\ttfamily LOG\+\_\+\+CODE\+\_\+\+SAFE\+\_\+\+RESOLVED}   &SYSTEM   &INFO   &SAFE is exited after {\ttfamily CMD\+\_\+\+CLEAR\+\_\+\+WATCHDOG}   \\\cline{1-5}
+\end{longtabu}
+
+
+Every state transition emits exactly one {\ttfamily LOG\+\_\+\+CODE\+\_\+\+STATE\+\_\+\texorpdfstring{$\ast$}{*}} entry at INFO level from {\ttfamily LOG\+\_\+\+SOURCE\+\_\+\+SYSTEM}. SAFE entry additionally emits one ERROR-\/level {\ttfamily LOG\+\_\+\+CODE\+\_\+\+SAFE\+\_\+\+WATCHDOG\+\_\+\+RESET} entry that records the reason.
+
+\DoxyHorRuler{0}
+\hypertarget{md_docs_2design_autotoc_md48}{}\doxysection{\texorpdfstring{11. Watchdog}{11. Watchdog}}\label{md_docs_2design_autotoc_md48}
+
+\begin{DoxyItemize}
+\item Hardware\+: the STM32\+F4 Independent Watchdog (IWDG).
+\item Timeout\+: {\ttfamily WATCHDOG\+\_\+\+TIMEOUT\+\_\+\+MS} (default 250 ms).
+\item Serviced by {\ttfamily task\+\_\+watchdog} at 100 ms.
+\item A watchdog expiry triggers a full MCU reset. The next boot classifies the reset as {\ttfamily RESET\+\_\+\+REASON\+\_\+\+WATCHDOG} and the state machine enters SAFE instead of SELFTEST.
+\item IWDG runs in all system states, including SAFE and FAULT, so that a hung task is always caught.
+\item IWDG cannot be frozen in STANDBY on the F429. See §12.
+\end{DoxyItemize}\hypertarget{md_docs_2design_autotoc_md49}{}\doxysubsection{\texorpdfstring{11.\+1 Reset-\/reason classification}{11.1 Reset-reason classification}}\label{md_docs_2design_autotoc_md49}
+After reset the SUT reads the reset-\/cause registers and populates {\ttfamily status.\+system.\+last\+\_\+reset\+\_\+reason}\+:
+
+\tabulinesep=1mm
+\begin{longtabu}spread 0pt [c]{*{3}{|X[-1]}|}
+\hline
+\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Reason   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ {\ttfamily Reset\+Reason\+\_\+t}   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Observed condition    }\\\cline{1-3}
+\endfirsthead
+\hline
+\endfoot
+\hline
+\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Reason   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ {\ttfamily Reset\+Reason\+\_\+t}   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Observed condition    }\\\cline{1-3}
+\endhead
+POWER\+\_\+\+ON   &0x00   &Cold power-\/on    \\\cline{1-3}
+WATCHDOG   &0x01   &IWDG expiry    \\\cline{1-3}
+PIN   &0x02   &NRST press, or STANDBY exit via NRST    \\\cline{1-3}
+STANDBY   &0x03   &Internal — IWDG-\/triggered reset while in STANDBY (firmware re-\/enters STANDBY silently, see §12)    \\\cline{1-3}
+FAULT   &0x04   &First boot following a FAULT auto-\/reset    \\\cline{1-3}
+WAKEUP   &0x05   &STANDBY exit via B1 (WKUP1)   \\\cline{1-3}
+\end{longtabu}
+
+
+{\ttfamily last\+\_\+reset\+\_\+reason} reflects only the most recent reset. {\ttfamily RESET\+\_\+\+REASON\+\_\+\+FAULT} is reported exclusively on the first boot after a FAULT auto-\/reset; a subsequent NRST or cold boot reports its own natural cause.
+
+\DoxyHorRuler{0}
+\hypertarget{md_docs_2design_autotoc_md51}{}\doxysection{\texorpdfstring{12. Power management}{12. Power management}}\label{md_docs_2design_autotoc_md51}
+\hypertarget{md_docs_2design_autotoc_md52}{}\doxysubsection{\texorpdfstring{12.\+1 STANDBY}{12.1 STANDBY}}\label{md_docs_2design_autotoc_md52}
+
+\begin{DoxyItemize}
+\item Entered on receipt of {\ttfamily CMD\+\_\+\+ENTER\+\_\+\+STANDBY} while in ACTIVE.
+\item Entry sequence\+: flush dirty configuration to flash → emit an INFO log entry → update the LCD with a STANDBY panel → arm {\ttfamily EWUP1} on PA0 → call {\ttfamily HAL\+\_\+\+PWR\+\_\+\+Enter\+STANDBYMode()}.
+\item All CAN traffic ceases.
+\item Wake sources observed externally\+:
+\begin{DoxyItemize}
+\item {\bfseries{B1 press}} → device wakes and the next boot reports {\ttfamily RESET\+\_\+\+REASON\+\_\+\+WAKEUP}.
+\item {\bfseries{NRST press}} → device wakes and the next boot reports {\ttfamily RESET\+\_\+\+REASON\+\_\+\+PIN}.
+\end{DoxyItemize}
+\end{DoxyItemize}
+
+The IWDG cannot be frozen in STANDBY on this MCU. In the absence of a user wake event, the IWDG expires within roughly 250 ms and causes a reset. The firmware detects this early in {\ttfamily main()} ({\ttfamily last\+\_\+reset\+\_\+reason} equals {\ttfamily RESET\+\_\+\+REASON\+\_\+\+STANDBY}) and silently re-\/enters STANDBY before any task starts. The externally observable effect is that STANDBY is persistent\+: the device remains quiet on CAN and on the LCD until the user presses B1 or NRST.\hypertarget{md_docs_2design_autotoc_md53}{}\doxysubsection{\texorpdfstring{12.\+2 FAULT}{12.2 FAULT}}\label{md_docs_2design_autotoc_md53}
+
+\begin{DoxyItemize}
+\item Entered when SELFTEST fails (or on any other unrecoverable fault produced by the state machine).
+\item A FATAL log entry is emitted.
+\item The LCD displays a FAULT panel with a countdown from 30 s.
+\item After {\ttfamily FAULT\+\_\+\+AUTO\+\_\+\+RESET\+\_\+\+TIMEOUT\+\_\+\+MS} (default 30 000 ms) the device calls {\ttfamily NVIC\+\_\+\+System\+Reset()}. The next boot classifies the reset as {\ttfamily RESET\+\_\+\+REASON\+\_\+\+FAULT}.
+\end{DoxyItemize}
+
+\DoxyHorRuler{0}
+\hypertarget{md_docs_2design_autotoc_md55}{}\doxysection{\texorpdfstring{13. SAFE state}{13. SAFE state}}\label{md_docs_2design_autotoc_md55}
+
+\begin{DoxyItemize}
+\item {\bfseries{Single entry trigger\+:}} {\ttfamily last\+\_\+reset\+\_\+reason == RESET\+\_\+\+REASON\+\_\+\+WATCHDOG} observed during BOOT.
+\item {\bfseries{Entry actions\+:}}
+\begin{DoxyItemize}
+\item Immediately flush any dirty configuration to flash.
+\item Disable the fan PID and drive the fan at {\ttfamily cfg.\+fan.\+safe\+\_\+state\+\_\+duty\+\_\+cycle} (default 50 \%).
+\item Suspend broadcasts 0x100 through 0x105.
+\item Emit exactly one {\ttfamily BROADCAST\+\_\+\+SAFE\+\_\+\+STATE} frame (0x106, payload all zero). The frame is not repeated for the duration of SAFE.
+\item Write an ERROR log entry with code {\ttfamily LOG\+\_\+\+CODE\+\_\+\+SAFE\+\_\+\+WATCHDOG\+\_\+\+RESET}.
+\item Continue servicing the watchdog.
+\item Continue sampling the BME280 and gyroscope internally; {\ttfamily status.\+gyro.\+shock\+\_\+detected} still reflects detected shocks but does not affect state.
+\end{DoxyItemize}
+\item {\bfseries{Exit\+:}} {\ttfamily CMD\+\_\+\+CLEAR\+\_\+\+WATCHDOG} releases the SAFE latch; the next tick transitions SAFE → SELFTEST → ACTIVE (or FAULT if SELFTEST fails). On exit, a {\ttfamily LOG\+\_\+\+CODE\+\_\+\+SAFE\+\_\+\+RESOLVED} INFO entry is written.
+\item {\ttfamily CMD\+\_\+\+CLEAR\+\_\+\+WATCHDOG} received outside SAFE has no effect on subsequent SAFE entries.
+\item MAINTENANCE cannot be entered from SAFE.
+\end{DoxyItemize}
+
+\DoxyHorRuler{0}
+\hypertarget{md_docs_2design_autotoc_md57}{}\doxysection{\texorpdfstring{14. Fan control}{14. Fan control}}\label{md_docs_2design_autotoc_md57}
+\hypertarget{md_docs_2design_autotoc_md58}{}\doxysubsection{\texorpdfstring{14.\+1 PWM output}{14.1 PWM output}}\label{md_docs_2design_autotoc_md58}
+
+\begin{DoxyItemize}
+\item Pin PB4 (TIM3 CH1, AF2), open-\/drain, 25 k\+Hz, duty 0..100 \%.
+\item {\ttfamily status.\+fan.\+current\+\_\+duty\+\_\+cycle} is the commanded duty in percent and is always in the inclusive range 0..100.
+\end{DoxyItemize}\hypertarget{md_docs_2design_autotoc_md59}{}\doxysubsection{\texorpdfstring{14.\+2 Tacho input}{14.2 Tacho input}}\label{md_docs_2design_autotoc_md59}
+
+\begin{DoxyItemize}
+\item Pin PA5 (TIM2 CH1, AF1), input capture, 1 µs timebase, rising-\/edge capture.
+\item The Noctua fan emits 2 tacho pulses per shaft revolution.
+\item RPM is computed as {\ttfamily RPM = 30\+\_\+000\+\_\+000 / pulse\+\_\+period\+\_\+us}.
+\item Pulse periods below 6000 µs are rejected as spurious double-\/edges to suppress the 65 535 RPM reading that would otherwise appear transiently during spin-\/up.
+\end{DoxyItemize}\hypertarget{md_docs_2design_autotoc_md60}{}\doxysubsection{\texorpdfstring{14.\+3 PID controller}{14.3 PID controller}}\label{md_docs_2design_autotoc_md60}
+
+\begin{DoxyItemize}
+\item Runs in {\ttfamily task\+\_\+fan} at 50 ms.
+\item Control variable\+: {\ttfamily status.\+fan.\+current\+\_\+rpm}. Setpoint\+: {\ttfamily cfg.\+fan.\+target\+\_\+rpm}. Output\+: PWM duty cycle.
+\item Derivative term uses derivative-\/on-\/measurement.
+\item Anti-\/windup\+: conditional integration — the integral does not accumulate while the output is saturated.
+\item Enabled in ACTIVE, disabled in every other state.
+\end{DoxyItemize}\hypertarget{md_docs_2design_autotoc_md61}{}\doxysubsection{\texorpdfstring{14.\+4 Safe-\/state behaviour}{14.4 Safe-state behaviour}}\label{md_docs_2design_autotoc_md61}
+In SAFE the PID is disabled and the fan is driven at the fixed duty {\ttfamily cfg.\+fan.\+safe\+\_\+state\+\_\+duty\+\_\+cycle}.
+
+\DoxyHorRuler{0}
+\hypertarget{md_docs_2design_autotoc_md63}{}\doxysection{\texorpdfstring{15. LCD}{15. LCD}}\label{md_docs_2design_autotoc_md63}
+The 240×320 LCD displays information white-\/on-\/black. Contents depend on the system state\+:
+
+
+\begin{DoxyItemize}
+\item {\bfseries{BOOT / SELFTEST\+:}} a brief splash and self-\/test progress.
+\item {\bfseries{ACTIVE\+:}} current system state, BME280 readings (temperature, humidity, pressure) with units, gyroscope readings (x, y, z), fan RPM and duty cycle, threshold indicators.
+\item {\bfseries{MAINTENANCE\+:}} a MAINTENANCE banner distinguishable at a glance from ACTIVE; current configuration source (flash or default).
+\item {\bfseries{FAULT\+:}} a FAULT banner with a live countdown to auto-\/reset.
+\item {\bfseries{SAFE\+:}} a dedicated SAFE panel naming the trigger cause (watchdog reset) and instructing the operator to send {\ttfamily CMD\+\_\+\+CLEAR\+\_\+\+WATCHDOG}.
+\item {\bfseries{STANDBY\+:}} a brief STANDBY panel shown just before entering low-\/power mode (the LCD is unpowered for the duration of STANDBY).
+\end{DoxyItemize}
+
+\DoxyHorRuler{0}
+\hypertarget{md_docs_2design_autotoc_md65}{}\doxysection{\texorpdfstring{16. Enumerations}{16. Enumerations}}\label{md_docs_2design_autotoc_md65}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{\textcolor{keyword}{typedef}\ \textcolor{keyword}{enum}\ \{}
+\DoxyCodeLine{\ \ \ \ \mbox{\hyperlink{group__app_gga12ca3c5ef7a39ba95fe5adada9124a8faf35d49b863cd8de16cfa99fda2c06eb1}{SYS\_STATE\_BOOT}}\ \ \ \ \ \ \ \ =\ 0x00,}
+\DoxyCodeLine{\ \ \ \ \mbox{\hyperlink{group__app_gga12ca3c5ef7a39ba95fe5adada9124a8fa4f745abebb396d658dcaecaf31389bab}{SYS\_STATE\_SELFTEST}}\ \ \ \ =\ 0x01,}
+\DoxyCodeLine{\ \ \ \ \mbox{\hyperlink{group__app_gga12ca3c5ef7a39ba95fe5adada9124a8fa61b624824d2c9844530e9b781d4977bd}{SYS\_STATE\_ACTIVE}}\ \ \ \ \ \ =\ 0x02,}
+\DoxyCodeLine{\ \ \ \ \mbox{\hyperlink{group__app_gga12ca3c5ef7a39ba95fe5adada9124a8fa2b072a2db1269f3b95d86b2bcfb059b2}{SYS\_STATE\_MAINTENANCE}}\ =\ 0x03,}
+\DoxyCodeLine{\ \ \ \ \mbox{\hyperlink{group__app_gga12ca3c5ef7a39ba95fe5adada9124a8fa22921b9902339b9d195929e4c50c66e0}{SYS\_STATE\_SAFE}}\ \ \ \ \ \ \ \ =\ 0x04,}
+\DoxyCodeLine{\ \ \ \ \mbox{\hyperlink{group__app_gga12ca3c5ef7a39ba95fe5adada9124a8fa773564f132a8ff25c64f44299e56ecc5}{SYS\_STATE\_STANDBY}}\ \ \ \ \ =\ 0x05,}
+\DoxyCodeLine{\ \ \ \ \mbox{\hyperlink{group__app_gga12ca3c5ef7a39ba95fe5adada9124a8fa909a0ac0dc0350365682a018e8e34da5}{SYS\_STATE\_FAULT}}\ \ \ \ \ \ \ =\ 0x06,}
+\DoxyCodeLine{\}\ \mbox{\hyperlink{group__app_ga12ca3c5ef7a39ba95fe5adada9124a8f}{SystemState\_t}};}
+\DoxyCodeLine{}
+\DoxyCodeLine{\textcolor{keyword}{typedef}\ \textcolor{keyword}{enum}\ \{}
+\DoxyCodeLine{\ \ \ \ \mbox{\hyperlink{reset_8h_a5478393e55066343361845bc05550407ada124c1d34967b057a527ef5ada6031b}{RESET\_REASON\_POWER\_ON}}\ =\ 0x00,}
+\DoxyCodeLine{\ \ \ \ \mbox{\hyperlink{reset_8h_a5478393e55066343361845bc05550407ac37af56a7f03bae0beade7587608975f}{RESET\_REASON\_WATCHDOG}}\ =\ 0x01,}
+\DoxyCodeLine{\ \ \ \ \mbox{\hyperlink{reset_8h_a5478393e55066343361845bc05550407ab4885e75ba7e5d273d24b6321a38d3a9}{RESET\_REASON\_PIN}}\ \ \ \ \ \ =\ 0x02,}
+\DoxyCodeLine{\ \ \ \ \mbox{\hyperlink{reset_8h_a5478393e55066343361845bc05550407a6c3fc78d5549137e5c5a7aa4f75736dc}{RESET\_REASON\_STANDBY}}\ \ =\ 0x03,}
+\DoxyCodeLine{\ \ \ \ \mbox{\hyperlink{reset_8h_a5478393e55066343361845bc05550407a349e185ab63496c9dfe1ac14644d0a2c}{RESET\_REASON\_FAULT}}\ \ \ \ =\ 0x04,}
+\DoxyCodeLine{\ \ \ \ \mbox{\hyperlink{reset_8h_a5478393e55066343361845bc05550407acd8bca32ce64ca34fdb6f8f4062a00b8}{RESET\_REASON\_WAKEUP}}\ \ \ =\ 0x05,}
+\DoxyCodeLine{\}\ \mbox{\hyperlink{reset_8h_a5478393e55066343361845bc05550407}{ResetReason\_t}};}
+\DoxyCodeLine{}
+\DoxyCodeLine{\textcolor{keyword}{typedef}\ \textcolor{keyword}{enum}\ \{}
+\DoxyCodeLine{\ \ \ \ \mbox{\hyperlink{config_8h_ae37dc3d8cfbf435933c7b15208e0da71a2b16bb6644129569c18bd1f0e1757662}{CONFIG\_FROM\_FLASH}}\ \ \ =\ 0x00,}
+\DoxyCodeLine{\ \ \ \ \mbox{\hyperlink{config_8h_ae37dc3d8cfbf435933c7b15208e0da71acf1a5dbefd8d95bb8e8b5241faafc616}{CONFIG\_FROM\_DEFAULT}}\ =\ 0x01,}
+\DoxyCodeLine{\}\ \mbox{\hyperlink{config_8h_ae37dc3d8cfbf435933c7b15208e0da71}{ConfigSource\_t}};}
+\DoxyCodeLine{}
+\DoxyCodeLine{\textcolor{keyword}{typedef}\ \textcolor{keyword}{enum}\ \{}
+\DoxyCodeLine{\ \ \ \ \mbox{\hyperlink{log_8h_a970b145542640dc66bc5ac58861fc4a1a538b2b6e011479d408ecd2be0f6d6177}{LOG\_LEVEL\_DEBUG}}\ =\ 0,}
+\DoxyCodeLine{\ \ \ \ \mbox{\hyperlink{log_8h_a970b145542640dc66bc5ac58861fc4a1aedee1e3159bfe7d918b6e29873c5aee4}{LOG\_LEVEL\_INFO}}\ \ =\ 1,}
+\DoxyCodeLine{\ \ \ \ \mbox{\hyperlink{log_8h_a970b145542640dc66bc5ac58861fc4a1a99c1e5c8e6d557f3993b9ab54a0107f4}{LOG\_LEVEL\_WARN}}\ \ =\ 2,}
+\DoxyCodeLine{\ \ \ \ \mbox{\hyperlink{log_8h_a970b145542640dc66bc5ac58861fc4a1a5b40f003febbc3b535649d63f4b8a44f}{LOG\_LEVEL\_ERROR}}\ =\ 3,}
+\DoxyCodeLine{\ \ \ \ \mbox{\hyperlink{log_8h_a970b145542640dc66bc5ac58861fc4a1a779dc8dd26898fb0f88cd5f6e02ba1e5}{LOG\_LEVEL\_FATAL}}\ =\ 4,}
+\DoxyCodeLine{\}\ \mbox{\hyperlink{log_8h_a970b145542640dc66bc5ac58861fc4a1}{LogLevel\_t}};}
+\DoxyCodeLine{}
+\DoxyCodeLine{\textcolor{keyword}{typedef}\ \textcolor{keyword}{enum}\ \{}
+\DoxyCodeLine{\ \ \ \ \mbox{\hyperlink{log_8h_ac418e5e73f01f599ea74e74b8fab5bc8a732fd2ee73ef04f603545ed021fb6548}{LOG\_SOURCE\_SYSTEM}}\ =\ 0x00,}
+\DoxyCodeLine{\ \ \ \ \mbox{\hyperlink{log_8h_ac418e5e73f01f599ea74e74b8fab5bc8a5dfa7d1eea390912db85639617a3a94b}{LOG\_SOURCE\_BME280}}\ =\ 0x01,}
+\DoxyCodeLine{\ \ \ \ \mbox{\hyperlink{log_8h_ac418e5e73f01f599ea74e74b8fab5bc8af384b2d98c87ee7133b2baabb5122251}{LOG\_SOURCE\_GYRO}}\ \ \ =\ 0x02,}
+\DoxyCodeLine{\ \ \ \ \mbox{\hyperlink{log_8h_ac418e5e73f01f599ea74e74b8fab5bc8a610b3f5d996d53f4d6826455de39c751}{LOG\_SOURCE\_FAN}}\ \ \ \ =\ 0x03,}
+\DoxyCodeLine{\ \ \ \ \mbox{\hyperlink{log_8h_ac418e5e73f01f599ea74e74b8fab5bc8a805df6a6bdb8ca3c9c6a1fdee2537201}{LOG\_SOURCE\_CAN}}\ \ \ \ =\ 0x04,}
+\DoxyCodeLine{\ \ \ \ \mbox{\hyperlink{log_8h_ac418e5e73f01f599ea74e74b8fab5bc8a00a6e8fbd86b398d78c362a8a50f55fd}{LOG\_SOURCE\_FLASH}}\ \ =\ 0x05,}
+\DoxyCodeLine{\}\ \mbox{\hyperlink{log_8h_ac418e5e73f01f599ea74e74b8fab5bc8}{LogSource\_t}};}
+
+\end{DoxyCode}
+
+
+\DoxyHorRuler{0}
+\hypertarget{md_docs_2design_autotoc_md67}{}\doxysection{\texorpdfstring{17. Compile-\/time constants}{17. Compile-time constants}}\label{md_docs_2design_autotoc_md67}
+\tabulinesep=1mm
+\begin{longtabu}spread 0pt [c]{*{2}{|X[-1]}|}
+\hline
+\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Constant   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Value    }\\\cline{1-2}
+\endfirsthead
+\hline
+\endfoot
+\hline
+\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Constant   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Value    }\\\cline{1-2}
+\endhead
+{\ttfamily WATCHDOG\+\_\+\+TIMEOUT\+\_\+\+MS}   &250    \\\cline{1-2}
+{\ttfamily FAULT\+\_\+\+AUTO\+\_\+\+RESET\+\_\+\+TIMEOUT\+\_\+\+MS}   &30 000    \\\cline{1-2}
+{\ttfamily CONFIG\+\_\+\+WRITE\+\_\+\+INTERVAL\+\_\+\+MS}   &30 000    \\\cline{1-2}
+{\ttfamily MAINTENANCE\+\_\+\+CHALLENGE\+\_\+\+TIMEOUT\+\_\+\+MS}   &5 000    \\\cline{1-2}
+{\ttfamily MAINTENANCE\+\_\+\+SECRET}   &{\ttfamily 0x\+DEADBEEF}    \\\cline{1-2}
+{\ttfamily LOG\+\_\+\+BUFFER\+\_\+\+SIZE}   &64    \\\cline{1-2}
+{\ttfamily LOG\+\_\+\+LEVEL}   &{\ttfamily LOG\+\_\+\+LEVEL\+\_\+\+INFO}   \\\cline{1-2}
+\end{longtabu}

@@ -1,0 +1,29 @@
+\doxysection{src/core/debug.c File Reference}
+\hypertarget{debug_8c}{}\label{debug_8c}\index{src/core/debug.c@{src/core/debug.c}}
+
+
+UART1 debug output — initialisation and transmit.  
+
+
+{\ttfamily \#include "{}debug.\+h"{}}\newline
+{\ttfamily \#include "{}stm32f4xx\+\_\+hal.\+h"{}}\newline
+Include dependency graph for debug.\+c\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=250pt]{debug_8c__incl}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \mbox{\hyperlink{group__core_gaa3ccab9eb015b12a84ffcd9dd3bd66a9}{debug\+\_\+init}} (void)
+\begin{DoxyCompactList}\small\item\em Initialise UART1 debug output (PA9/\+PA10, 115200 8N1). \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{group__core_ga6ba9a64a66b2d8b287fb93efe3f9db31}{debug\+\_\+uart\+\_\+send}} (const char \texorpdfstring{$\ast$}{*}buf, uint16\+\_\+t len)
+\begin{DoxyCompactList}\small\item\em Transmit a buffer over UART1 (debug port). \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+UART1 debug output — initialisation and transmit. 
+

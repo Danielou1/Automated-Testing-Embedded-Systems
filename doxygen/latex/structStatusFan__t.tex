@@ -1,0 +1,51 @@
+\doxysection{Status\+Fan\+\_\+t Struct Reference}
+\hypertarget{structStatusFan__t}{}\label{structStatusFan__t}\index{StatusFan\_t@{StatusFan\_t}}
+
+
+Fan status section.  
+
+
+
+
+{\ttfamily \#include $<$status.\+h$>$}
+
+\doxysubsubsection*{Public Attributes}
+\begin{DoxyCompactItemize}
+\item 
+uint16\+\_\+t \mbox{\hyperlink{structStatusFan__t_a16725846abce37d4172bab9adde71d22}{current\+\_\+rpm}}
+\item 
+uint8\+\_\+t \mbox{\hyperlink{structStatusFan__t_aa47f1d66c4ee693573da0438c8ec1ee7}{current\+\_\+duty\+\_\+cycle}}
+\item 
+bool \mbox{\hyperlink{structStatusFan__t_a54c4ae0d17bd6433c15a1a4a092b1b49}{pid\+\_\+active}}
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Fan status section. 
+
+Writers take {\ttfamily g\+\_\+status\+\_\+fan\+\_\+mutex}. 
+
+\doxysubsection{Member Data Documentation}
+\Hypertarget{structStatusFan__t_aa47f1d66c4ee693573da0438c8ec1ee7}\label{structStatusFan__t_aa47f1d66c4ee693573da0438c8ec1ee7} 
+\index{StatusFan\_t@{StatusFan\_t}!current\_duty\_cycle@{current\_duty\_cycle}}
+\index{current\_duty\_cycle@{current\_duty\_cycle}!StatusFan\_t@{StatusFan\_t}}
+\doxysubsubsection{\texorpdfstring{current\_duty\_cycle}{current\_duty\_cycle}}
+{\footnotesize\ttfamily uint8\+\_\+t Status\+Fan\+\_\+t\+::current\+\_\+duty\+\_\+cycle}
+
+Current PWM duty cycle (0–100 \%) \Hypertarget{structStatusFan__t_a16725846abce37d4172bab9adde71d22}\label{structStatusFan__t_a16725846abce37d4172bab9adde71d22} 
+\index{StatusFan\_t@{StatusFan\_t}!current\_rpm@{current\_rpm}}
+\index{current\_rpm@{current\_rpm}!StatusFan\_t@{StatusFan\_t}}
+\doxysubsubsection{\texorpdfstring{current\_rpm}{current\_rpm}}
+{\footnotesize\ttfamily uint16\+\_\+t Status\+Fan\+\_\+t\+::current\+\_\+rpm}
+
+Measured fan speed in RPM \Hypertarget{structStatusFan__t_a54c4ae0d17bd6433c15a1a4a092b1b49}\label{structStatusFan__t_a54c4ae0d17bd6433c15a1a4a092b1b49} 
+\index{StatusFan\_t@{StatusFan\_t}!pid\_active@{pid\_active}}
+\index{pid\_active@{pid\_active}!StatusFan\_t@{StatusFan\_t}}
+\doxysubsubsection{\texorpdfstring{pid\_active}{pid\_active}}
+{\footnotesize\ttfamily bool Status\+Fan\+\_\+t\+::pid\+\_\+active}
+
+true if PID control loop is running 
+
+The documentation for this struct was generated from the following file\+:\begin{DoxyCompactItemize}
+\item 
+src/app/\mbox{\hyperlink{status_8h}{status.\+h}}\end{DoxyCompactItemize}

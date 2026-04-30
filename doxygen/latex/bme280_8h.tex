@@ -1,0 +1,50 @@
+\doxysection{src/drivers/bme280.h File Reference}
+\hypertarget{bme280_8h}{}\label{bme280_8h}\index{src/drivers/bme280.h@{src/drivers/bme280.h}}
+
+
+BME280 temperature/humidity/pressure driver interface.  
+
+
+{\ttfamily \#include $<$stdbool.\+h$>$}\newline
+Include dependency graph for bme280.\+h\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=199pt]{bme280_8h__incl}
+\end{center}
+\end{figure}
+This graph shows which files directly or indirectly include this file\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{bme280_8h__dep__incl}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Classes}
+\begin{DoxyCompactItemize}
+\item 
+struct \mbox{\hyperlink{structBme280Interface__t}{Bme280\+Interface\+\_\+t}}
+\begin{DoxyCompactList}\small\item\em BME280 driver interface (mockable via function pointers). \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Macros}
+\begin{Indent}\textbf{ Threshold exceeded bitmask bits}\par
+\begin{DoxyCompactItemize}
+\item 
+\#define \mbox{\hyperlink{group__drivers_ga17168288eb64ca4b683d98fb253e2707}{BME280\+\_\+\+THRESH\+\_\+\+TEMP\+\_\+\+HIGH}}~(1U $<$$<$ 0)
+\item 
+\#define \mbox{\hyperlink{group__drivers_gab42b01a7e6fe6361d83b4a795fa2354d}{BME280\+\_\+\+THRESH\+\_\+\+HUM\+\_\+\+HIGH}}~(1U $<$$<$ 1)
+\item 
+\#define \mbox{\hyperlink{group__drivers_gac50cabb00dc7e0b20a5ca9946b894fc8}{BME280\+\_\+\+THRESH\+\_\+\+PRES\+\_\+\+LOW}}~(1U $<$$<$ 2)
+\end{DoxyCompactItemize}
+\end{Indent}
+\doxysubsubsection*{Variables}
+\begin{DoxyCompactItemize}
+\item 
+\mbox{\hyperlink{structBme280Interface__t}{Bme280\+Interface\+\_\+t}} \mbox{\hyperlink{group__drivers_ga79f90f56abda71961918abdc248e8d34}{bme280}}
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+BME280 temperature/humidity/pressure driver interface. 
+

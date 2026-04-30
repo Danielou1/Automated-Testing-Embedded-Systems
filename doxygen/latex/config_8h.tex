@@ -1,0 +1,209 @@
+\doxysection{src/app/config.h File Reference}
+\hypertarget{config_8h}{}\label{config_8h}\index{src/app/config.h@{src/app/config.h}}
+
+
+System configuration — per-\/module parameter structs, defaults, and flash persistence.  
+
+
+{\ttfamily \#include "{}Free\+RTOS.\+h"{}}\newline
+{\ttfamily \#include "{}can\+\_\+protocol.\+h"{}}\newline
+{\ttfamily \#include "{}semphr.\+h"{}}\newline
+{\ttfamily \#include $<$stdbool.\+h$>$}\newline
+{\ttfamily \#include $<$stdint.\+h$>$}\newline
+Include dependency graph for config.\+h\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{config_8h__incl}
+\end{center}
+\end{figure}
+This graph shows which files directly or indirectly include this file\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{config_8h__dep__incl}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Classes}
+\begin{DoxyCompactItemize}
+\item 
+struct \mbox{\hyperlink{structConfigBme280__t}{Config\+Bme280\+\_\+t}}
+\begin{DoxyCompactList}\small\item\em BME280 configuration section. \end{DoxyCompactList}\item 
+struct \mbox{\hyperlink{structConfigGyro__t}{Config\+Gyro\+\_\+t}}
+\begin{DoxyCompactList}\small\item\em Gyroscope configuration section. \end{DoxyCompactList}\item 
+struct \mbox{\hyperlink{structConfigFan__t}{Config\+Fan\+\_\+t}}
+\begin{DoxyCompactList}\small\item\em Fan configuration section. \end{DoxyCompactList}\item 
+struct \mbox{\hyperlink{structConfigFlash__t}{Config\+Flash\+\_\+t}}
+\begin{DoxyCompactList}\small\item\em Flash configuration section. \end{DoxyCompactList}\item 
+struct \mbox{\hyperlink{structConfig__t}{Config\+\_\+t}}
+\begin{DoxyCompactList}\small\item\em Complete system configuration. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Macros}
+\begin{DoxyCompactItemize}
+\item 
+\#define \mbox{\hyperlink{config_8h_a3fc3a766458cb9de5b536ea58d4ad36e}{CONFIG\+\_\+\+WRITE\+\_\+\+INTERVAL\+\_\+\+MS}}~30000U
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Enumerations}
+\begin{DoxyCompactItemize}
+\item 
+enum \mbox{\hyperlink{config_8h_ae37dc3d8cfbf435933c7b15208e0da71}{Config\+Source\+\_\+t}} \{ \mbox{\hyperlink{config_8h_ae37dc3d8cfbf435933c7b15208e0da71a2b16bb6644129569c18bd1f0e1757662}{CONFIG\+\_\+\+FROM\+\_\+\+FLASH}} = 0x00
+, \mbox{\hyperlink{config_8h_ae37dc3d8cfbf435933c7b15208e0da71acf1a5dbefd8d95bb8e8b5241faafc616}{CONFIG\+\_\+\+FROM\+\_\+\+DEFAULT}} = 0x01
+ \}
+\begin{DoxyCompactList}\small\item\em Configuration source indicator. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{config_8h_a068a358868c409bbd99d7eef3c988866}\label{config_8h_a068a358868c409bbd99d7eef3c988866} 
+void {\bfseries config\+\_\+init} (void)
+\begin{DoxyCompactList}\small\item\em Initialise configuration with design defaults. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{config_8h_a90db43d13f891ce6d441d2168f47a6ec}{config\+\_\+load\+\_\+from\+\_\+flash}} (void)
+\begin{DoxyCompactList}\small\item\em Load config from flash sector 12. Falls back to defaults on CRC failure. \end{DoxyCompactList}\item 
+bool \mbox{\hyperlink{config_8h_a602f834870831213f976932feed3eee8}{config\+\_\+save\+\_\+to\+\_\+flash}} (void)
+\begin{DoxyCompactList}\small\item\em Save current config to flash sector 12. \end{DoxyCompactList}\item 
+bool \mbox{\hyperlink{config_8h_ad9871f99d656e9e483ec62f959913ee0}{config\+\_\+get\+\_\+descriptor}} (\mbox{\hyperlink{group__can_ga17d87fbe2b53b2e313f021acde43f6bc}{Config\+Id\+\_\+t}} id, void \texorpdfstring{$\ast$}{*}\texorpdfstring{$\ast$}{*}field\+\_\+ptr, uint8\+\_\+t \texorpdfstring{$\ast$}{*}field\+\_\+size)
+\begin{DoxyCompactList}\small\item\em Look up a config field by ID. \end{DoxyCompactList}\item 
+\Hypertarget{config_8h_a09db8b2be49372566399c0634ae25eb1}\label{config_8h_a09db8b2be49372566399c0634ae25eb1} 
+void {\bfseries config\+\_\+set\+\_\+dirty} (void)
+\begin{DoxyCompactList}\small\item\em Mark config as modified (needs flash write). \end{DoxyCompactList}\item 
+bool \mbox{\hyperlink{config_8h_ae8c2e5c4d40ee6ffcb5945100f32bcff}{config\+\_\+check\+\_\+and\+\_\+clear\+\_\+dirty}} (void)
+\begin{DoxyCompactList}\small\item\em Check and clear dirty flag. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Variables}
+\begin{DoxyCompactItemize}
+\item 
+\mbox{\hyperlink{structConfig__t}{Config\+\_\+t}} \mbox{\hyperlink{config_8h_ad90460f8d0631ed8b5df52491065a9c2}{g\+\_\+config}}
+\item 
+Semaphore\+Handle\+\_\+t \mbox{\hyperlink{config_8h_ae71927452e2c78994e32eb66968925d3}{g\+\_\+config\+\_\+mutex}}
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+System configuration — per-\/module parameter structs, defaults, and flash persistence. 
+
+
+
+\doxysubsection{Macro Definition Documentation}
+\Hypertarget{config_8h_a3fc3a766458cb9de5b536ea58d4ad36e}\label{config_8h_a3fc3a766458cb9de5b536ea58d4ad36e} 
+\index{config.h@{config.h}!CONFIG\_WRITE\_INTERVAL\_MS@{CONFIG\_WRITE\_INTERVAL\_MS}}
+\index{CONFIG\_WRITE\_INTERVAL\_MS@{CONFIG\_WRITE\_INTERVAL\_MS}!config.h@{config.h}}
+\doxysubsubsection{\texorpdfstring{CONFIG\_WRITE\_INTERVAL\_MS}{CONFIG\_WRITE\_INTERVAL\_MS}}
+{\footnotesize\ttfamily \#define CONFIG\+\_\+\+WRITE\+\_\+\+INTERVAL\+\_\+\+MS~30000U}
+
+Periodic config write-\/back interval in ms. 
+
+\doxysubsection{Enumeration Type Documentation}
+\Hypertarget{config_8h_ae37dc3d8cfbf435933c7b15208e0da71}\label{config_8h_ae37dc3d8cfbf435933c7b15208e0da71} 
+\index{config.h@{config.h}!ConfigSource\_t@{ConfigSource\_t}}
+\index{ConfigSource\_t@{ConfigSource\_t}!config.h@{config.h}}
+\doxysubsubsection{\texorpdfstring{ConfigSource\_t}{ConfigSource\_t}}
+{\footnotesize\ttfamily enum \mbox{\hyperlink{config_8h_ae37dc3d8cfbf435933c7b15208e0da71}{Config\+Source\+\_\+t}}}
+
+
+
+Configuration source indicator. 
+
+\begin{DoxyEnumFields}{Enumerator}
+\raisebox{\heightof{T}}[0pt][0pt]{\index{CONFIG\_FROM\_FLASH@{CONFIG\_FROM\_FLASH}!config.h@{config.h}}\index{config.h@{config.h}!CONFIG\_FROM\_FLASH@{CONFIG\_FROM\_FLASH}}}\Hypertarget{config_8h_ae37dc3d8cfbf435933c7b15208e0da71a2b16bb6644129569c18bd1f0e1757662}\label{config_8h_ae37dc3d8cfbf435933c7b15208e0da71a2b16bb6644129569c18bd1f0e1757662} 
+CONFIG\+\_\+\+FROM\+\_\+\+FLASH&Configuration loaded from flash (CRC valid) \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{CONFIG\_FROM\_DEFAULT@{CONFIG\_FROM\_DEFAULT}!config.h@{config.h}}\index{config.h@{config.h}!CONFIG\_FROM\_DEFAULT@{CONFIG\_FROM\_DEFAULT}}}\Hypertarget{config_8h_ae37dc3d8cfbf435933c7b15208e0da71acf1a5dbefd8d95bb8e8b5241faafc616}\label{config_8h_ae37dc3d8cfbf435933c7b15208e0da71acf1a5dbefd8d95bb8e8b5241faafc616} 
+CONFIG\+\_\+\+FROM\+\_\+\+DEFAULT&Using compile-\/time defaults (flash CRC failed or first boot) \\
+\hline
+
+\end{DoxyEnumFields}
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{config_8h_ae8c2e5c4d40ee6ffcb5945100f32bcff}\label{config_8h_ae8c2e5c4d40ee6ffcb5945100f32bcff} 
+\index{config.h@{config.h}!config\_check\_and\_clear\_dirty@{config\_check\_and\_clear\_dirty}}
+\index{config\_check\_and\_clear\_dirty@{config\_check\_and\_clear\_dirty}!config.h@{config.h}}
+\doxysubsubsection{\texorpdfstring{config\_check\_and\_clear\_dirty()}{config\_check\_and\_clear\_dirty()}}
+{\footnotesize\ttfamily bool config\+\_\+check\+\_\+and\+\_\+clear\+\_\+dirty (\begin{DoxyParamCaption}\item[{void}]{ }\end{DoxyParamCaption})}
+
+
+
+Check and clear dirty flag. 
+
+
+\begin{DoxyRetVals}{Return values}
+{\em true} & Config was dirty (flag is now cleared). \\
+\hline
+{\em false} & Config was not dirty. \\
+\hline
+\end{DoxyRetVals}
+\Hypertarget{config_8h_ad9871f99d656e9e483ec62f959913ee0}\label{config_8h_ad9871f99d656e9e483ec62f959913ee0} 
+\index{config.h@{config.h}!config\_get\_descriptor@{config\_get\_descriptor}}
+\index{config\_get\_descriptor@{config\_get\_descriptor}!config.h@{config.h}}
+\doxysubsubsection{\texorpdfstring{config\_get\_descriptor()}{config\_get\_descriptor()}}
+{\footnotesize\ttfamily bool config\+\_\+get\+\_\+descriptor (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{group__can_ga17d87fbe2b53b2e313f021acde43f6bc}{Config\+Id\+\_\+t}}}]{id,  }\item[{void \texorpdfstring{$\ast$}{*}\texorpdfstring{$\ast$}{*}}]{field\+\_\+ptr,  }\item[{uint8\+\_\+t \texorpdfstring{$\ast$}{*}}]{field\+\_\+size }\end{DoxyParamCaption})}
+
+
+
+Look up a config field by ID. 
+
+
+\begin{DoxyParams}[1]{Parameters}
+\mbox{\texttt{ in}}  & {\em id} & Config identifier. \\
+\hline
+\mbox{\texttt{ out}}  & {\em field\+\_\+ptr} & Set to point at the config field in g\+\_\+config. \\
+\hline
+\mbox{\texttt{ out}}  & {\em field\+\_\+size} & Set to the field size in bytes.\\
+\hline
+\end{DoxyParams}
+
+\begin{DoxyRetVals}{Return values}
+{\em true} & Descriptor found. \\
+\hline
+{\em false} & Unknown config ID. \\
+\hline
+\end{DoxyRetVals}
+\Hypertarget{config_8h_a90db43d13f891ce6d441d2168f47a6ec}\label{config_8h_a90db43d13f891ce6d441d2168f47a6ec} 
+\index{config.h@{config.h}!config\_load\_from\_flash@{config\_load\_from\_flash}}
+\index{config\_load\_from\_flash@{config\_load\_from\_flash}!config.h@{config.h}}
+\doxysubsubsection{\texorpdfstring{config\_load\_from\_flash()}{config\_load\_from\_flash()}}
+{\footnotesize\ttfamily void config\+\_\+load\+\_\+from\+\_\+flash (\begin{DoxyParamCaption}\item[{void}]{ }\end{DoxyParamCaption})}
+
+
+
+Load config from flash sector 12. Falls back to defaults on CRC failure. 
+
+\begin{DoxyPostcond}{Postcondition}
+g\+\_\+status.\+system.\+config\+\_\+source and g\+\_\+status.\+flash.\+write\+\_\+cycles updated. 
+\end{DoxyPostcond}
+\Hypertarget{config_8h_a602f834870831213f976932feed3eee8}\label{config_8h_a602f834870831213f976932feed3eee8} 
+\index{config.h@{config.h}!config\_save\_to\_flash@{config\_save\_to\_flash}}
+\index{config\_save\_to\_flash@{config\_save\_to\_flash}!config.h@{config.h}}
+\doxysubsubsection{\texorpdfstring{config\_save\_to\_flash()}{config\_save\_to\_flash()}}
+{\footnotesize\ttfamily bool config\+\_\+save\+\_\+to\+\_\+flash (\begin{DoxyParamCaption}\item[{void}]{ }\end{DoxyParamCaption})}
+
+
+
+Save current config to flash sector 12. 
+
+
+\begin{DoxyRetVals}{Return values}
+{\em true} & Flash erase + write succeeded. \\
+\hline
+{\em false} & Flash operation failed.\\
+\hline
+\end{DoxyRetVals}
+\begin{DoxyPostcond}{Postcondition}
+g\+\_\+status.\+flash.\+write\+\_\+cycles and g\+\_\+status.\+flash.\+last\+\_\+write\+\_\+ok updated. 
+\end{DoxyPostcond}
+
+
+\doxysubsection{Variable Documentation}
+\Hypertarget{config_8h_ad90460f8d0631ed8b5df52491065a9c2}\label{config_8h_ad90460f8d0631ed8b5df52491065a9c2} 
+\index{config.h@{config.h}!g\_config@{g\_config}}
+\index{g\_config@{g\_config}!config.h@{config.h}}
+\doxysubsubsection{\texorpdfstring{g\_config}{g\_config}}
+{\footnotesize\ttfamily \mbox{\hyperlink{structConfig__t}{Config\+\_\+t}} g\+\_\+config\hspace{0.3cm}{\ttfamily [extern]}}
+
+Global configuration instance. \Hypertarget{config_8h_ae71927452e2c78994e32eb66968925d3}\label{config_8h_ae71927452e2c78994e32eb66968925d3} 
+\index{config.h@{config.h}!g\_config\_mutex@{g\_config\_mutex}}
+\index{g\_config\_mutex@{g\_config\_mutex}!config.h@{config.h}}
+\doxysubsubsection{\texorpdfstring{g\_config\_mutex}{g\_config\_mutex}}
+{\footnotesize\ttfamily Semaphore\+Handle\+\_\+t g\+\_\+config\+\_\+mutex\hspace{0.3cm}{\ttfamily [extern]}}
+
+Mutex protecting g\+\_\+config access between task\+\_\+config and task\+\_\+can\+\_\+rx. 

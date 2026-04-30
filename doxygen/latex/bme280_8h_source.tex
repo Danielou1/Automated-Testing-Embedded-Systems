@@ -1,0 +1,26 @@
+\doxysection{bme280.\+h}
+\hypertarget{bme280_8h_source}{}\label{bme280_8h_source}\index{src/drivers/bme280.h@{src/drivers/bme280.h}}
+\mbox{\hyperlink{bme280_8h}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ }
+\DoxyCodeLine{00010\ \textcolor{preprocessor}{\#ifndef\ DRIVER\_BME280\_H}}
+\DoxyCodeLine{00011\ \textcolor{preprocessor}{\#define\ DRIVER\_BME280\_H}}
+\DoxyCodeLine{00012\ }
+\DoxyCodeLine{00013\ \textcolor{preprocessor}{\#include\ <stdbool.h>}}
+\DoxyCodeLine{00014\ }
+\DoxyCodeLine{00017\ \textcolor{preprocessor}{\#define\ BME280\_THRESH\_TEMP\_HIGH\ (1U\ <<\ 0)\ }}
+\DoxyCodeLine{00018\ \textcolor{preprocessor}{\#define\ BME280\_THRESH\_HUM\_HIGH\ (1U\ <<\ 1)\ \ }}
+\DoxyCodeLine{00019\ \textcolor{preprocessor}{\#define\ BME280\_THRESH\_PRES\_LOW\ (1U\ <<\ 2)\ \ }}
+\DoxyCodeLine{00025\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\{}
+\DoxyCodeLine{00026\ \ \ \ \ bool\ (*init)(void);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00027\ \ \ \ \ bool\ (*read\_temperature)(\textcolor{keywordtype}{float}\ *out);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00028\ \ \ \ \ bool\ (*read\_humidity)(\textcolor{keywordtype}{float}\ *out);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00029\ \ \ \ \ bool\ (*read\_pressure)(\textcolor{keywordtype}{float}\ *out);\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00030\ \ \ \ \ bool\ (*read\_all)(\textcolor{keywordtype}{float}\ *temp,\ \textcolor{keywordtype}{float}\ *hum,\ \textcolor{keywordtype}{float}\ *pres);\ }
+\DoxyCodeLine{00031\ \}\ \mbox{\hyperlink{structBme280Interface__t}{Bme280Interface\_t}};}
+\DoxyCodeLine{00032\ }
+\DoxyCodeLine{00034\ \textcolor{keyword}{extern}\ \mbox{\hyperlink{structBme280Interface__t}{Bme280Interface\_t}}\ \mbox{\hyperlink{group__drivers_ga79f90f56abda71961918abdc248e8d34}{bme280}};}
+\DoxyCodeLine{00035\ }
+\DoxyCodeLine{00036\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{/*\ DRIVER\_BME280\_H\ */}\textcolor{preprocessor}{}}
+
+\end{DoxyCode}

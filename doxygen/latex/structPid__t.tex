@@ -1,0 +1,89 @@
+\doxysection{Pid\+\_\+t Struct Reference}
+\hypertarget{structPid__t}{}\label{structPid__t}\index{Pid\_t@{Pid\_t}}
+
+
+PID controller state.  
+
+
+
+
+{\ttfamily \#include $<$pid.\+h$>$}
+
+\doxysubsubsection*{Public Attributes}
+\begin{DoxyCompactItemize}
+\item 
+float \mbox{\hyperlink{structPid__t_a2f60d4154d617bdde4e2f372ff0e8e05}{kp}}
+\item 
+float \mbox{\hyperlink{structPid__t_a7a155e1302106ffe65fa77278c758a17}{ki}}
+\item 
+float \mbox{\hyperlink{structPid__t_ad7940aa965b2e5ae517c926a89c9e635}{kd}}
+\item 
+float \mbox{\hyperlink{structPid__t_adbb6a198b8e9523bdda1b7b477cb679e}{out\+\_\+min}}
+\item 
+float \mbox{\hyperlink{structPid__t_a939cc8abd1e28b3517dc65970e922e9e}{out\+\_\+max}}
+\item 
+float \mbox{\hyperlink{structPid__t_a6c9cd0e89f80d213dc41813b03d6eed1}{integral}}
+\item 
+float \mbox{\hyperlink{structPid__t_a0db86f3c5642e0caeec41872f1a95125}{prev\+\_\+measurement}}
+\item 
+bool \mbox{\hyperlink{structPid__t_a92d08b79c5e253a8fc2a643ae3de2867}{have\+\_\+prev}}
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+PID controller state. 
+
+\doxysubsection{Member Data Documentation}
+\Hypertarget{structPid__t_a92d08b79c5e253a8fc2a643ae3de2867}\label{structPid__t_a92d08b79c5e253a8fc2a643ae3de2867} 
+\index{Pid\_t@{Pid\_t}!have\_prev@{have\_prev}}
+\index{have\_prev@{have\_prev}!Pid\_t@{Pid\_t}}
+\doxysubsubsection{\texorpdfstring{have\_prev}{have\_prev}}
+{\footnotesize\ttfamily bool Pid\+\_\+t\+::have\+\_\+prev}
+
+Guards first-\/call derivative kick \Hypertarget{structPid__t_a6c9cd0e89f80d213dc41813b03d6eed1}\label{structPid__t_a6c9cd0e89f80d213dc41813b03d6eed1} 
+\index{Pid\_t@{Pid\_t}!integral@{integral}}
+\index{integral@{integral}!Pid\_t@{Pid\_t}}
+\doxysubsubsection{\texorpdfstring{integral}{integral}}
+{\footnotesize\ttfamily float Pid\+\_\+t\+::integral}
+
+Accumulated integral term \Hypertarget{structPid__t_ad7940aa965b2e5ae517c926a89c9e635}\label{structPid__t_ad7940aa965b2e5ae517c926a89c9e635} 
+\index{Pid\_t@{Pid\_t}!kd@{kd}}
+\index{kd@{kd}!Pid\_t@{Pid\_t}}
+\doxysubsubsection{\texorpdfstring{kd}{kd}}
+{\footnotesize\ttfamily float Pid\+\_\+t\+::kd}
+
+Derivative gain (per second) \Hypertarget{structPid__t_a7a155e1302106ffe65fa77278c758a17}\label{structPid__t_a7a155e1302106ffe65fa77278c758a17} 
+\index{Pid\_t@{Pid\_t}!ki@{ki}}
+\index{ki@{ki}!Pid\_t@{Pid\_t}}
+\doxysubsubsection{\texorpdfstring{ki}{ki}}
+{\footnotesize\ttfamily float Pid\+\_\+t\+::ki}
+
+Integral gain (per second) \Hypertarget{structPid__t_a2f60d4154d617bdde4e2f372ff0e8e05}\label{structPid__t_a2f60d4154d617bdde4e2f372ff0e8e05} 
+\index{Pid\_t@{Pid\_t}!kp@{kp}}
+\index{kp@{kp}!Pid\_t@{Pid\_t}}
+\doxysubsubsection{\texorpdfstring{kp}{kp}}
+{\footnotesize\ttfamily float Pid\+\_\+t\+::kp}
+
+Proportional gain \Hypertarget{structPid__t_a939cc8abd1e28b3517dc65970e922e9e}\label{structPid__t_a939cc8abd1e28b3517dc65970e922e9e} 
+\index{Pid\_t@{Pid\_t}!out\_max@{out\_max}}
+\index{out\_max@{out\_max}!Pid\_t@{Pid\_t}}
+\doxysubsubsection{\texorpdfstring{out\_max}{out\_max}}
+{\footnotesize\ttfamily float Pid\+\_\+t\+::out\+\_\+max}
+
+Output saturation upper bound \Hypertarget{structPid__t_adbb6a198b8e9523bdda1b7b477cb679e}\label{structPid__t_adbb6a198b8e9523bdda1b7b477cb679e} 
+\index{Pid\_t@{Pid\_t}!out\_min@{out\_min}}
+\index{out\_min@{out\_min}!Pid\_t@{Pid\_t}}
+\doxysubsubsection{\texorpdfstring{out\_min}{out\_min}}
+{\footnotesize\ttfamily float Pid\+\_\+t\+::out\+\_\+min}
+
+Output saturation lower bound \Hypertarget{structPid__t_a0db86f3c5642e0caeec41872f1a95125}\label{structPid__t_a0db86f3c5642e0caeec41872f1a95125} 
+\index{Pid\_t@{Pid\_t}!prev\_measurement@{prev\_measurement}}
+\index{prev\_measurement@{prev\_measurement}!Pid\_t@{Pid\_t}}
+\doxysubsubsection{\texorpdfstring{prev\_measurement}{prev\_measurement}}
+{\footnotesize\ttfamily float Pid\+\_\+t\+::prev\+\_\+measurement}
+
+Previous measurement for derivative 
+
+The documentation for this struct was generated from the following file\+:\begin{DoxyCompactItemize}
+\item 
+src/core/\mbox{\hyperlink{pid_8h}{pid.\+h}}\end{DoxyCompactItemize}

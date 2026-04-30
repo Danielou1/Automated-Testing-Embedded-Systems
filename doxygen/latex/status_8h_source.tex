@@ -1,0 +1,74 @@
+\doxysection{status.\+h}
+\hypertarget{status_8h_source}{}\label{status_8h_source}\index{src/app/status.h@{src/app/status.h}}
+\mbox{\hyperlink{status_8h}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ }
+\DoxyCodeLine{00041\ \textcolor{preprocessor}{\#ifndef\ STATUS\_H}}
+\DoxyCodeLine{00042\ \textcolor{preprocessor}{\#define\ STATUS\_H}}
+\DoxyCodeLine{00043\ }
+\DoxyCodeLine{00044\ \textcolor{preprocessor}{\#include\ "{}FreeRTOS.h"{}}}
+\DoxyCodeLine{00045\ \textcolor{preprocessor}{\#include\ "{}\mbox{\hyperlink{config_8h}{config.h}}"{}}}
+\DoxyCodeLine{00046\ \textcolor{preprocessor}{\#include\ "{}\mbox{\hyperlink{reset_8h}{reset.h}}"{}}}
+\DoxyCodeLine{00047\ \textcolor{preprocessor}{\#include\ "{}semphr.h"{}}}
+\DoxyCodeLine{00048\ \textcolor{preprocessor}{\#include\ "{}\mbox{\hyperlink{state__machine_8h}{state\_machine.h}}"{}}}
+\DoxyCodeLine{00049\ \textcolor{preprocessor}{\#include\ <stdbool.h>}}
+\DoxyCodeLine{00050\ \textcolor{preprocessor}{\#include\ <stdint.h>}}
+\DoxyCodeLine{00051\ }
+\DoxyCodeLine{00057\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\{}
+\DoxyCodeLine{00058\ \ \ \ \ \textcolor{keyword}{volatile}\ \mbox{\hyperlink{group__app_ga12ca3c5ef7a39ba95fe5adada9124a8f}{SystemState\_t}}\ \ \mbox{\hyperlink{structStatusSystem__t_a4047f409b0d7ea88ea1756792672476b}{state}};\ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00059\ \ \ \ \ \textcolor{keyword}{volatile}\ \mbox{\hyperlink{reset_8h_a5478393e55066343361845bc05550407}{ResetReason\_t}}\ \ \mbox{\hyperlink{structStatusSystem__t_aa5949cf6674f060fa294d35a5c7975d3}{last\_reset\_reason}};\ }
+\DoxyCodeLine{00060\ \ \ \ \ \textcolor{keyword}{volatile}\ \mbox{\hyperlink{config_8h_ae37dc3d8cfbf435933c7b15208e0da71}{ConfigSource\_t}}\ \mbox{\hyperlink{structStatusSystem__t_a1a2bfc7dbb24b53fe77189584b7c5c12}{config\_source}};\ \ \ \ \ }
+\DoxyCodeLine{00061\ \ \ \ \ \textcolor{keyword}{volatile}\ uint32\_t\ \ \ \ \ \ \ \mbox{\hyperlink{structStatusSystem__t_a8428b234f77e2dd9d00dedd4907ee6c3}{uptime\_s}};\ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00062\ \}\ \mbox{\hyperlink{structStatusSystem__t}{StatusSystem\_t}};}
+\DoxyCodeLine{00063\ }
+\DoxyCodeLine{00071\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\{}
+\DoxyCodeLine{00072\ \ \ \ \ \textcolor{keyword}{volatile}\ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{structStatusBme280__t_a70c81a01529f9573e32c6c1d2207b3ed}{sensor\_ok}};\ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00073\ \ \ \ \ \textcolor{keywordtype}{float}\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structStatusBme280__t_aad45dcd6f1986dd7dcc5e3f40db042da}{last\_temp}};\ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00074\ \ \ \ \ \textcolor{keywordtype}{float}\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structStatusBme280__t_a5ad37d08dbea0df1bb34f8394605cb5c}{last\_humidity}};\ \ \ \ \ \ }
+\DoxyCodeLine{00075\ \ \ \ \ \textcolor{keywordtype}{float}\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structStatusBme280__t_aaacb79ccd2ffb9a9577578191a8d41dd}{last\_pressure}};\ \ \ \ \ \ }
+\DoxyCodeLine{00076\ \ \ \ \ uint8\_t\ \ \ \ \ \ \ \mbox{\hyperlink{structStatusBme280__t_a26ae0ca5206100ea10d08039a47c7a31}{threshold\_exceeded}};\ }
+\DoxyCodeLine{00077\ \}\ \mbox{\hyperlink{structStatusBme280__t}{StatusBme280\_t}};}
+\DoxyCodeLine{00078\ }
+\DoxyCodeLine{00085\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\{}
+\DoxyCodeLine{00086\ \ \ \ \ \textcolor{keyword}{volatile}\ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{structStatusGyro__t_a235c1f24b74a822128924e1717af2c5b}{sensor\_ok}};\ \ \ \ \ \ }
+\DoxyCodeLine{00087\ \ \ \ \ \textcolor{keywordtype}{bool}\ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structStatusGyro__t_a5120855bf42470bddd2217fb1aa75878}{shock\_detected}};\ }
+\DoxyCodeLine{00088\ \ \ \ \ \textcolor{keywordtype}{float}\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structStatusGyro__t_a6ad2ad4e6019accec729d77e77fe05ca}{current\_x\_dps}};\ \ }
+\DoxyCodeLine{00089\ \ \ \ \ \textcolor{keywordtype}{float}\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structStatusGyro__t_a2f41906434db4f47cb80476057473e75}{current\_y\_dps}};\ \ }
+\DoxyCodeLine{00090\ \ \ \ \ \textcolor{keywordtype}{float}\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structStatusGyro__t_a7e62fd9c8649a3cc58a53fb1e0edca7c}{current\_z\_dps}};\ \ }
+\DoxyCodeLine{00091\ \}\ \mbox{\hyperlink{structStatusGyro__t}{StatusGyro\_t}};}
+\DoxyCodeLine{00092\ }
+\DoxyCodeLine{00098\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\{}
+\DoxyCodeLine{00099\ \ \ \ \ uint16\_t\ \mbox{\hyperlink{structStatusFan__t_a16725846abce37d4172bab9adde71d22}{current\_rpm}};\ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00100\ \ \ \ \ uint8\_t\ \ \mbox{\hyperlink{structStatusFan__t_aa47f1d66c4ee693573da0438c8ec1ee7}{current\_duty\_cycle}};\ }
+\DoxyCodeLine{00101\ \ \ \ \ \textcolor{keywordtype}{bool}\ \ \ \ \ \mbox{\hyperlink{structStatusFan__t_a54c4ae0d17bd6433c15a1a4a092b1b49}{pid\_active}};\ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00102\ \}\ \mbox{\hyperlink{structStatusFan__t}{StatusFan\_t}};}
+\DoxyCodeLine{00103\ }
+\DoxyCodeLine{00109\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\{}
+\DoxyCodeLine{00110\ \ \ \ \ uint32\_t\ \mbox{\hyperlink{structStatusFlash__t_a0c6a122228bb728ce0eeffb413da8236}{write\_cycles}};\ \ }
+\DoxyCodeLine{00111\ \ \ \ \ \textcolor{keywordtype}{bool}\ \ \ \ \ \mbox{\hyperlink{structStatusFlash__t_ad32ec73984a2927436597a91a2bb4e50}{last\_write\_ok}};\ }
+\DoxyCodeLine{00112\ \}\ \mbox{\hyperlink{structStatusFlash__t}{StatusFlash\_t}};}
+\DoxyCodeLine{00113\ }
+\DoxyCodeLine{00119\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\{}
+\DoxyCodeLine{00120\ \ \ \ \ \textcolor{keyword}{volatile}\ uint16\_t\ \mbox{\hyperlink{structStatusLog__t_aca4a5151da4fef6642998f67071d6ee4}{entry\_count}};\ }
+\DoxyCodeLine{00121\ \}\ \mbox{\hyperlink{structStatusLog__t}{StatusLog\_t}};}
+\DoxyCodeLine{00122\ }
+\DoxyCodeLine{00128\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\{}
+\DoxyCodeLine{00129\ \ \ \ \ \mbox{\hyperlink{structStatusSystem__t}{StatusSystem\_t}}\ \mbox{\hyperlink{structStatus__t_a519544f86b5a3f05763acfe570fc4554}{system}};\ }
+\DoxyCodeLine{00130\ \ \ \ \ \mbox{\hyperlink{structStatusBme280__t}{StatusBme280\_t}}\ \mbox{\hyperlink{structStatus__t_ae9282198cf361b6328a626fbbc9b5efa}{bme280}};\ }
+\DoxyCodeLine{00131\ \ \ \ \ \mbox{\hyperlink{structStatusGyro__t}{StatusGyro\_t}}\ \ \ \mbox{\hyperlink{structStatus__t_a7d0c2093ed097a3f6aac883265ead43b}{gyro}};\ \ \ }
+\DoxyCodeLine{00132\ \ \ \ \ \mbox{\hyperlink{structStatusFan__t}{StatusFan\_t}}\ \ \ \ \mbox{\hyperlink{structStatus__t_aed400769166a7a3e8a8095736784347a}{fan}};\ \ \ \ }
+\DoxyCodeLine{00133\ \ \ \ \ \mbox{\hyperlink{structStatusFlash__t}{StatusFlash\_t}}\ \ \mbox{\hyperlink{structStatus__t_a0ffae4ec33821c1abad2e440439d7b5c}{flash}};\ \ }
+\DoxyCodeLine{00134\ \ \ \ \ \mbox{\hyperlink{structStatusLog__t}{StatusLog\_t}}\ \ \ \ \mbox{\hyperlink{structStatus__t_a0f4e506467a7f29e8c88ab1bcf07176b}{log}};\ \ \ \ }
+\DoxyCodeLine{00135\ \}\ \mbox{\hyperlink{structStatus__t}{Status\_t}};}
+\DoxyCodeLine{00136\ }
+\DoxyCodeLine{00138\ \textcolor{keyword}{extern}\ \mbox{\hyperlink{structStatus__t}{Status\_t}}\ \mbox{\hyperlink{status_8h_a7caa22b1a7c16e70625cd1d5fc99233e}{g\_status}};}
+\DoxyCodeLine{00139\ }
+\DoxyCodeLine{00142\ \textcolor{keyword}{extern}\ SemaphoreHandle\_t\ \mbox{\hyperlink{status_8h_a7c16bd4b038718d31607daec10c6f46a}{g\_status\_bme280\_mutex}};\ }
+\DoxyCodeLine{00143\ \textcolor{keyword}{extern}\ SemaphoreHandle\_t\ \mbox{\hyperlink{status_8h_a3562d58a92a0bfd661be1b54f3860f48}{g\_status\_gyro\_mutex}};\ \ \ }
+\DoxyCodeLine{00144\ \textcolor{keyword}{extern}\ SemaphoreHandle\_t\ \mbox{\hyperlink{status_8h_a90b872ebc76a6809540a3cc4e320606b}{g\_status\_fan\_mutex}};\ \ \ \ }
+\DoxyCodeLine{00145\ \textcolor{keyword}{extern}\ SemaphoreHandle\_t\ \mbox{\hyperlink{status_8h_a563362691bd0127563374e3e2f5c8a31}{g\_status\_flash\_mutex}};\ \ }
+\DoxyCodeLine{00157\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{status_8h_aa57cbecfaf88dc9cb5d6f1bfd9a25844}{status\_init}}(\textcolor{keywordtype}{void});}
+\DoxyCodeLine{00158\ }
+\DoxyCodeLine{00159\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{/*\ STATUS\_H\ */}\textcolor{preprocessor}{}}
+
+\end{DoxyCode}

@@ -1,0 +1,195 @@
+\doxysection{Application Logic}
+\hypertarget{group__app}{}\label{group__app}\index{Application Logic@{Application Logic}}
+
+
+State machine, configuration, status tracking, and event logging.  
+
+
+\doxysubsubsection*{Files}
+\begin{DoxyCompactItemize}
+\item 
+file \mbox{\hyperlink{config_8c}{config.\+c}}
+\begin{DoxyCompactList}\small\item\em Configuration — defaults, flash persistence, CRC32, and descriptor table. \end{DoxyCompactList}\item 
+file \mbox{\hyperlink{config_8h}{config.\+h}}
+\begin{DoxyCompactList}\small\item\em System configuration — per-\/module parameter structs, defaults, and flash persistence. \end{DoxyCompactList}\item 
+file \mbox{\hyperlink{log_8c}{log.\+c}}
+\begin{DoxyCompactList}\small\item\em Event log ring buffer implementation. \end{DoxyCompactList}\item 
+file \mbox{\hyperlink{log_8h}{log.\+h}}
+\begin{DoxyCompactList}\small\item\em Event logging — ring buffer for timestamped system events. \end{DoxyCompactList}\item 
+file \mbox{\hyperlink{state__machine_8c}{state\+\_\+machine.\+c}}
+\begin{DoxyCompactList}\small\item\em State machine implementation — BOOT/\+SELFTEST/\+ACTIVE/\+SAFE/\+MAINTENANCE/\+FAULT/\+STANDBY transitions. \end{DoxyCompactList}\item 
+file \mbox{\hyperlink{state__machine_8h}{state\+\_\+machine.\+h}}
+\begin{DoxyCompactList}\small\item\em System state machine — states and transitions. \end{DoxyCompactList}\item 
+file \mbox{\hyperlink{status_8c}{status.\+c}}
+\begin{DoxyCompactList}\small\item\em Status initialisation — zeroes g\+\_\+status and sets boot defaults. \end{DoxyCompactList}\item 
+file \mbox{\hyperlink{status_8h}{status.\+h}}
+\begin{DoxyCompactList}\small\item\em Runtime status — aggregated sensor, CAN, flash, and system state. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Macros}
+\begin{DoxyCompactItemize}
+\item 
+\#define \mbox{\hyperlink{group__app_ga6626fab74a9ba1975be578f53eb0b4f8}{FAULT\+\_\+\+AUTO\+\_\+\+RESET\+\_\+\+TIMEOUT\+\_\+\+MS}}~30000U
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Enumerations}
+\begin{DoxyCompactItemize}
+\item 
+enum \mbox{\hyperlink{group__app_ga12ca3c5ef7a39ba95fe5adada9124a8f}{System\+State\+\_\+t}} \{ \newline
+\mbox{\hyperlink{group__app_gga12ca3c5ef7a39ba95fe5adada9124a8faf35d49b863cd8de16cfa99fda2c06eb1}{SYS\+\_\+\+STATE\+\_\+\+BOOT}} = 0x00
+, \mbox{\hyperlink{group__app_gga12ca3c5ef7a39ba95fe5adada9124a8fa4f745abebb396d658dcaecaf31389bab}{SYS\+\_\+\+STATE\+\_\+\+SELFTEST}} = 0x01
+, \mbox{\hyperlink{group__app_gga12ca3c5ef7a39ba95fe5adada9124a8fa61b624824d2c9844530e9b781d4977bd}{SYS\+\_\+\+STATE\+\_\+\+ACTIVE}} = 0x02
+, \mbox{\hyperlink{group__app_gga12ca3c5ef7a39ba95fe5adada9124a8fa2b072a2db1269f3b95d86b2bcfb059b2}{SYS\+\_\+\+STATE\+\_\+\+MAINTENANCE}} = 0x03
+, \newline
+\mbox{\hyperlink{group__app_gga12ca3c5ef7a39ba95fe5adada9124a8fa22921b9902339b9d195929e4c50c66e0}{SYS\+\_\+\+STATE\+\_\+\+SAFE}} = 0x04
+, \mbox{\hyperlink{group__app_gga12ca3c5ef7a39ba95fe5adada9124a8fa773564f132a8ff25c64f44299e56ecc5}{SYS\+\_\+\+STATE\+\_\+\+STANDBY}} = 0x05
+, \mbox{\hyperlink{group__app_gga12ca3c5ef7a39ba95fe5adada9124a8fa909a0ac0dc0350365682a018e8e34da5}{SYS\+\_\+\+STATE\+\_\+\+FAULT}} = 0x06
+ \}
+\begin{DoxyCompactList}\small\item\em System states. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{group__app_ga49f879fe63bc997b1f15c47e3475c4c1}\label{group__app_ga49f879fe63bc997b1f15c47e3475c4c1} 
+void {\bfseries state\+\_\+machine\+\_\+init} (void)
+\begin{DoxyCompactList}\small\item\em Initialise the state machine. Sets state to BOOT, logs the event. \end{DoxyCompactList}\item 
+\Hypertarget{group__app_gad7383d83471f1c4e440f0affb022c10f}\label{group__app_gad7383d83471f1c4e440f0affb022c10f} 
+void {\bfseries state\+\_\+machine\+\_\+run} (void)
+\begin{DoxyCompactList}\small\item\em Run one iteration of the state machine (called from task\+\_\+state). \end{DoxyCompactList}\item 
+\mbox{\hyperlink{group__app_ga12ca3c5ef7a39ba95fe5adada9124a8f}{System\+State\+\_\+t}} \mbox{\hyperlink{group__app_gac54e8a91676bb0b16311a37a7f4d5fb8}{state\+\_\+machine\+\_\+get\+\_\+state}} (void)
+\begin{DoxyCompactList}\small\item\em Get the current system state. \end{DoxyCompactList}\item 
+const char \texorpdfstring{$\ast$}{*} \mbox{\hyperlink{group__app_ga3370118aaa48ff94108b43c8f722326e}{state\+\_\+machine\+\_\+get\+\_\+state\+\_\+name}} (\mbox{\hyperlink{group__app_ga12ca3c5ef7a39ba95fe5adada9124a8f}{System\+State\+\_\+t}} state)
+\begin{DoxyCompactList}\small\item\em Get a human-\/readable name for a state. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{group__app_gab3964164822ea060c7b05e3d4318ae05}{state\+\_\+machine\+\_\+request\+\_\+transition}} (\mbox{\hyperlink{group__app_ga12ca3c5ef7a39ba95fe5adada9124a8f}{System\+State\+\_\+t}} new\+\_\+state)
+\begin{DoxyCompactList}\small\item\em Request a state transition from outside the state machine task. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{group__app_ga67e0e9cfa38fec53fbe276d72df4384a}{state\+\_\+machine\+\_\+clear\+\_\+watchdog}} (void)
+\begin{DoxyCompactList}\small\item\em Clear the SAFE\+\_\+\+STATE watchdog latch (host-\/triggered). \end{DoxyCompactList}\item 
+uint8\+\_\+t \mbox{\hyperlink{group__app_gae9492cc1123a118d6305e24c1194daa1}{state\+\_\+machine\+\_\+get\+\_\+fault\+\_\+countdown\+\_\+s}} (void)
+\begin{DoxyCompactList}\small\item\em Seconds remaining until FAULT auto-\/reset. \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+State machine, configuration, status tracking, and event logging. 
+
+
+
+\doxysubsection{Macro Definition Documentation}
+\Hypertarget{group__app_ga6626fab74a9ba1975be578f53eb0b4f8}\label{group__app_ga6626fab74a9ba1975be578f53eb0b4f8} 
+\index{Application Logic@{Application Logic}!FAULT\_AUTO\_RESET\_TIMEOUT\_MS@{FAULT\_AUTO\_RESET\_TIMEOUT\_MS}}
+\index{FAULT\_AUTO\_RESET\_TIMEOUT\_MS@{FAULT\_AUTO\_RESET\_TIMEOUT\_MS}!Application Logic@{Application Logic}}
+\doxysubsubsection{\texorpdfstring{FAULT\_AUTO\_RESET\_TIMEOUT\_MS}{FAULT\_AUTO\_RESET\_TIMEOUT\_MS}}
+{\footnotesize\ttfamily \#define FAULT\+\_\+\+AUTO\+\_\+\+RESET\+\_\+\+TIMEOUT\+\_\+\+MS~30000U}
+
+Timeout before NVIC\+\_\+\+System\+Reset in FAULT state (ms). 
+
+\doxysubsection{Enumeration Type Documentation}
+\Hypertarget{group__app_ga12ca3c5ef7a39ba95fe5adada9124a8f}\label{group__app_ga12ca3c5ef7a39ba95fe5adada9124a8f} 
+\index{Application Logic@{Application Logic}!SystemState\_t@{SystemState\_t}}
+\index{SystemState\_t@{SystemState\_t}!Application Logic@{Application Logic}}
+\doxysubsubsection{\texorpdfstring{SystemState\_t}{SystemState\_t}}
+{\footnotesize\ttfamily enum \mbox{\hyperlink{group__app_ga12ca3c5ef7a39ba95fe5adada9124a8f}{System\+State\+\_\+t}}}
+
+
+
+System states. 
+
+\begin{DoxyEnumFields}{Enumerator}
+\raisebox{\heightof{T}}[0pt][0pt]{\index{SYS\_STATE\_BOOT@{SYS\_STATE\_BOOT}!Application Logic@{Application Logic}}\index{Application Logic@{Application Logic}!SYS\_STATE\_BOOT@{SYS\_STATE\_BOOT}}}\Hypertarget{group__app_gga12ca3c5ef7a39ba95fe5adada9124a8faf35d49b863cd8de16cfa99fda2c06eb1}\label{group__app_gga12ca3c5ef7a39ba95fe5adada9124a8faf35d49b863cd8de16cfa99fda2c06eb1} 
+SYS\+\_\+\+STATE\+\_\+\+BOOT&Initial state after power-\/on or reset \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{SYS\_STATE\_SELFTEST@{SYS\_STATE\_SELFTEST}!Application Logic@{Application Logic}}\index{Application Logic@{Application Logic}!SYS\_STATE\_SELFTEST@{SYS\_STATE\_SELFTEST}}}\Hypertarget{group__app_gga12ca3c5ef7a39ba95fe5adada9124a8fa4f745abebb396d658dcaecaf31389bab}\label{group__app_gga12ca3c5ef7a39ba95fe5adada9124a8fa4f745abebb396d658dcaecaf31389bab} 
+SYS\+\_\+\+STATE\+\_\+\+SELFTEST&Running peripheral self-\/tests \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{SYS\_STATE\_ACTIVE@{SYS\_STATE\_ACTIVE}!Application Logic@{Application Logic}}\index{Application Logic@{Application Logic}!SYS\_STATE\_ACTIVE@{SYS\_STATE\_ACTIVE}}}\Hypertarget{group__app_gga12ca3c5ef7a39ba95fe5adada9124a8fa61b624824d2c9844530e9b781d4977bd}\label{group__app_gga12ca3c5ef7a39ba95fe5adada9124a8fa61b624824d2c9844530e9b781d4977bd} 
+SYS\+\_\+\+STATE\+\_\+\+ACTIVE&Normal operation — sensors read, CAN broadcasts active \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{SYS\_STATE\_MAINTENANCE@{SYS\_STATE\_MAINTENANCE}!Application Logic@{Application Logic}}\index{Application Logic@{Application Logic}!SYS\_STATE\_MAINTENANCE@{SYS\_STATE\_MAINTENANCE}}}\Hypertarget{group__app_gga12ca3c5ef7a39ba95fe5adada9124a8fa2b072a2db1269f3b95d86b2bcfb059b2}\label{group__app_gga12ca3c5ef7a39ba95fe5adada9124a8fa2b072a2db1269f3b95d86b2bcfb059b2} 
+SYS\+\_\+\+STATE\+\_\+\+MAINTENANCE&Authenticated maintenance — config writes allowed \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{SYS\_STATE\_SAFE@{SYS\_STATE\_SAFE}!Application Logic@{Application Logic}}\index{Application Logic@{Application Logic}!SYS\_STATE\_SAFE@{SYS\_STATE\_SAFE}}}\Hypertarget{group__app_gga12ca3c5ef7a39ba95fe5adada9124a8fa22921b9902339b9d195929e4c50c66e0}\label{group__app_gga12ca3c5ef7a39ba95fe5adada9124a8fa22921b9902339b9d195929e4c50c66e0} 
+SYS\+\_\+\+STATE\+\_\+\+SAFE&Safety shutdown — broadcasts stopped, fan at fixed duty \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{SYS\_STATE\_STANDBY@{SYS\_STATE\_STANDBY}!Application Logic@{Application Logic}}\index{Application Logic@{Application Logic}!SYS\_STATE\_STANDBY@{SYS\_STATE\_STANDBY}}}\Hypertarget{group__app_gga12ca3c5ef7a39ba95fe5adada9124a8fa773564f132a8ff25c64f44299e56ecc5}\label{group__app_gga12ca3c5ef7a39ba95fe5adada9124a8fa773564f132a8ff25c64f44299e56ecc5} 
+SYS\+\_\+\+STATE\+\_\+\+STANDBY&Low-\/power standby, wakeup via NRST \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{SYS\_STATE\_FAULT@{SYS\_STATE\_FAULT}!Application Logic@{Application Logic}}\index{Application Logic@{Application Logic}!SYS\_STATE\_FAULT@{SYS\_STATE\_FAULT}}}\Hypertarget{group__app_gga12ca3c5ef7a39ba95fe5adada9124a8fa909a0ac0dc0350365682a018e8e34da5}\label{group__app_gga12ca3c5ef7a39ba95fe5adada9124a8fa909a0ac0dc0350365682a018e8e34da5} 
+SYS\+\_\+\+STATE\+\_\+\+FAULT&Unrecoverable fault — auto-\/reset after timeout \\
+\hline
+
+\end{DoxyEnumFields}
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{group__app_ga67e0e9cfa38fec53fbe276d72df4384a}\label{group__app_ga67e0e9cfa38fec53fbe276d72df4384a} 
+\index{Application Logic@{Application Logic}!state\_machine\_clear\_watchdog@{state\_machine\_clear\_watchdog}}
+\index{state\_machine\_clear\_watchdog@{state\_machine\_clear\_watchdog}!Application Logic@{Application Logic}}
+\doxysubsubsection{\texorpdfstring{state\_machine\_clear\_watchdog()}{state\_machine\_clear\_watchdog()}}
+{\footnotesize\ttfamily void state\+\_\+machine\+\_\+clear\+\_\+watchdog (\begin{DoxyParamCaption}\item[{void}]{ }\end{DoxyParamCaption})}
+
+
+
+Clear the SAFE\+\_\+\+STATE watchdog latch (host-\/triggered). 
+
+No-\/op unless we are currently in SAFE\+\_\+\+STATE. On success the next {\ttfamily \doxylink{group__app_gad7383d83471f1c4e440f0affb022c10f}{state\+\_\+machine\+\_\+run()}} tick transitions SAFE → SELFTEST, which re-\/validates peripherals before re-\/entering ACTIVE. \Hypertarget{group__app_gae9492cc1123a118d6305e24c1194daa1}\label{group__app_gae9492cc1123a118d6305e24c1194daa1} 
+\index{Application Logic@{Application Logic}!state\_machine\_get\_fault\_countdown\_s@{state\_machine\_get\_fault\_countdown\_s}}
+\index{state\_machine\_get\_fault\_countdown\_s@{state\_machine\_get\_fault\_countdown\_s}!Application Logic@{Application Logic}}
+\doxysubsubsection{\texorpdfstring{state\_machine\_get\_fault\_countdown\_s()}{state\_machine\_get\_fault\_countdown\_s()}}
+{\footnotesize\ttfamily uint8\+\_\+t state\+\_\+machine\+\_\+get\+\_\+fault\+\_\+countdown\+\_\+s (\begin{DoxyParamCaption}\item[{void}]{ }\end{DoxyParamCaption})}
+
+
+
+Seconds remaining until FAULT auto-\/reset. 
+
+\begin{DoxyReturn}{Returns}
+Ceiling-\/rounded seconds until NVIC\+\_\+\+System\+Reset fires, or 0 if the state machine is not currently in FAULT. 
+\end{DoxyReturn}
+\Hypertarget{group__app_gac54e8a91676bb0b16311a37a7f4d5fb8}\label{group__app_gac54e8a91676bb0b16311a37a7f4d5fb8} 
+\index{Application Logic@{Application Logic}!state\_machine\_get\_state@{state\_machine\_get\_state}}
+\index{state\_machine\_get\_state@{state\_machine\_get\_state}!Application Logic@{Application Logic}}
+\doxysubsubsection{\texorpdfstring{state\_machine\_get\_state()}{state\_machine\_get\_state()}}
+{\footnotesize\ttfamily \mbox{\hyperlink{group__app_ga12ca3c5ef7a39ba95fe5adada9124a8f}{System\+State\+\_\+t}} state\+\_\+machine\+\_\+get\+\_\+state (\begin{DoxyParamCaption}\item[{void}]{ }\end{DoxyParamCaption})}
+
+
+
+Get the current system state. 
+
+\begin{DoxyReturn}{Returns}
+Current System\+State\+\_\+t value. 
+\end{DoxyReturn}
+\Hypertarget{group__app_ga3370118aaa48ff94108b43c8f722326e}\label{group__app_ga3370118aaa48ff94108b43c8f722326e} 
+\index{Application Logic@{Application Logic}!state\_machine\_get\_state\_name@{state\_machine\_get\_state\_name}}
+\index{state\_machine\_get\_state\_name@{state\_machine\_get\_state\_name}!Application Logic@{Application Logic}}
+\doxysubsubsection{\texorpdfstring{state\_machine\_get\_state\_name()}{state\_machine\_get\_state\_name()}}
+{\footnotesize\ttfamily const char \texorpdfstring{$\ast$}{*} state\+\_\+machine\+\_\+get\+\_\+state\+\_\+name (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{group__app_ga12ca3c5ef7a39ba95fe5adada9124a8f}{System\+State\+\_\+t}}}]{state }\end{DoxyParamCaption})}
+
+
+
+Get a human-\/readable name for a state. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em state} & State to convert. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Pointer to a static string (e.\+g. "{}\+ACTIVE"{}, "{}\+FAULT"{}). 
+\end{DoxyReturn}
+\Hypertarget{group__app_gab3964164822ea060c7b05e3d4318ae05}\label{group__app_gab3964164822ea060c7b05e3d4318ae05} 
+\index{Application Logic@{Application Logic}!state\_machine\_request\_transition@{state\_machine\_request\_transition}}
+\index{state\_machine\_request\_transition@{state\_machine\_request\_transition}!Application Logic@{Application Logic}}
+\doxysubsubsection{\texorpdfstring{state\_machine\_request\_transition()}{state\_machine\_request\_transition()}}
+{\footnotesize\ttfamily void state\+\_\+machine\+\_\+request\+\_\+transition (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{group__app_ga12ca3c5ef7a39ba95fe5adada9124a8f}{System\+State\+\_\+t}}}]{new\+\_\+state }\end{DoxyParamCaption})}
+
+
+
+Request a state transition from outside the state machine task. 
+
+The transition is applied on the next \doxylink{group__app_gad7383d83471f1c4e440f0affb022c10f}{state\+\_\+machine\+\_\+run()} call. Only specific transitions are allowed (ACTIVE ⇄ MAINTENANCE, ACTIVE → STANDBY). Invalid requests are silently ignored.
+
+
+\begin{DoxyParams}{Parameters}
+{\em new\+\_\+state} & Requested target state. \\
+\hline
+\end{DoxyParams}

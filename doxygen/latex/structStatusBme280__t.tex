@@ -1,0 +1,67 @@
+\doxysection{Status\+Bme280\+\_\+t Struct Reference}
+\hypertarget{structStatusBme280__t}{}\label{structStatusBme280__t}\index{StatusBme280\_t@{StatusBme280\_t}}
+
+
+BME280 status section.  
+
+
+
+
+{\ttfamily \#include $<$status.\+h$>$}
+
+\doxysubsubsection*{Public Attributes}
+\begin{DoxyCompactItemize}
+\item 
+volatile bool \mbox{\hyperlink{structStatusBme280__t_a70c81a01529f9573e32c6c1d2207b3ed}{sensor\+\_\+ok}}
+\item 
+float \mbox{\hyperlink{structStatusBme280__t_aad45dcd6f1986dd7dcc5e3f40db042da}{last\+\_\+temp}}
+\item 
+float \mbox{\hyperlink{structStatusBme280__t_a5ad37d08dbea0df1bb34f8394605cb5c}{last\+\_\+humidity}}
+\item 
+float \mbox{\hyperlink{structStatusBme280__t_aaacb79ccd2ffb9a9577578191a8d41dd}{last\+\_\+pressure}}
+\item 
+uint8\+\_\+t \mbox{\hyperlink{structStatusBme280__t_a26ae0ca5206100ea10d08039a47c7a31}{threshold\+\_\+exceeded}}
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+BME280 status section. 
+
+Writers take {\ttfamily g\+\_\+status\+\_\+bme280\+\_\+mutex}. {\ttfamily sensor\+\_\+ok} is {\ttfamily volatile} so it may additionally be read lock-\/free where a coherent section snapshot is not required (see SELFTEST in \doxylink{state__machine_8c}{state\+\_\+machine.\+c}). 
+
+\doxysubsection{Member Data Documentation}
+\Hypertarget{structStatusBme280__t_a5ad37d08dbea0df1bb34f8394605cb5c}\label{structStatusBme280__t_a5ad37d08dbea0df1bb34f8394605cb5c} 
+\index{StatusBme280\_t@{StatusBme280\_t}!last\_humidity@{last\_humidity}}
+\index{last\_humidity@{last\_humidity}!StatusBme280\_t@{StatusBme280\_t}}
+\doxysubsubsection{\texorpdfstring{last\_humidity}{last\_humidity}}
+{\footnotesize\ttfamily float Status\+Bme280\+\_\+t\+::last\+\_\+humidity}
+
+Last humidity reading in RH \Hypertarget{structStatusBme280__t_aaacb79ccd2ffb9a9577578191a8d41dd}\label{structStatusBme280__t_aaacb79ccd2ffb9a9577578191a8d41dd} 
+\index{StatusBme280\_t@{StatusBme280\_t}!last\_pressure@{last\_pressure}}
+\index{last\_pressure@{last\_pressure}!StatusBme280\_t@{StatusBme280\_t}}
+\doxysubsubsection{\texorpdfstring{last\_pressure}{last\_pressure}}
+{\footnotesize\ttfamily float Status\+Bme280\+\_\+t\+::last\+\_\+pressure}
+
+Last pressure reading in h\+Pa \Hypertarget{structStatusBme280__t_aad45dcd6f1986dd7dcc5e3f40db042da}\label{structStatusBme280__t_aad45dcd6f1986dd7dcc5e3f40db042da} 
+\index{StatusBme280\_t@{StatusBme280\_t}!last\_temp@{last\_temp}}
+\index{last\_temp@{last\_temp}!StatusBme280\_t@{StatusBme280\_t}}
+\doxysubsubsection{\texorpdfstring{last\_temp}{last\_temp}}
+{\footnotesize\ttfamily float Status\+Bme280\+\_\+t\+::last\+\_\+temp}
+
+Last temperature reading in deg C \Hypertarget{structStatusBme280__t_a70c81a01529f9573e32c6c1d2207b3ed}\label{structStatusBme280__t_a70c81a01529f9573e32c6c1d2207b3ed} 
+\index{StatusBme280\_t@{StatusBme280\_t}!sensor\_ok@{sensor\_ok}}
+\index{sensor\_ok@{sensor\_ok}!StatusBme280\_t@{StatusBme280\_t}}
+\doxysubsubsection{\texorpdfstring{sensor\_ok}{sensor\_ok}}
+{\footnotesize\ttfamily volatile bool Status\+Bme280\+\_\+t\+::sensor\+\_\+ok}
+
+true if last read succeeded (atomic; also covered by section mutex) \Hypertarget{structStatusBme280__t_a26ae0ca5206100ea10d08039a47c7a31}\label{structStatusBme280__t_a26ae0ca5206100ea10d08039a47c7a31} 
+\index{StatusBme280\_t@{StatusBme280\_t}!threshold\_exceeded@{threshold\_exceeded}}
+\index{threshold\_exceeded@{threshold\_exceeded}!StatusBme280\_t@{StatusBme280\_t}}
+\doxysubsubsection{\texorpdfstring{threshold\_exceeded}{threshold\_exceeded}}
+{\footnotesize\ttfamily uint8\+\_\+t Status\+Bme280\+\_\+t\+::threshold\+\_\+exceeded}
+
+Bitmask of exceeded thresholds (BME280\+\_\+\+THRESH\+\_\+\texorpdfstring{$\ast$}{*}) 
+
+The documentation for this struct was generated from the following file\+:\begin{DoxyCompactItemize}
+\item 
+src/app/\mbox{\hyperlink{status_8h}{status.\+h}}\end{DoxyCompactItemize}

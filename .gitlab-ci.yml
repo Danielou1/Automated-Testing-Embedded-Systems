@@ -120,3 +120,15 @@ pages:
     - echo "deploy-pages placeholder"
   rules:
     - if: $CI_COMMIT_BRANCH == "master"
+
+# ---------------------------------------------------------------------------
+# Stage: doxygen
+# WS-REQ-DOC-013
+# ---------------------------------------------------------------------------
+pages:
+  stage: deploy doxygen
+  script:
+    - echo "deploying doxygen from Doxyfile"
+    - doxygen Doxyfile
+  rules:
+    - if: $CI_COMMIT_BRANCH == "master"

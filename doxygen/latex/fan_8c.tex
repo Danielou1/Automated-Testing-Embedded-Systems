@@ -1,0 +1,121 @@
+\doxysection{src/drivers/fan.c File Reference}
+\hypertarget{fan_8c}{}\label{fan_8c}\index{src/drivers/fan.c@{src/drivers/fan.c}}
+
+
+Fan driver — TIM3\+\_\+\+CH1 PWM on PB4 (open-\/drain, 25 k\+Hz) and TIM2\+\_\+\+CH1 input capture on PA5.  
+
+
+{\ttfamily \#include "{}fan.\+h"{}}\newline
+{\ttfamily \#include "{}debug.\+h"{}}\newline
+{\ttfamily \#include "{}stm32f4xx\+\_\+hal.\+h"{}}\newline
+{\ttfamily \#include $<$math.\+h$>$}\newline
+Include dependency graph for fan.\+c\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{fan_8c__incl}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Macros}
+\begin{DoxyCompactItemize}
+\item 
+\#define \mbox{\hyperlink{fan_8c_a3d48dde70607321dadf2319905b724b2}{FAN\+\_\+\+PWM\+\_\+\+PSC}}~2U
+\item 
+\Hypertarget{fan_8c_a73ca35a3527d29fb4f54d3b08598c652}\label{fan_8c_a73ca35a3527d29fb4f54d3b08598c652} 
+\#define {\bfseries FAN\+\_\+\+PWM\+\_\+\+ARR}~1199U
+\item 
+\#define \mbox{\hyperlink{fan_8c_ae05902f016e55785e036af5139690bec}{FAN\+\_\+\+TACHO\+\_\+\+PSC}}~89U
+\item 
+\#define \mbox{\hyperlink{fan_8c_a97abc87fea3d25aee577a869d1b89155}{FAN\+\_\+\+TACHO\+\_\+\+PULSES\+\_\+\+PER\+\_\+\+REV}}~2U
+\item 
+\#define \mbox{\hyperlink{fan_8c_a15204eaa0511cfcd9f651e027712a996}{FAN\+\_\+\+RPM\+\_\+\+STALE\+\_\+\+US}}~500000U
+\item 
+\#define \mbox{\hyperlink{fan_8c_a713d6549ef97da10765b691cbeedf7f8}{FAN\+\_\+\+TACHO\+\_\+\+MIN\+\_\+\+DELTA\+\_\+\+US}}~6000U
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \mbox{\hyperlink{fan_8c_ae19699d48a4e7e2eb86a9f2a025448ee}{fan\+\_\+tim2\+\_\+irq\+\_\+handler}} (void)
+\begin{DoxyCompactList}\small\item\em Forward the TIM2 ISR into the HAL handler. \end{DoxyCompactList}\item 
+\Hypertarget{fan_8c_a77a2401a35ddd9bd0b8fc28331b81381}\label{fan_8c_a77a2401a35ddd9bd0b8fc28331b81381} 
+void {\bfseries HAL\+\_\+\+TIM\+\_\+\+IC\+\_\+\+Capture\+Callback} (TIM\+\_\+\+Handle\+Type\+Def \texorpdfstring{$\ast$}{*}htim)
+\begin{DoxyCompactList}\small\item\em HAL callback on input capture — records edge delta in microseconds. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Variables}
+\begin{DoxyCompactItemize}
+\item 
+\mbox{\hyperlink{structFanInterface__t}{Fan\+Interface\+\_\+t}} \mbox{\hyperlink{fan_8c_afe24302e579f5ae998c68d492d273070}{fan}}
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Fan driver — TIM3\+\_\+\+CH1 PWM on PB4 (open-\/drain, 25 k\+Hz) and TIM2\+\_\+\+CH1 input capture on PA5. 
+
+PWM output uses TIM3\+\_\+\+CH1 mapped to PB4 (AF2). Open-\/drain output relies on the fan\textquotesingle{}s internal 5 V pull-\/up to set the high level (Intel/\+Noctua 4-\/wire spec).
+
+Tacho measurement uses TIM2\+\_\+\+CH1 (32-\/bit timer) configured as input capture on rising edges at a 1 µs timebase. The ISR records the delta between consecutive captures; one shaft revolution produces two tacho pulses, so RPM = 60 × 10\texorpdfstring{$^\wedge$}{\string^}6 / (2 × delta\+\_\+us) = 30\+\_\+000\+\_\+000 / delta\+\_\+us. 
+
+\doxysubsection{Macro Definition Documentation}
+\Hypertarget{fan_8c_a3d48dde70607321dadf2319905b724b2}\label{fan_8c_a3d48dde70607321dadf2319905b724b2} 
+\index{fan.c@{fan.c}!FAN\_PWM\_PSC@{FAN\_PWM\_PSC}}
+\index{FAN\_PWM\_PSC@{FAN\_PWM\_PSC}!fan.c@{fan.c}}
+\doxysubsubsection{\texorpdfstring{FAN\_PWM\_PSC}{FAN\_PWM\_PSC}}
+{\footnotesize\ttfamily \#define FAN\+\_\+\+PWM\+\_\+\+PSC~2U}
+
+PWM PSC/\+ARR\+: APB1 timer clock 90 MHz / (PSC+1=3) = 30 MHz tick; ARR=1199 → 25 k\+Hz. \Hypertarget{fan_8c_a15204eaa0511cfcd9f651e027712a996}\label{fan_8c_a15204eaa0511cfcd9f651e027712a996} 
+\index{fan.c@{fan.c}!FAN\_RPM\_STALE\_US@{FAN\_RPM\_STALE\_US}}
+\index{FAN\_RPM\_STALE\_US@{FAN\_RPM\_STALE\_US}!fan.c@{fan.c}}
+\doxysubsubsection{\texorpdfstring{FAN\_RPM\_STALE\_US}{FAN\_RPM\_STALE\_US}}
+{\footnotesize\ttfamily \#define FAN\+\_\+\+RPM\+\_\+\+STALE\+\_\+\+US~500000U}
+
+If no tacho edge arrives within this window, reported RPM is 0. \Hypertarget{fan_8c_a713d6549ef97da10765b691cbeedf7f8}\label{fan_8c_a713d6549ef97da10765b691cbeedf7f8} 
+\index{fan.c@{fan.c}!FAN\_TACHO\_MIN\_DELTA\_US@{FAN\_TACHO\_MIN\_DELTA\_US}}
+\index{FAN\_TACHO\_MIN\_DELTA\_US@{FAN\_TACHO\_MIN\_DELTA\_US}!fan.c@{fan.c}}
+\doxysubsubsection{\texorpdfstring{FAN\_TACHO\_MIN\_DELTA\_US}{FAN\_TACHO\_MIN\_DELTA\_US}}
+{\footnotesize\ttfamily \#define FAN\+\_\+\+TACHO\+\_\+\+MIN\+\_\+\+DELTA\+\_\+\+US~6000U}
+
+Minimum plausible edge-\/to-\/edge delta. Noctua rates the fan at ≤ 5000 RPM; with 2 pulses/rev that is 6000 µs per pulse. Shorter deltas are ringing / crosstalk glitches and must not perturb the PID. \Hypertarget{fan_8c_ae05902f016e55785e036af5139690bec}\label{fan_8c_ae05902f016e55785e036af5139690bec} 
+\index{fan.c@{fan.c}!FAN\_TACHO\_PSC@{FAN\_TACHO\_PSC}}
+\index{FAN\_TACHO\_PSC@{FAN\_TACHO\_PSC}!fan.c@{fan.c}}
+\doxysubsubsection{\texorpdfstring{FAN\_TACHO\_PSC}{FAN\_TACHO\_PSC}}
+{\footnotesize\ttfamily \#define FAN\+\_\+\+TACHO\+\_\+\+PSC~89U}
+
+Tacho PSC\+: APB1 timer clock 90 MHz / (PSC+1=90) = 1 MHz tick (1 µs/tick). \Hypertarget{fan_8c_a97abc87fea3d25aee577a869d1b89155}\label{fan_8c_a97abc87fea3d25aee577a869d1b89155} 
+\index{fan.c@{fan.c}!FAN\_TACHO\_PULSES\_PER\_REV@{FAN\_TACHO\_PULSES\_PER\_REV}}
+\index{FAN\_TACHO\_PULSES\_PER\_REV@{FAN\_TACHO\_PULSES\_PER\_REV}!fan.c@{fan.c}}
+\doxysubsubsection{\texorpdfstring{FAN\_TACHO\_PULSES\_PER\_REV}{FAN\_TACHO\_PULSES\_PER\_REV}}
+{\footnotesize\ttfamily \#define FAN\+\_\+\+TACHO\+\_\+\+PULSES\+\_\+\+PER\+\_\+\+REV~2U}
+
+Tacho pulses per revolution (Noctua/\+Intel 4-\/wire spec). 
+
+\doxysubsection{Function Documentation}
+\Hypertarget{fan_8c_ae19699d48a4e7e2eb86a9f2a025448ee}\label{fan_8c_ae19699d48a4e7e2eb86a9f2a025448ee} 
+\index{fan.c@{fan.c}!fan\_tim2\_irq\_handler@{fan\_tim2\_irq\_handler}}
+\index{fan\_tim2\_irq\_handler@{fan\_tim2\_irq\_handler}!fan.c@{fan.c}}
+\doxysubsubsection{\texorpdfstring{fan\_tim2\_irq\_handler()}{fan\_tim2\_irq\_handler()}}
+{\footnotesize\ttfamily void fan\+\_\+tim2\+\_\+irq\+\_\+handler (\begin{DoxyParamCaption}\item[{void}]{ }\end{DoxyParamCaption})}
+
+
+
+Forward the TIM2 ISR into the HAL handler. 
+
+Called from \doxylink{main_8c}{main.\+c}\textquotesingle{}s TIM2\+\_\+\+IRQHandler. Exposed so \doxylink{main_8c}{main.\+c} doesn\textquotesingle{}t need to know the TIM2 HAL handle. 
+
+\doxysubsection{Variable Documentation}
+\Hypertarget{fan_8c_afe24302e579f5ae998c68d492d273070}\label{fan_8c_afe24302e579f5ae998c68d492d273070} 
+\index{fan.c@{fan.c}!fan@{fan}}
+\index{fan@{fan}!fan.c@{fan.c}}
+\doxysubsubsection{\texorpdfstring{fan}{fan}}
+{\footnotesize\ttfamily \mbox{\hyperlink{structFanInterface__t}{Fan\+Interface\+\_\+t}} fan}
+
+{\bfseries Initial value\+:}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{=\ \{}
+\DoxyCodeLine{\ \ \ \ .init\ \ \ \ \ \ \ \ =\ fan\_driver\_init,}
+\DoxyCodeLine{\ \ \ \ .set\_duty\ \ \ \ =\ fan\_set\_duty,}
+\DoxyCodeLine{\ \ \ \ .get\_rpm\ \ \ \ \ =\ fan\_get\_rpm,}
+\DoxyCodeLine{\ \ \ \ .reset\_tacho\ =\ fan\_reset\_tacho,}
+\DoxyCodeLine{\}}
+
+\end{DoxyCode}
+Real fan driver instance. 

@@ -1,0 +1,40 @@
+\doxysection{state\+\_\+machine.\+h}
+\hypertarget{state__machine_8h_source}{}\label{state__machine_8h_source}\index{src/app/state\_machine.h@{src/app/state\_machine.h}}
+\mbox{\hyperlink{state__machine_8h}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ }
+\DoxyCodeLine{00010\ \textcolor{preprocessor}{\#ifndef\ STATE\_MACHINE\_H}}
+\DoxyCodeLine{00011\ \textcolor{preprocessor}{\#define\ STATE\_MACHINE\_H}}
+\DoxyCodeLine{00012\ }
+\DoxyCodeLine{00013\ \textcolor{preprocessor}{\#include\ <stdbool.h>}}
+\DoxyCodeLine{00014\ \textcolor{preprocessor}{\#include\ <stdint.h>}}
+\DoxyCodeLine{00015\ }
+\DoxyCodeLine{00019\ \textcolor{keyword}{typedef}\ \textcolor{keyword}{enum}\ \{}
+\DoxyCodeLine{00020\ \ \ \ \ \mbox{\hyperlink{group__app_gga12ca3c5ef7a39ba95fe5adada9124a8faf35d49b863cd8de16cfa99fda2c06eb1}{SYS\_STATE\_BOOT}}\ \ \ \ \ \ \ \ =\ 0x00,\ }
+\DoxyCodeLine{00021\ \ \ \ \ \mbox{\hyperlink{group__app_gga12ca3c5ef7a39ba95fe5adada9124a8fa4f745abebb396d658dcaecaf31389bab}{SYS\_STATE\_SELFTEST}}\ \ \ \ =\ 0x01,\ }
+\DoxyCodeLine{00022\ \ \ \ \ \mbox{\hyperlink{group__app_gga12ca3c5ef7a39ba95fe5adada9124a8fa61b624824d2c9844530e9b781d4977bd}{SYS\_STATE\_ACTIVE}}\ \ \ \ \ \ =\ 0x02,\ }
+\DoxyCodeLine{00023\ \ \ \ \ \mbox{\hyperlink{group__app_gga12ca3c5ef7a39ba95fe5adada9124a8fa2b072a2db1269f3b95d86b2bcfb059b2}{SYS\_STATE\_MAINTENANCE}}\ =\ 0x03,\ }
+\DoxyCodeLine{00024\ \ \ \ \ \mbox{\hyperlink{group__app_gga12ca3c5ef7a39ba95fe5adada9124a8fa22921b9902339b9d195929e4c50c66e0}{SYS\_STATE\_SAFE}}\ \ \ \ \ \ \ \ =\ 0x04,\ }
+\DoxyCodeLine{00025\ \ \ \ \ \mbox{\hyperlink{group__app_gga12ca3c5ef7a39ba95fe5adada9124a8fa773564f132a8ff25c64f44299e56ecc5}{SYS\_STATE\_STANDBY}}\ \ \ \ \ =\ 0x05,\ }
+\DoxyCodeLine{00026\ \ \ \ \ \mbox{\hyperlink{group__app_gga12ca3c5ef7a39ba95fe5adada9124a8fa909a0ac0dc0350365682a018e8e34da5}{SYS\_STATE\_FAULT}}\ \ \ \ \ \ \ =\ 0x06,\ }
+\DoxyCodeLine{00027\ \}\ \mbox{\hyperlink{group__app_ga12ca3c5ef7a39ba95fe5adada9124a8f}{SystemState\_t}};}
+\DoxyCodeLine{00028\ }
+\DoxyCodeLine{00030\ \textcolor{preprocessor}{\#define\ FAULT\_AUTO\_RESET\_TIMEOUT\_MS\ 30000U}}
+\DoxyCodeLine{00031\ }
+\DoxyCodeLine{00035\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{group__app_ga49f879fe63bc997b1f15c47e3475c4c1}{state\_machine\_init}}(\textcolor{keywordtype}{void});}
+\DoxyCodeLine{00036\ }
+\DoxyCodeLine{00040\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{group__app_gad7383d83471f1c4e440f0affb022c10f}{state\_machine\_run}}(\textcolor{keywordtype}{void});}
+\DoxyCodeLine{00041\ }
+\DoxyCodeLine{00047\ \mbox{\hyperlink{group__app_ga12ca3c5ef7a39ba95fe5adada9124a8f}{SystemState\_t}}\ \mbox{\hyperlink{group__app_gac54e8a91676bb0b16311a37a7f4d5fb8}{state\_machine\_get\_state}}(\textcolor{keywordtype}{void});}
+\DoxyCodeLine{00048\ }
+\DoxyCodeLine{00055\ \textcolor{keyword}{const}\ \textcolor{keywordtype}{char}\ *\mbox{\hyperlink{group__app_ga3370118aaa48ff94108b43c8f722326e}{state\_machine\_get\_state\_name}}(\mbox{\hyperlink{group__app_ga12ca3c5ef7a39ba95fe5adada9124a8f}{SystemState\_t}}\ state);}
+\DoxyCodeLine{00056\ }
+\DoxyCodeLine{00066\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{group__app_gab3964164822ea060c7b05e3d4318ae05}{state\_machine\_request\_transition}}(\mbox{\hyperlink{group__app_ga12ca3c5ef7a39ba95fe5adada9124a8f}{SystemState\_t}}\ new\_state);}
+\DoxyCodeLine{00067\ }
+\DoxyCodeLine{00075\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{group__app_ga67e0e9cfa38fec53fbe276d72df4384a}{state\_machine\_clear\_watchdog}}(\textcolor{keywordtype}{void});}
+\DoxyCodeLine{00076\ }
+\DoxyCodeLine{00083\ uint8\_t\ \mbox{\hyperlink{group__app_gae9492cc1123a118d6305e24c1194daa1}{state\_machine\_get\_fault\_countdown\_s}}(\textcolor{keywordtype}{void});}
+\DoxyCodeLine{00084\ }
+\DoxyCodeLine{00085\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{/*\ STATE\_MACHINE\_H\ */}\textcolor{preprocessor}{}}
+
+\end{DoxyCode}

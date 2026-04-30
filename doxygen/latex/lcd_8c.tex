@@ -1,0 +1,93 @@
+\doxysection{src/drivers/lcd.c File Reference}
+\hypertarget{lcd_8c}{}\label{lcd_8c}\index{src/drivers/lcd.c@{src/drivers/lcd.c}}
+
+
+LCD display driver — BSP ILI9341 init and text-\/based UI rendering.  
+
+
+{\ttfamily \#include "{}lcd.\+h"{}}\newline
+{\ttfamily \#include "{}bme280.\+h"{}}\newline
+{\ttfamily \#include "{}reset.\+h"{}}\newline
+{\ttfamily \#include "{}stm32f429i\+\_\+discovery\+\_\+lcd.\+h"{}}\newline
+{\ttfamily \#include $<$stdio.\+h$>$}\newline
+{\ttfamily \#include $<$string.\+h$>$}\newline
+Include dependency graph for lcd.\+c\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{lcd_8c__incl}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Macros}
+\begin{DoxyCompactItemize}
+\item 
+\#define \mbox{\hyperlink{lcd_8c_a89199c2de1aea5a68772cee8eb078ed9}{LCD\+\_\+\+FOOTER\+\_\+\+LINE}}~17U
+\item 
+\#define \mbox{\hyperlink{lcd_8c_a3b85b8c005acb46d4bd29a184a534fbf}{LCD\+\_\+\+TOTAL\+\_\+\+LINES}}~19U
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+bool \mbox{\hyperlink{lcd_8c_a985dacb70e5f8d97e6a671f782993dbf}{lcd\+\_\+driver\+\_\+init}} (void)
+\begin{DoxyCompactList}\small\item\em Initialise BSP LCD (LTDC, SDRAM, ILI9341). \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{lcd_8c_a7caa769fc0416f5757a41d7882d48c87}{lcd\+\_\+update}} (const \mbox{\hyperlink{structLcdDisplayData__t}{Lcd\+Display\+Data\+\_\+t}} \texorpdfstring{$\ast$}{*}data)
+\begin{DoxyCompactList}\small\item\em Update the LCD display with current system data. \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+LCD display driver — BSP ILI9341 init and text-\/based UI rendering. 
+
+
+
+\doxysubsection{Macro Definition Documentation}
+\Hypertarget{lcd_8c_a89199c2de1aea5a68772cee8eb078ed9}\label{lcd_8c_a89199c2de1aea5a68772cee8eb078ed9} 
+\index{lcd.c@{lcd.c}!LCD\_FOOTER\_LINE@{LCD\_FOOTER\_LINE}}
+\index{LCD\_FOOTER\_LINE@{LCD\_FOOTER\_LINE}!lcd.c@{lcd.c}}
+\doxysubsubsection{\texorpdfstring{LCD\_FOOTER\_LINE}{LCD\_FOOTER\_LINE}}
+{\footnotesize\ttfamily \#define LCD\+\_\+\+FOOTER\+\_\+\+LINE~17U}
+
+Footer line index used for the persistent "{}\+Last reset"{} indicator. \Hypertarget{lcd_8c_a3b85b8c005acb46d4bd29a184a534fbf}\label{lcd_8c_a3b85b8c005acb46d4bd29a184a534fbf} 
+\index{lcd.c@{lcd.c}!LCD\_TOTAL\_LINES@{LCD\_TOTAL\_LINES}}
+\index{LCD\_TOTAL\_LINES@{LCD\_TOTAL\_LINES}!lcd.c@{lcd.c}}
+\doxysubsubsection{\texorpdfstring{LCD\_TOTAL\_LINES}{LCD\_TOTAL\_LINES}}
+{\footnotesize\ttfamily \#define LCD\+\_\+\+TOTAL\+\_\+\+LINES~19U}
+
+Total text lines on the 240x320 display with Font16 (≈19 lines). 
+
+\doxysubsection{Function Documentation}
+\Hypertarget{lcd_8c_a985dacb70e5f8d97e6a671f782993dbf}\label{lcd_8c_a985dacb70e5f8d97e6a671f782993dbf} 
+\index{lcd.c@{lcd.c}!lcd\_driver\_init@{lcd\_driver\_init}}
+\index{lcd\_driver\_init@{lcd\_driver\_init}!lcd.c@{lcd.c}}
+\doxysubsubsection{\texorpdfstring{lcd\_driver\_init()}{lcd\_driver\_init()}}
+{\footnotesize\ttfamily bool lcd\+\_\+driver\+\_\+init (\begin{DoxyParamCaption}\item[{void}]{ }\end{DoxyParamCaption})}
+
+
+
+Initialise BSP LCD (LTDC, SDRAM, ILI9341). 
+
+\begin{DoxyNote}{Note}
+BSP reconfigures PA11/\+PA12 as LTDC R4/\+R5. CAN init must run after this function to reclaim those pins.
+\end{DoxyNote}
+
+\begin{DoxyRetVals}{Return values}
+{\em true} & BSP\+\_\+\+LCD\+\_\+\+Init() succeeded and display is ready. \\
+\hline
+{\em false} & BSP LCD initialisation failed. \\
+\hline
+\end{DoxyRetVals}
+\Hypertarget{lcd_8c_a7caa769fc0416f5757a41d7882d48c87}\label{lcd_8c_a7caa769fc0416f5757a41d7882d48c87} 
+\index{lcd.c@{lcd.c}!lcd\_update@{lcd\_update}}
+\index{lcd\_update@{lcd\_update}!lcd.c@{lcd.c}}
+\doxysubsubsection{\texorpdfstring{lcd\_update()}{lcd\_update()}}
+{\footnotesize\ttfamily void lcd\+\_\+update (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{structLcdDisplayData__t}{Lcd\+Display\+Data\+\_\+t}} \texorpdfstring{$\ast$}{*}}]{data }\end{DoxyParamCaption})}
+
+
+
+Update the LCD display with current system data. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em data} & Pointer to display data struct. \\
+\hline
+\end{DoxyParams}

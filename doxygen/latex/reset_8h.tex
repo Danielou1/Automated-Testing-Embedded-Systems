@@ -1,0 +1,136 @@
+\doxysection{src/core/reset.h File Reference}
+\hypertarget{reset_8h}{}\label{reset_8h}\index{src/core/reset.h@{src/core/reset.h}}
+
+
+Reset reason detection and FAULT-\/triggered software reset.  
+
+
+This graph shows which files directly or indirectly include this file\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{reset_8h__dep__incl}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Enumerations}
+\begin{DoxyCompactItemize}
+\item 
+enum \mbox{\hyperlink{reset_8h_a5478393e55066343361845bc05550407}{Reset\+Reason\+\_\+t}} \{ \newline
+\mbox{\hyperlink{reset_8h_a5478393e55066343361845bc05550407ada124c1d34967b057a527ef5ada6031b}{RESET\+\_\+\+REASON\+\_\+\+POWER\+\_\+\+ON}} = 0x00
+, \mbox{\hyperlink{reset_8h_a5478393e55066343361845bc05550407ac37af56a7f03bae0beade7587608975f}{RESET\+\_\+\+REASON\+\_\+\+WATCHDOG}} = 0x01
+, \mbox{\hyperlink{reset_8h_a5478393e55066343361845bc05550407ab4885e75ba7e5d273d24b6321a38d3a9}{RESET\+\_\+\+REASON\+\_\+\+PIN}} = 0x02
+, \mbox{\hyperlink{reset_8h_a5478393e55066343361845bc05550407a6c3fc78d5549137e5c5a7aa4f75736dc}{RESET\+\_\+\+REASON\+\_\+\+STANDBY}} = 0x03
+, \newline
+\mbox{\hyperlink{reset_8h_a5478393e55066343361845bc05550407a349e185ab63496c9dfe1ac14644d0a2c}{RESET\+\_\+\+REASON\+\_\+\+FAULT}} = 0x04
+, \mbox{\hyperlink{reset_8h_a5478393e55066343361845bc05550407ae6bc7791925f720a2ddc758330029cc0}{RESET\+\_\+\+REASON\+\_\+\+UNKNOWN}} = 0x05
+, \mbox{\hyperlink{reset_8h_a5478393e55066343361845bc05550407acd8bca32ce64ca34fdb6f8f4062a00b8}{RESET\+\_\+\+REASON\+\_\+\+WAKEUP}} = 0x06
+ \}
+\begin{DoxyCompactList}\small\item\em Reset reason detected at boot. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+\mbox{\hyperlink{reset_8h_a5478393e55066343361845bc05550407}{Reset\+Reason\+\_\+t}} \mbox{\hyperlink{reset_8h_a6fa269066e5037c61ec9f29b870fa6f1}{reset\+\_\+reason\+\_\+detect}} (void)
+\begin{DoxyCompactList}\small\item\em Read RCC\+\_\+\+CSR + PWR\+\_\+\+CSR + RTC\+\_\+\+BKP\+\_\+\+DR0, classify the reset, clear all flags. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{reset_8h_a0050a61173f30bbf12e3b45aaeb96039}{reset\+\_\+trigger\+\_\+fault}} (void)
+\begin{DoxyCompactList}\small\item\em Trigger a FAULT software reset. \end{DoxyCompactList}\item 
+const char \texorpdfstring{$\ast$}{*} \mbox{\hyperlink{reset_8h_a59109155830f0a7f6e293f42c9a7bde6}{reset\+\_\+reason\+\_\+name}} (\mbox{\hyperlink{reset_8h_a5478393e55066343361845bc05550407}{Reset\+Reason\+\_\+t}} reason)
+\begin{DoxyCompactList}\small\item\em Human-\/readable name for a reset reason. \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Reset reason detection and FAULT-\/triggered software reset. 
+
+
+
+\doxysubsection{Enumeration Type Documentation}
+\Hypertarget{reset_8h_a5478393e55066343361845bc05550407}\label{reset_8h_a5478393e55066343361845bc05550407} 
+\index{reset.h@{reset.h}!ResetReason\_t@{ResetReason\_t}}
+\index{ResetReason\_t@{ResetReason\_t}!reset.h@{reset.h}}
+\doxysubsubsection{\texorpdfstring{ResetReason\_t}{ResetReason\_t}}
+{\footnotesize\ttfamily enum \mbox{\hyperlink{reset_8h_a5478393e55066343361845bc05550407}{Reset\+Reason\+\_\+t}}}
+
+
+
+Reset reason detected at boot. 
+
+\begin{DoxyEnumFields}{Enumerator}
+\raisebox{\heightof{T}}[0pt][0pt]{\index{RESET\_REASON\_POWER\_ON@{RESET\_REASON\_POWER\_ON}!reset.h@{reset.h}}\index{reset.h@{reset.h}!RESET\_REASON\_POWER\_ON@{RESET\_REASON\_POWER\_ON}}}\Hypertarget{reset_8h_a5478393e55066343361845bc05550407ada124c1d34967b057a527ef5ada6031b}\label{reset_8h_a5478393e55066343361845bc05550407ada124c1d34967b057a527ef5ada6031b} 
+RESET\+\_\+\+REASON\+\_\+\+POWER\+\_\+\+ON&Power-\/on / brown-\/out reset \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{RESET\_REASON\_WATCHDOG@{RESET\_REASON\_WATCHDOG}!reset.h@{reset.h}}\index{reset.h@{reset.h}!RESET\_REASON\_WATCHDOG@{RESET\_REASON\_WATCHDOG}}}\Hypertarget{reset_8h_a5478393e55066343361845bc05550407ac37af56a7f03bae0beade7587608975f}\label{reset_8h_a5478393e55066343361845bc05550407ac37af56a7f03bae0beade7587608975f} 
+RESET\+\_\+\+REASON\+\_\+\+WATCHDOG&Independent watchdog (IWDG) fired \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{RESET\_REASON\_PIN@{RESET\_REASON\_PIN}!reset.h@{reset.h}}\index{reset.h@{reset.h}!RESET\_REASON\_PIN@{RESET\_REASON\_PIN}}}\Hypertarget{reset_8h_a5478393e55066343361845bc05550407ab4885e75ba7e5d273d24b6321a38d3a9}\label{reset_8h_a5478393e55066343361845bc05550407ab4885e75ba7e5d273d24b6321a38d3a9} 
+RESET\+\_\+\+REASON\+\_\+\+PIN&External NRST pin reset \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{RESET\_REASON\_STANDBY@{RESET\_REASON\_STANDBY}!reset.h@{reset.h}}\index{reset.h@{reset.h}!RESET\_REASON\_STANDBY@{RESET\_REASON\_STANDBY}}}\Hypertarget{reset_8h_a5478393e55066343361845bc05550407a6c3fc78d5549137e5c5a7aa4f75736dc}\label{reset_8h_a5478393e55066343361845bc05550407a6c3fc78d5549137e5c5a7aa4f75736dc} 
+RESET\+\_\+\+REASON\+\_\+\+STANDBY&Wakeup from STANDBY mode \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{RESET\_REASON\_FAULT@{RESET\_REASON\_FAULT}!reset.h@{reset.h}}\index{reset.h@{reset.h}!RESET\_REASON\_FAULT@{RESET\_REASON\_FAULT}}}\Hypertarget{reset_8h_a5478393e55066343361845bc05550407a349e185ab63496c9dfe1ac14644d0a2c}\label{reset_8h_a5478393e55066343361845bc05550407a349e185ab63496c9dfe1ac14644d0a2c} 
+RESET\+\_\+\+REASON\+\_\+\+FAULT&NVIC\+\_\+\+System\+Reset after FAULT timeout \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{RESET\_REASON\_UNKNOWN@{RESET\_REASON\_UNKNOWN}!reset.h@{reset.h}}\index{reset.h@{reset.h}!RESET\_REASON\_UNKNOWN@{RESET\_REASON\_UNKNOWN}}}\Hypertarget{reset_8h_a5478393e55066343361845bc05550407ae6bc7791925f720a2ddc758330029cc0}\label{reset_8h_a5478393e55066343361845bc05550407ae6bc7791925f720a2ddc758330029cc0} 
+RESET\+\_\+\+REASON\+\_\+\+UNKNOWN&Software reset without FAULT magic, or unclassified \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{RESET\_REASON\_WAKEUP@{RESET\_REASON\_WAKEUP}!reset.h@{reset.h}}\index{reset.h@{reset.h}!RESET\_REASON\_WAKEUP@{RESET\_REASON\_WAKEUP}}}\Hypertarget{reset_8h_a5478393e55066343361845bc05550407acd8bca32ce64ca34fdb6f8f4062a00b8}\label{reset_8h_a5478393e55066343361845bc05550407acd8bca32ce64ca34fdb6f8f4062a00b8} 
+RESET\+\_\+\+REASON\+\_\+\+WAKEUP&STANDBY exit via WKUP pin (PA0 / USER button B1) \\
+\hline
+
+\end{DoxyEnumFields}
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{reset_8h_a6fa269066e5037c61ec9f29b870fa6f1}\label{reset_8h_a6fa269066e5037c61ec9f29b870fa6f1} 
+\index{reset.h@{reset.h}!reset\_reason\_detect@{reset\_reason\_detect}}
+\index{reset\_reason\_detect@{reset\_reason\_detect}!reset.h@{reset.h}}
+\doxysubsubsection{\texorpdfstring{reset\_reason\_detect()}{reset\_reason\_detect()}}
+{\footnotesize\ttfamily \mbox{\hyperlink{reset_8h_a5478393e55066343361845bc05550407}{Reset\+Reason\+\_\+t}} reset\+\_\+reason\+\_\+detect (\begin{DoxyParamCaption}\item[{void}]{ }\end{DoxyParamCaption})}
+
+
+
+Read RCC\+\_\+\+CSR + PWR\+\_\+\+CSR + RTC\+\_\+\+BKP\+\_\+\+DR0, classify the reset, clear all flags. 
+
+Precedence\+: FAULT magic in BKP → STANDBY → WATCHDOG → software → PIN → POWER\+\_\+\+ON.
+
+\begin{DoxyReturn}{Returns}
+Detected Reset\+Reason\+\_\+t.
+\end{DoxyReturn}
+\begin{DoxyPostcond}{Postcondition}
+RCC reset flags cleared, PWR SBF flag cleared, BKP magic cleared. 
+\end{DoxyPostcond}
+\Hypertarget{reset_8h_a59109155830f0a7f6e293f42c9a7bde6}\label{reset_8h_a59109155830f0a7f6e293f42c9a7bde6} 
+\index{reset.h@{reset.h}!reset\_reason\_name@{reset\_reason\_name}}
+\index{reset\_reason\_name@{reset\_reason\_name}!reset.h@{reset.h}}
+\doxysubsubsection{\texorpdfstring{reset\_reason\_name()}{reset\_reason\_name()}}
+{\footnotesize\ttfamily const char \texorpdfstring{$\ast$}{*} reset\+\_\+reason\+\_\+name (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{reset_8h_a5478393e55066343361845bc05550407}{Reset\+Reason\+\_\+t}}}]{reason }\end{DoxyParamCaption})}
+
+
+
+Human-\/readable name for a reset reason. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em reason} & Reset reason to convert. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Pointer to a static string (e.\+g. "{}\+POWER\+\_\+\+ON"{}, "{}\+WATCHDOG"{}). 
+\end{DoxyReturn}
+\Hypertarget{reset_8h_a0050a61173f30bbf12e3b45aaeb96039}\label{reset_8h_a0050a61173f30bbf12e3b45aaeb96039} 
+\index{reset.h@{reset.h}!reset\_trigger\_fault@{reset\_trigger\_fault}}
+\index{reset\_trigger\_fault@{reset\_trigger\_fault}!reset.h@{reset.h}}
+\doxysubsubsection{\texorpdfstring{reset\_trigger\_fault()}{reset\_trigger\_fault()}}
+{\footnotesize\ttfamily void reset\+\_\+trigger\+\_\+fault (\begin{DoxyParamCaption}\item[{void}]{ }\end{DoxyParamCaption})}
+
+
+
+Trigger a FAULT software reset. 
+
+Writes the FAULT magic into RTC\+\_\+\+BKP\+\_\+\+DR0 and calls NVIC\+\_\+\+System\+Reset(). Never returns. 

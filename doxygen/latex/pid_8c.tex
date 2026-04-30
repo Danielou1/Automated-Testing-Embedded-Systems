@@ -1,0 +1,97 @@
+\doxysection{src/core/pid.c File Reference}
+\hypertarget{pid_8c}{}\label{pid_8c}\index{src/core/pid.c@{src/core/pid.c}}
+
+
+Generic discrete PID controller implementation.  
+
+
+{\ttfamily \#include "{}pid.\+h"{}}\newline
+Include dependency graph for pid.\+c\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=161pt]{pid_8c__incl}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \mbox{\hyperlink{pid_8c_a2258db32cf9130f14534912eb040c7aa}{pid\+\_\+init}} (\mbox{\hyperlink{structPid__t}{Pid\+\_\+t}} \texorpdfstring{$\ast$}{*}p, float kp, float ki, float kd, float out\+\_\+min, float out\+\_\+max)
+\begin{DoxyCompactList}\small\item\em Initialise a PID controller (clears state, sets gains/limits). \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{pid_8c_af574245282a706df83b9e92908854268}{pid\+\_\+reset}} (\mbox{\hyperlink{structPid__t}{Pid\+\_\+t}} \texorpdfstring{$\ast$}{*}p)
+\begin{DoxyCompactList}\small\item\em Reset accumulated state. Call on control-\/loop (re)start. \end{DoxyCompactList}\item 
+float \mbox{\hyperlink{pid_8c_ac4c5f11dff8cb32edc34802543da1337}{pid\+\_\+update}} (\mbox{\hyperlink{structPid__t}{Pid\+\_\+t}} \texorpdfstring{$\ast$}{*}p, float setpoint, float measurement, float dt\+\_\+s)
+\begin{DoxyCompactList}\small\item\em Compute the next control output. \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Generic discrete PID controller implementation. 
+
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{pid_8c_a2258db32cf9130f14534912eb040c7aa}\label{pid_8c_a2258db32cf9130f14534912eb040c7aa} 
+\index{pid.c@{pid.c}!pid\_init@{pid\_init}}
+\index{pid\_init@{pid\_init}!pid.c@{pid.c}}
+\doxysubsubsection{\texorpdfstring{pid\_init()}{pid\_init()}}
+{\footnotesize\ttfamily void pid\+\_\+init (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{structPid__t}{Pid\+\_\+t}} \texorpdfstring{$\ast$}{*}}]{p,  }\item[{float}]{kp,  }\item[{float}]{ki,  }\item[{float}]{kd,  }\item[{float}]{out\+\_\+min,  }\item[{float}]{out\+\_\+max }\end{DoxyParamCaption})}
+
+
+
+Initialise a PID controller (clears state, sets gains/limits). 
+
+
+\begin{DoxyParams}{Parameters}
+{\em p} & Controller to initialise. \\
+\hline
+{\em kp} & Proportional gain. \\
+\hline
+{\em ki} & Integral gain (per second). \\
+\hline
+{\em kd} & Derivative gain (per second). \\
+\hline
+{\em out\+\_\+min} & Output saturation lower bound. \\
+\hline
+{\em out\+\_\+max} & Output saturation upper bound. \\
+\hline
+\end{DoxyParams}
+\Hypertarget{pid_8c_af574245282a706df83b9e92908854268}\label{pid_8c_af574245282a706df83b9e92908854268} 
+\index{pid.c@{pid.c}!pid\_reset@{pid\_reset}}
+\index{pid\_reset@{pid\_reset}!pid.c@{pid.c}}
+\doxysubsubsection{\texorpdfstring{pid\_reset()}{pid\_reset()}}
+{\footnotesize\ttfamily void pid\+\_\+reset (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{structPid__t}{Pid\+\_\+t}} \texorpdfstring{$\ast$}{*}}]{p }\end{DoxyParamCaption})}
+
+
+
+Reset accumulated state. Call on control-\/loop (re)start. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em p} & Controller. \\
+\hline
+\end{DoxyParams}
+\Hypertarget{pid_8c_ac4c5f11dff8cb32edc34802543da1337}\label{pid_8c_ac4c5f11dff8cb32edc34802543da1337} 
+\index{pid.c@{pid.c}!pid\_update@{pid\_update}}
+\index{pid\_update@{pid\_update}!pid.c@{pid.c}}
+\doxysubsubsection{\texorpdfstring{pid\_update()}{pid\_update()}}
+{\footnotesize\ttfamily float pid\+\_\+update (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{structPid__t}{Pid\+\_\+t}} \texorpdfstring{$\ast$}{*}}]{p,  }\item[{float}]{setpoint,  }\item[{float}]{measurement,  }\item[{float}]{dt\+\_\+s }\end{DoxyParamCaption})}
+
+
+
+Compute the next control output. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em p} & Controller. \\
+\hline
+{\em setpoint} & Desired value. \\
+\hline
+{\em measurement} & Current measured value. \\
+\hline
+{\em dt\+\_\+s} & Time since previous update, seconds.\\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Saturated control output in \mbox{[}out\+\_\+min, out\+\_\+max\mbox{]}. 
+\end{DoxyReturn}

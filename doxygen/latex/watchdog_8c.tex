@@ -1,0 +1,67 @@
+\doxysection{src/drivers/watchdog.c File Reference}
+\hypertarget{watchdog_8c}{}\label{watchdog_8c}\index{src/drivers/watchdog.c@{src/drivers/watchdog.c}}
+
+
+IWDG driver implementation — thin HAL wrapper.  
+
+
+{\ttfamily \#include "{}watchdog.\+h"{}}\newline
+{\ttfamily \#include "{}stm32f4xx\+\_\+hal.\+h"{}}\newline
+Include dependency graph for watchdog.\+c\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=268pt]{watchdog_8c__incl}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+bool \mbox{\hyperlink{watchdog_8c_a5d7d97def2af9abe7ea396ff75a5b326}{watchdog\+\_\+init}} (void)
+\begin{DoxyCompactList}\small\item\em Initialise and start the IWDG. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{watchdog_8c_a4ae5ad65c961268051560516eeff623f}{watchdog\+\_\+refresh}} (void)
+\begin{DoxyCompactList}\small\item\em Refresh the IWDG counter. \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+IWDG driver implementation — thin HAL wrapper. 
+
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{watchdog_8c_a5d7d97def2af9abe7ea396ff75a5b326}\label{watchdog_8c_a5d7d97def2af9abe7ea396ff75a5b326} 
+\index{watchdog.c@{watchdog.c}!watchdog\_init@{watchdog\_init}}
+\index{watchdog\_init@{watchdog\_init}!watchdog.c@{watchdog.c}}
+\doxysubsubsection{\texorpdfstring{watchdog\_init()}{watchdog\_init()}}
+{\footnotesize\ttfamily bool watchdog\+\_\+init (\begin{DoxyParamCaption}\item[{void}]{ }\end{DoxyParamCaption})}
+
+
+
+Initialise and start the IWDG. 
+
+
+\begin{DoxyRetVals}{Return values}
+{\em true} & HAL\+\_\+\+IWDG\+\_\+\+Init() succeeded. \\
+\hline
+{\em false} & HAL reported an error.\\
+\hline
+\end{DoxyRetVals}
+\begin{DoxyNote}{Note}
+Once started, the IWDG cannot be stopped except by a chip reset. 
+\end{DoxyNote}
+\Hypertarget{watchdog_8c_a4ae5ad65c961268051560516eeff623f}\label{watchdog_8c_a4ae5ad65c961268051560516eeff623f} 
+\index{watchdog.c@{watchdog.c}!watchdog\_refresh@{watchdog\_refresh}}
+\index{watchdog\_refresh@{watchdog\_refresh}!watchdog.c@{watchdog.c}}
+\doxysubsubsection{\texorpdfstring{watchdog\_refresh()}{watchdog\_refresh()}}
+{\footnotesize\ttfamily void watchdog\+\_\+refresh (\begin{DoxyParamCaption}\item[{void}]{ }\end{DoxyParamCaption})}
+
+
+
+Refresh the IWDG counter. 
+
+Called from task\+\_\+watchdog every 100 ms and from main() between peripheral init steps during boot.
+
+\begin{DoxyNote}{Note}
+Safe from any task context — writes a single register. 
+\end{DoxyNote}

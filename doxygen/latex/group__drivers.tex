@@ -1,0 +1,89 @@
+\doxysection{Peripheral Drivers}
+\hypertarget{group__drivers}{}\label{group__drivers}\index{Peripheral Drivers@{Peripheral Drivers}}
+
+
+Hardware abstraction for on-\/board sensors, actuators, and storage.  
+
+
+\doxysubsubsection*{Files}
+\begin{DoxyCompactItemize}
+\item 
+file \mbox{\hyperlink{bme280_8c}{bme280.\+c}}
+\begin{DoxyCompactList}\small\item\em BME280 driver — adapter between the Bosch API and the weather station interface. \end{DoxyCompactList}\item 
+file \mbox{\hyperlink{bme280_8h}{bme280.\+h}}
+\begin{DoxyCompactList}\small\item\em BME280 temperature/humidity/pressure driver interface. \end{DoxyCompactList}\item 
+file \mbox{\hyperlink{fan_8c}{fan.\+c}}
+\begin{DoxyCompactList}\small\item\em Fan driver — TIM3\+\_\+\+CH1 PWM on PB4 (open-\/drain, 25 k\+Hz) and TIM2\+\_\+\+CH1 input capture on PA5. \end{DoxyCompactList}\item 
+file \mbox{\hyperlink{fan_8h}{fan.\+h}}
+\begin{DoxyCompactList}\small\item\em Fan driver interface — PWM output on TIM3\+\_\+\+CH1 (PB4), tacho input capture on TIM2\+\_\+\+CH2 (PA1). \end{DoxyCompactList}\item 
+file \mbox{\hyperlink{flash_8c}{flash.\+c}}
+\begin{DoxyCompactList}\small\item\em Flash storage driver — HAL-\/based sector erase and word-\/aligned write. \end{DoxyCompactList}\item 
+file \mbox{\hyperlink{flash_8h}{flash.\+h}}
+\begin{DoxyCompactList}\small\item\em Flash storage driver interface — sector erase and word-\/aligned write. \end{DoxyCompactList}\item 
+file \mbox{\hyperlink{gyro_8c}{gyro.\+c}}
+\begin{DoxyCompactList}\small\item\em Gyroscope driver — thin adapter around the STM32\+F429\+I-\/\+Discovery BSP. \end{DoxyCompactList}\item 
+file \mbox{\hyperlink{gyro_8h}{gyro.\+h}}
+\begin{DoxyCompactList}\small\item\em Gyroscope driver interface — angular rate readings via BSP. \end{DoxyCompactList}\item 
+file \mbox{\hyperlink{lcd_8c}{lcd.\+c}}
+\begin{DoxyCompactList}\small\item\em LCD display driver — BSP ILI9341 init and text-\/based UI rendering. \end{DoxyCompactList}\item 
+file \mbox{\hyperlink{lcd_8h}{lcd.\+h}}
+\begin{DoxyCompactList}\small\item\em LCD display driver — ILI9341 via BSP LTDC + SDRAM framebuffer. \end{DoxyCompactList}\item 
+file \mbox{\hyperlink{watchdog_8c}{watchdog.\+c}}
+\begin{DoxyCompactList}\small\item\em IWDG driver implementation — thin HAL wrapper. \end{DoxyCompactList}\item 
+file \mbox{\hyperlink{watchdog_8h}{watchdog.\+h}}
+\begin{DoxyCompactList}\small\item\em Independent watchdog (IWDG) driver — init and refresh. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Classes}
+\begin{DoxyCompactItemize}
+\item 
+struct \mbox{\hyperlink{structBme280Interface__t}{Bme280\+Interface\+\_\+t}}
+\begin{DoxyCompactList}\small\item\em BME280 driver interface (mockable via function pointers). \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Variables}
+\begin{DoxyCompactItemize}
+\item 
+\mbox{\hyperlink{structBme280Interface__t}{Bme280\+Interface\+\_\+t}} \mbox{\hyperlink{group__drivers_ga79f90f56abda71961918abdc248e8d34}{bme280}}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Threshold exceeded bitmask bits}
+\begin{DoxyCompactItemize}
+\item 
+\#define \mbox{\hyperlink{group__drivers_ga17168288eb64ca4b683d98fb253e2707}{BME280\+\_\+\+THRESH\+\_\+\+TEMP\+\_\+\+HIGH}}~(1U $<$$<$ 0)
+\item 
+\#define \mbox{\hyperlink{group__drivers_gab42b01a7e6fe6361d83b4a795fa2354d}{BME280\+\_\+\+THRESH\+\_\+\+HUM\+\_\+\+HIGH}}~(1U $<$$<$ 1)
+\item 
+\#define \mbox{\hyperlink{group__drivers_gac50cabb00dc7e0b20a5ca9946b894fc8}{BME280\+\_\+\+THRESH\+\_\+\+PRES\+\_\+\+LOW}}~(1U $<$$<$ 2)
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Hardware abstraction for on-\/board sensors, actuators, and storage. 
+
+
+
+\doxysubsection{Macro Definition Documentation}
+\Hypertarget{group__drivers_gab42b01a7e6fe6361d83b4a795fa2354d}\label{group__drivers_gab42b01a7e6fe6361d83b4a795fa2354d} 
+\index{Peripheral Drivers@{Peripheral Drivers}!BME280\_THRESH\_HUM\_HIGH@{BME280\_THRESH\_HUM\_HIGH}}
+\index{BME280\_THRESH\_HUM\_HIGH@{BME280\_THRESH\_HUM\_HIGH}!Peripheral Drivers@{Peripheral Drivers}}
+\doxysubsubsection{\texorpdfstring{BME280\_THRESH\_HUM\_HIGH}{BME280\_THRESH\_HUM\_HIGH}}
+{\footnotesize\ttfamily \#define BME280\+\_\+\+THRESH\+\_\+\+HUM\+\_\+\+HIGH~(1U $<$$<$ 1)}
+
+Humidity above threshold \Hypertarget{group__drivers_gac50cabb00dc7e0b20a5ca9946b894fc8}\label{group__drivers_gac50cabb00dc7e0b20a5ca9946b894fc8} 
+\index{Peripheral Drivers@{Peripheral Drivers}!BME280\_THRESH\_PRES\_LOW@{BME280\_THRESH\_PRES\_LOW}}
+\index{BME280\_THRESH\_PRES\_LOW@{BME280\_THRESH\_PRES\_LOW}!Peripheral Drivers@{Peripheral Drivers}}
+\doxysubsubsection{\texorpdfstring{BME280\_THRESH\_PRES\_LOW}{BME280\_THRESH\_PRES\_LOW}}
+{\footnotesize\ttfamily \#define BME280\+\_\+\+THRESH\+\_\+\+PRES\+\_\+\+LOW~(1U $<$$<$ 2)}
+
+Pressure below threshold \Hypertarget{group__drivers_ga17168288eb64ca4b683d98fb253e2707}\label{group__drivers_ga17168288eb64ca4b683d98fb253e2707} 
+\index{Peripheral Drivers@{Peripheral Drivers}!BME280\_THRESH\_TEMP\_HIGH@{BME280\_THRESH\_TEMP\_HIGH}}
+\index{BME280\_THRESH\_TEMP\_HIGH@{BME280\_THRESH\_TEMP\_HIGH}!Peripheral Drivers@{Peripheral Drivers}}
+\doxysubsubsection{\texorpdfstring{BME280\_THRESH\_TEMP\_HIGH}{BME280\_THRESH\_TEMP\_HIGH}}
+{\footnotesize\ttfamily \#define BME280\+\_\+\+THRESH\+\_\+\+TEMP\+\_\+\+HIGH~(1U $<$$<$ 0)}
+
+Temperature above threshold 
+
+\doxysubsection{Variable Documentation}
+\Hypertarget{group__drivers_ga79f90f56abda71961918abdc248e8d34}\label{group__drivers_ga79f90f56abda71961918abdc248e8d34} 
+\index{Peripheral Drivers@{Peripheral Drivers}!bme280@{bme280}}
+\index{bme280@{bme280}!Peripheral Drivers@{Peripheral Drivers}}
+\doxysubsubsection{\texorpdfstring{bme280}{bme280}}
+{\footnotesize\ttfamily \mbox{\hyperlink{structBme280Interface__t}{Bme280\+Interface\+\_\+t}} bme280\hspace{0.3cm}{\ttfamily [extern]}}
+
+Real BME280 driver instance. 

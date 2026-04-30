@@ -1,0 +1,45 @@
+\doxysection{src/drivers/gyro.c File Reference}
+\hypertarget{gyro_8c}{}\label{gyro_8c}\index{src/drivers/gyro.c@{src/drivers/gyro.c}}
+
+
+Gyroscope driver — thin adapter around the STM32\+F429\+I-\/\+Discovery BSP.  
+
+
+{\ttfamily \#include "{}gyro.\+h"{}}\newline
+{\ttfamily \#include "{}stm32f429i\+\_\+discovery\+\_\+gyroscope.\+h"{}}\newline
+Include dependency graph for gyro.\+c\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=276pt]{gyro_8c__incl}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Variables}
+\begin{DoxyCompactItemize}
+\item 
+\mbox{\hyperlink{structGyroInterface__t}{Gyro\+Interface\+\_\+t}} \mbox{\hyperlink{gyro_8c_a1b787c1ca6e288f0acebf05992465ff9}{gyro}}
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Gyroscope driver — thin adapter around the STM32\+F429\+I-\/\+Discovery BSP. 
+
+The BSP initialises SPI5 internally (L3\+GD20 or I3\+G4250D depending on board revision). This driver simply wraps BSP\+\_\+\+GYRO\+\_\+\+Init() and BSP\+\_\+\+GYRO\+\_\+\+Get\+XYZ(). 
+
+\doxysubsection{Variable Documentation}
+\Hypertarget{gyro_8c_a1b787c1ca6e288f0acebf05992465ff9}\label{gyro_8c_a1b787c1ca6e288f0acebf05992465ff9} 
+\index{gyro.c@{gyro.c}!gyro@{gyro}}
+\index{gyro@{gyro}!gyro.c@{gyro.c}}
+\doxysubsubsection{\texorpdfstring{gyro}{gyro}}
+{\footnotesize\ttfamily \mbox{\hyperlink{structGyroInterface__t}{Gyro\+Interface\+\_\+t}} gyro}
+
+{\bfseries Initial value\+:}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{=\ \{}
+\DoxyCodeLine{\ \ \ \ .init\ \ \ \ \ =\ gyro\_driver\_init,}
+\DoxyCodeLine{\ \ \ \ .read\_xyz\ =\ gyro\_read\_xyz\_impl,}
+\DoxyCodeLine{\}}
+
+\end{DoxyCode}
+Real gyroscope driver instance. 

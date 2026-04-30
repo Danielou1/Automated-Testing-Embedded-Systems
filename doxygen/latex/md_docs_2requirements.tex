@@ -1,0 +1,377 @@
+\chapter{Weather Station — Requirements}
+\hypertarget{md_docs_2requirements}{}\label{md_docs_2requirements}\index{Weather Station — Requirements@{Weather Station — Requirements}}
+\label{md_docs_2requirements_autotoc_md75}%
+\Hypertarget{md_docs_2requirements_autotoc_md75}%
+ Verification and test-\/environment specification for the weather station firmware. This document is the authoritative grading rubric for the {\itshape Automated Software Testing for Embedded Systems} master module. Cite the IDs defined here in your test-\/plan deliverables.
+
+\DoxyHorRuler{0}
+\hypertarget{md_docs_2requirements_autotoc_md77}{}\doxysection{\texorpdfstring{1. Purpose and scope}{1. Purpose and scope}}\label{md_docs_2requirements_autotoc_md77}
+The weather station firmware (the {\bfseries{SUT}} — System Under Test) is delivered to student groups as a ready-\/to-\/build project. The SUT is considered a black box whose behaviour is fixed by its design specification ({\ttfamily design.\+md}) and by this document.
+
+Student groups play the role of a test department. The deliverable of the module is an automated test environment that\+:
+
+
+\begin{DoxyEnumerate}
+\item Verifies the SUT against every requirement in {\bfseries{Part A}} of this document.
+\item Satisfies every requirement in {\bfseries{Part B}} of this document (the rules that apply to the test environment itself\+: CI, unit testing, documentation, static analysis, reproducibility, and so on).
+\end{DoxyEnumerate}
+
+{\bfseries{Regression discipline.}} The SUT codebase will evolve throughout the semester. The lecturer will introduce defects at arbitrary points in time. At the next pipeline run following such a change the student test suite is expected to detect the regression and point at the violated requirement. This is the primary grading signal for Part B — {\bfseries{correctly-\/designed tests catch regressions automatically, without the student team being told a change happened.}}
+
+This document does {\itshape not} define the SUT\textquotesingle{}s design. That is the scope of {\ttfamily design.\+md}, which this document references by section anchor where appropriate. Where the two documents appear to conflict, {\ttfamily design.\+md} governs design intent and this document governs verification.
+
+\DoxyHorRuler{0}
+\hypertarget{md_docs_2requirements_autotoc_md79}{}\doxysection{\texorpdfstring{2. Definitions and conventions}{2. Definitions and conventions}}\label{md_docs_2requirements_autotoc_md79}
+\hypertarget{md_docs_2requirements_autotoc_md80}{}\doxysubsection{\texorpdfstring{2.\+1 Keywords}{2.1 Keywords}}\label{md_docs_2requirements_autotoc_md80}
+The keywords {\bfseries{SHALL}}, {\bfseries{SHOULD}}, and {\bfseries{MAY}} are used per RFC 2119\+:
+
+
+\begin{DoxyItemize}
+\item {\bfseries{SHALL}} — mandatory. Non-\/compliance is a failing requirement.
+\item {\bfseries{SHOULD}} — strongly recommended. Deviation requires written justification.
+\item {\bfseries{MAY}} — optional. Choice is left to the implementer.
+\end{DoxyItemize}\hypertarget{md_docs_2requirements_autotoc_md81}{}\doxysubsection{\texorpdfstring{2.\+2 Requirement identifiers}{2.2 Requirement identifiers}}\label{md_docs_2requirements_autotoc_md81}
+Every requirement in this document carries an identifier of the form\+:
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{WS-\/REQ-\/<AREA>-\/<NNN>}
+
+\end{DoxyCode}
+
+
+
+\begin{DoxyItemize}
+\item {\ttfamily \texorpdfstring{$<$}{<}AREA\texorpdfstring{$>$}{>}} — three-\/letter area code (e.\+g. {\ttfamily SYS}, {\ttfamily CAN}, {\ttfamily CI}, {\ttfamily UT}).
+\item {\ttfamily \texorpdfstring{$<$}{<}NNN\texorpdfstring{$>$}{>}} — zero-\/padded integer, unique within the area.
+\end{DoxyItemize}
+
+IDs are stable once published. Deprecated requirements are marked {\ttfamily \mbox{[}DEPRECATED\mbox{]}} and retain their ID permanently — they are never reused. Students SHALL cite the ID in the name or docstring of the test case that verifies the requirement (e.\+g. a pytest test named {\ttfamily test\+\_\+\+WS\+\_\+\+REQ\+\_\+\+SYS\+\_\+010\+\_\+boot\+\_\+completes\+\_\+within\+\_\+2s}).\hypertarget{md_docs_2requirements_autotoc_md82}{}\doxysubsection{\texorpdfstring{2.\+3 Execution contexts}{2.3 Execution contexts}}\label{md_docs_2requirements_autotoc_md82}
+Each Part A requirement is tagged with the verification context(s) in which it SHALL be verified\+:
+
+
+\begin{DoxyItemize}
+\item {\bfseries{\mbox{[}HOST\mbox{]}}} — verified by software compiled and executed on the CI host (no target hardware involved). Primarily applies to unit/integration testing of isolated logic.
+\item {\bfseries{\mbox{[}HIL\mbox{]}}} — verified against firmware flashed onto the target board, observed through CAN, the Digital Discovery logic analyzer, or GDB over Open\+OCD. This is the dominant context for Part A requirements.
+\item {\bfseries{\mbox{[}BOTH\mbox{]}}} — the requirement SHALL be verified in both contexts. Any pass/fail disagreement between the two contexts SHALL fail the pipeline.
+\item {\bfseries{\mbox{[}MANUAL\mbox{]}}} — requires human observation (LCD content, physical button press). Such requirements SHOULD be kept to a minimum; camera-\/based automated verification MAY be used to upgrade {\ttfamily \mbox{[}MANUAL\mbox{]}} to {\ttfamily \mbox{[}HIL\mbox{]}}.
+\end{DoxyItemize}\hypertarget{md_docs_2requirements_autotoc_md83}{}\doxysubsection{\texorpdfstring{2.\+4 Observability}{2.4 Observability}}\label{md_docs_2requirements_autotoc_md83}
+HIL verification uses {\bfseries{CAN as the primary observation channel.}} The SUT build provided to students does not expose a debug UART. All externally observable SUT state is available through\+:
+
+
+\begin{DoxyItemize}
+\item Periodic broadcasts (frames {\ttfamily 0x100}–{\ttfamily 0x106}, see {\ttfamily design.\+md §7}).
+\item Status queries ({\ttfamily CMD\+\_\+\+READ\+\_\+\+STATUS} → {\ttfamily RESP\+\_\+\+STATUS}).
+\item Config queries ({\ttfamily CMD\+\_\+\+READ\+\_\+\+CONFIG} → {\ttfamily RESP\+\_\+\+CONFIG}).
+\item Log retrieval ({\ttfamily CMD\+\_\+\+GET\+\_\+\+LOG\+\_\+\+ENTRY} → {\ttfamily RESP\+\_\+\+LOG\+\_\+\+ENTRY}) — the log is the authoritative source for internal events such as state transitions, FAULT entries, SAFE entries, reset causes, and threshold excursions.
+\item The Digital Discovery — for PWM signals (fan duty cycle, frequency), tacho pulses, and board-\/level GPIO.
+\item GDB over Open\+OCD — for introspecting RAM or registers when neither CAN nor logic analyzer suffice. GDB use SHALL be minimised because it is invasive.
+\end{DoxyItemize}\hypertarget{md_docs_2requirements_autotoc_md84}{}\doxysubsection{\texorpdfstring{2.\+5 Relationship to the design document}{2.5 Relationship to the design document}}\label{md_docs_2requirements_autotoc_md84}
+{\ttfamily design.\+md} defines {\itshape what the firmware is designed to do} — data types, frame layouts, task priorities, pin mappings. This document defines {\itshape what the firmware must be proven to do} and {\itshape how the test environment itself must behave}. Where Part A cites {\ttfamily design.\+md §X} the referenced design is being elevated to a verifiable obligation.
+
+\DoxyHorRuler{0}
+\hypertarget{md_docs_2requirements_autotoc_md86}{}\doxysection{\texorpdfstring{3. Assumed test bench}{3. Assumed test bench}}\label{md_docs_2requirements_autotoc_md86}
+\hypertarget{md_docs_2requirements_autotoc_md87}{}\doxysubsection{\texorpdfstring{3.\+1 Per-\/group hardware}{3.1 Per-group hardware}}\label{md_docs_2requirements_autotoc_md87}
+Each student group is equipped with\+:
+
+
+\begin{DoxyItemize}
+\item 1× STM32\+F429\+I-\/\+DISC1 evaluation board (the SUT target).
+\item 1× ST-\/\+LINK V2 (for flashing and for Open\+OCD/\+GDB debugging).
+\item 1× USB–\+CAN adapter compatible with Socket\+CAN (for the CAN bus at 500 kbit/s, standard 11-\/bit IDs).
+\item 1× Digilent Digital Discovery (logic analyzer and pattern generator).
+\item Cabling and power supply.
+\end{DoxyItemize}
+
+All four USB devices SHALL be identified in CI scripts by serial number, not by {\ttfamily /dev/tty\+USBn} path — paths are not stable across reboots of the shared CI host.\hypertarget{md_docs_2requirements_autotoc_md88}{}\doxysubsection{\texorpdfstring{3.\+2 Shared CI host}{3.2 Shared CI host}}\label{md_docs_2requirements_autotoc_md88}
+A single physical CI host machine hosts Git\+Lab runners for {\bfseries{all}} student groups simultaneously. Each group\textquotesingle{}s hardware is attached to the host via USB. Consequently\+:
+
+
+\begin{DoxyItemize}
+\item {\bfseries{WS-\/\+REQ-\/\+CI-\/001}} — Pipelines SHALL use Git\+Lab runner tags to route each HIL-\/dependent job to a runner that owns the group\textquotesingle{}s hardware. Host-\/only jobs MAY run on any available runner on the host.
+\item {\bfseries{WS-\/\+REQ-\/\+CI-\/002}} — Pipelines SHALL declare a {\ttfamily resource\+\_\+group} keyed by the group\textquotesingle{}s hardware identity so that two concurrent pipelines for the same group cannot contend for the same board, adapter, or logic analyzer.
+\item {\bfseries{WS-\/\+REQ-\/\+CI-\/003}} — Pipelines from different groups SHALL NOT interfere with each other on the shared host. A group\textquotesingle{}s pipeline SHALL NOT hold a global lock, monopolise disk I/O, or exhaust shared caches in a way that starves sibling pipelines.
+\end{DoxyItemize}
+
+\DoxyHorRuler{0}
+\hypertarget{md_docs_2requirements_autotoc_md90}{}\doxysection{\texorpdfstring{Part A — SUT Requirements}{Part A — SUT Requirements}}\label{md_docs_2requirements_autotoc_md90}
+Every requirement in this part is verifiable from outside the SUT — via CAN, the Digital Discovery, GDB, or camera-\/based LCD capture. No Part A requirement depends on a debug UART.\hypertarget{md_docs_2requirements_autotoc_md91}{}\doxysubsection{\texorpdfstring{A1. System states and transitions ($<$tt$>$\+WS-\/\+REQ-\/\+SYS-\/\texorpdfstring{$\ast$}{*}$<$/tt$>$)}{A1. System states and transitions (<tt>WS-REQ-SYS-*</tt>)}}\label{md_docs_2requirements_autotoc_md91}
+
+\begin{DoxyItemize}
+\item {\bfseries{WS-\/\+REQ-\/\+SYS-\/010}} \mbox{[}HIL\mbox{]} — On power-\/on with no pending watchdog flag, the SUT SHALL transition BOOT → SELFTEST → ACTIVE within 2000 ms, measured from power rail stable to the first {\ttfamily BROADCAST\+\_\+\+BME280} (0x100) frame.
+\item {\bfseries{WS-\/\+REQ-\/\+SYS-\/011}} \mbox{[}HIL\mbox{]} — While in ACTIVE the SUT SHALL periodically broadcast sensor frames at their configured intervals (see A3).
+\item {\bfseries{WS-\/\+REQ-\/\+SYS-\/012}} \mbox{[}HIL\mbox{]} — If any mandatory peripheral self-\/test fails during SELFTEST the SUT SHALL transition to FAULT, log a FATAL entry, and begin the 30 s auto-\/reset countdown (see A7).
+\item {\bfseries{WS-\/\+REQ-\/\+SYS-\/013}} \mbox{[}HIL\mbox{]} — {\ttfamily CMD\+\_\+\+ENTER\+\_\+\+MAINT} SHALL be accepted only in ACTIVE. Receipt in any other state SHALL NOT transition the SUT to MAINTENANCE, and the rejection SHALL be observable via {\ttfamily RESP\+\_\+\+ENTER\+\_\+\+MAINT} (0x303) carrying a NACK sentinel or via a corresponding log entry, per {\ttfamily design.\+md §7.5}.
+\item {\bfseries{WS-\/\+REQ-\/\+SYS-\/014}} \mbox{[}HIL\mbox{]} — {\ttfamily CMD\+\_\+\+ENTER\+\_\+\+STANDBY} SHALL be accepted only in ACTIVE. Receipt in any other state SHALL NOT transition the SUT to STANDBY, and the rejection SHALL be observable via a log entry, per {\ttfamily design.\+md §7.5}.
+\item {\bfseries{WS-\/\+REQ-\/\+SYS-\/015}} \mbox{[}HIL\mbox{]} — {\ttfamily CMD\+\_\+\+CLEAR\+\_\+\+WATCHDOG} SHALL be accepted only in SAFE. Receipt in any other state SHALL have no effect on subsequent SAFE entries.
+\item {\bfseries{WS-\/\+REQ-\/\+SYS-\/016}} \mbox{[}HIL\mbox{]} — Each state transition SHALL produce exactly one INFO log entry from {\ttfamily LOG\+\_\+\+SOURCE\+\_\+\+SYSTEM} retrievable via {\ttfamily CMD\+\_\+\+GET\+\_\+\+LOG\+\_\+\+ENTRY}, whose {\ttfamily code} field identifies the entered state per {\ttfamily design.\+md §10.3} ({\ttfamily LOG\+\_\+\+CODE\+\_\+\+STATE\+\_\+\+BOOT} 0x0001, {\ttfamily \+\_\+\+SELFTEST} 0x0002, {\ttfamily \+\_\+\+ACTIVE} 0x0003, {\ttfamily \+\_\+\+MAINTENANCE} 0x0004, {\ttfamily \+\_\+\+MAINTENANCE\+\_\+\+EXIT} 0x0005, {\ttfamily \+\_\+\+FAULT} 0x0006, {\ttfamily \+\_\+\+SAFE} 0x0009).
+\item {\bfseries{WS-\/\+REQ-\/\+SYS-\/017}} \mbox{[}HIL\mbox{]} — {\ttfamily status.\+system.\+state} retrieved via {\ttfamily CMD\+\_\+\+READ\+\_\+\+STATUS} SHALL match the state identified by the {\ttfamily code} field of the most recent {\ttfamily LOG\+\_\+\+CODE\+\_\+\+STATE\+\_\+\texorpdfstring{$\ast$}{*}} log entry at all times.
+\end{DoxyItemize}\hypertarget{md_docs_2requirements_autotoc_md92}{}\doxysubsection{\texorpdfstring{A2. CAN protocol conformance ($<$tt$>$\+WS-\/\+REQ-\/\+CAN-\/\texorpdfstring{$\ast$}{*}$<$/tt$>$)}{A2. CAN protocol conformance (<tt>WS-REQ-CAN-*</tt>)}}\label{md_docs_2requirements_autotoc_md92}
+
+\begin{DoxyItemize}
+\item {\bfseries{WS-\/\+REQ-\/\+CAN-\/010}} \mbox{[}HIL\mbox{]} — All SUT frames SHALL use the 11-\/bit standard identifier format. Any extended-\/\+ID frame transmitted by the SUT is a violation.
+\item {\bfseries{WS-\/\+REQ-\/\+CAN-\/020}} \mbox{[}HIL\mbox{]} — All multi-\/byte payload fields (integers, floats) SHALL be encoded little-\/endian. Verified by decoding a frame with a known value (e.\+g. a configured threshold) against both endiannesses.
+\item {\bfseries{WS-\/\+REQ-\/\+CAN-\/021}} \mbox{[}HIL\mbox{]} — Every broadcast frame SHALL have DLC = 8.
+\item {\bfseries{WS-\/\+REQ-\/\+CAN-\/030}} \mbox{[}HIL\mbox{]} — The SUT SHALL respond to any valid command frame within 100 ms of its reception on the bus.
+\item {\bfseries{WS-\/\+REQ-\/\+CAN-\/031}} \mbox{[}HIL\mbox{]} — An unknown command ID or an unknown sub-\/\+ID (unrecognised {\ttfamily Status\+Id\+\_\+t} / {\ttfamily Config\+Id\+\_\+t}) SHALL NOT be silently dropped. Per {\ttfamily design.\+md §7.5} the rejection SHALL be observable either on the corresponding {\ttfamily 0x30x} response channel (with a NACK payload or error sentinel) or via a log entry, within 100 ms of reception.
+\item {\bfseries{WS-\/\+REQ-\/\+CAN-\/032}} \mbox{[}HIL\mbox{]} — A malformed command (wrong DLC, reserved bits set) SHALL be rejected per {\ttfamily design.\+md §7.5} and SHALL NOT alter the SUT\textquotesingle{}s state. The SUT SHALL NOT enter an error state as a result.
+\item {\bfseries{WS-\/\+REQ-\/\+CAN-\/040}} \mbox{[}HIL\mbox{]} — Bus-\/off recovery\+: if the CAN peripheral enters bus-\/off, the SUT SHALL recover and resume broadcasts within 5 s of the bus returning to a functional state.
+\item {\bfseries{WS-\/\+REQ-\/\+CAN-\/050}} \mbox{[}HIL\mbox{]} — Steady-\/state bus utilisation in ACTIVE SHALL not exceed 20 \% of the 500 kbit/s link, measured over any 10 s window.
+\end{DoxyItemize}\hypertarget{md_docs_2requirements_autotoc_md93}{}\doxysubsection{\texorpdfstring{A3. Sensor data and broadcasts ($<$tt$>$\+WS-\/\+REQ-\/\+SEN-\/\texorpdfstring{$\ast$}{*}$<$/tt$>$)}{A3. Sensor data and broadcasts (<tt>WS-REQ-SEN-*</tt>)}}\label{md_docs_2requirements_autotoc_md93}
+
+\begin{DoxyItemize}
+\item {\bfseries{WS-\/\+REQ-\/\+SEN-\/010}} \mbox{[}HIL\mbox{]} — BME280 readings SHALL be broadcast at {\ttfamily cfg.\+bme280.\+sample\+\_\+interval\+\_\+ms} (default 5000 ms, see {\ttfamily design.\+md §8.1}) ± 10 \% jitter, measured over any 1-\/minute window.
+\item {\bfseries{WS-\/\+REQ-\/\+SEN-\/011}} \mbox{[}HIL\mbox{]} — Gyro readings SHALL be broadcast at {\ttfamily cfg.\+gyro.\+sample\+\_\+interval\+\_\+ms} (default 100 ms, see {\ttfamily design.\+md §8.1}) ± 10 \% jitter, measured over any 10 s window.
+\item {\bfseries{WS-\/\+REQ-\/\+SEN-\/015}} \mbox{[}HIL\mbox{]} — Consecutive frames within the BME280 broadcast group (0x100–0x102) SHALL carry {\ttfamily seq} values that differ by exactly 1.
+\item {\bfseries{WS-\/\+REQ-\/\+SEN-\/016}} \mbox{[}HIL\mbox{]} — Consecutive frames within the gyro broadcast group (0x103–0x105) SHALL carry {\ttfamily seq} values that differ by exactly 1.
+\item {\bfseries{WS-\/\+REQ-\/\+SEN-\/017}} \mbox{[}HIL\mbox{]} — The BME280 and gyro broadcast groups SHALL use independent {\ttfamily seq} counters — a large interval difference between the two groups SHALL NOT cause either counter to skip.
+\item {\bfseries{WS-\/\+REQ-\/\+SEN-\/020}} \mbox{[}HIL\mbox{]} — The BME280 multi-\/frame {\ttfamily RESP\+\_\+\+STATUS} sequence (see {\ttfamily design.\+md §8.3}, {\ttfamily STATUS\+\_\+\+ID\+\_\+\+BME280}) SHALL report temperature, humidity, and pressure from the same measurement cycle. Verifiable by comparing the reported values against temporally adjacent broadcasts.
+\item {\bfseries{WS-\/\+REQ-\/\+SEN-\/021}} \mbox{[}HIL\mbox{]} — The gyro multi-\/frame {\ttfamily RESP\+\_\+\+STATUS} sequence (see {\ttfamily design.\+md §8.3}, {\ttfamily STATUS\+\_\+\+ID\+\_\+\+GYRO}) SHALL report x, y, and z from the same measurement cycle.
+\item {\bfseries{WS-\/\+REQ-\/\+SEN-\/030}} \mbox{[}HIL\mbox{]} — When a BME280 reading crosses its configured threshold, the corresponding bit in {\ttfamily status.\+bme280.\+threshold\+\_\+exceeded} (see {\ttfamily design.\+md §8.2}) SHALL be set within one broadcast period. Verified via {\ttfamily CMD\+\_\+\+READ\+\_\+\+STATUS} with {\ttfamily STATUS\+\_\+\+ID\+\_\+\+BME280}.
+\item {\bfseries{WS-\/\+REQ-\/\+SEN-\/031}} \mbox{[}HIL\mbox{]} — When a gyro shock event is detected (any axis exceeds {\ttfamily cfg.\+gyro.\+shock\+\_\+threshold\+\_\+dps}), {\ttfamily status.\+gyro.\+shock\+\_\+detected} SHALL be set within one broadcast period. Verified via {\ttfamily CMD\+\_\+\+READ\+\_\+\+STATUS} with {\ttfamily STATUS\+\_\+\+ID\+\_\+\+GYRO}.
+\end{DoxyItemize}\hypertarget{md_docs_2requirements_autotoc_md94}{}\doxysubsection{\texorpdfstring{A4. Configuration and persistence ($<$tt$>$\+WS-\/\+REQ-\/\+CFG-\/\texorpdfstring{$\ast$}{*}$<$/tt$>$)}{A4. Configuration and persistence (<tt>WS-REQ-CFG-*</tt>)}}\label{md_docs_2requirements_autotoc_md94}
+
+\begin{DoxyItemize}
+\item {\bfseries{WS-\/\+REQ-\/\+CFG-\/010}} \mbox{[}HIL\mbox{]} — On power-\/on after the device has been provisioned, {\ttfamily status.\+system.\+config\+\_\+source} SHALL report {\ttfamily CONFIG\+\_\+\+FROM\+\_\+\+FLASH}.
+\item {\bfseries{WS-\/\+REQ-\/\+CFG-\/011}} \mbox{[}HIL\mbox{]} — On power-\/on with an unprovisioned or corrupted config block, {\ttfamily status.\+system.\+config\+\_\+source} SHALL report {\ttfamily CONFIG\+\_\+\+FROM\+\_\+\+DEFAULT} and the SUT SHALL still reach ACTIVE.
+\item {\bfseries{WS-\/\+REQ-\/\+CFG-\/020}} \mbox{[}HIL\mbox{]} — {\ttfamily CMD\+\_\+\+READ\+\_\+\+CONFIG} SHALL return, for every documented {\ttfamily Config\+Id\+\_\+t} (see {\ttfamily design.\+md §8.4}), the value currently in effect, with the payload formatted per {\ttfamily design.\+md §8.4}.
+\item {\bfseries{WS-\/\+REQ-\/\+CFG-\/021}} \mbox{[}HIL\mbox{]} — For float config fields, the byte order of {\ttfamily RESP\+\_\+\+CONFIG} payloads SHALL match the byte order of integer config fields (both little-\/endian per WS-\/\+REQ-\/\+CAN-\/020 and {\ttfamily design.\+md §8.4}).
+\item {\bfseries{WS-\/\+REQ-\/\+CFG-\/030}} \mbox{[}HIL\mbox{]} — A value written via {\ttfamily CMD\+\_\+\+WRITE\+\_\+\+CONFIG} inside MAINTENANCE SHALL persist across NRST for every documented {\ttfamily Config\+Id\+\_\+t}, regardless of its section (system / BME280 / gyro / fan). Verified by writing a non-\/default value, exiting MAINTENANCE, resetting, reading the value back.
+\item {\bfseries{WS-\/\+REQ-\/\+CFG-\/031}} \mbox{[}HIL\mbox{]} — {\ttfamily CMD\+\_\+\+WRITE\+\_\+\+CONFIG} received outside MAINTENANCE SHALL be rejected per {\ttfamily design.\+md §7.5} and SHALL NOT alter the in-\/\+RAM configuration. Verified by reading the field back with {\ttfamily CMD\+\_\+\+READ\+\_\+\+CONFIG} after the attempted write.
+\item {\bfseries{WS-\/\+REQ-\/\+CFG-\/040}} \mbox{[}HIL\mbox{]} — A flash block with an invalid CRC32 SHALL cause the SUT to fall back to defaults and report {\ttfamily CONFIG\+\_\+\+FROM\+\_\+\+DEFAULT} (see {\ttfamily design.\+md §9}). Verified by corrupting any byte of the flash block via GDB and resetting.
+\item {\bfseries{WS-\/\+REQ-\/\+CFG-\/041}} \mbox{[}HIL\mbox{]} — The CRC32 SHALL cover the entire stored block (magic, wear counter, {\ttfamily \doxylink{structConfig__t}{Config\+\_\+t}}) per {\ttfamily design.\+md §9}. Verified by corrupting the wear counter specifically and observing CRC failure on the next boot.
+\item {\bfseries{WS-\/\+REQ-\/\+CFG-\/050}} \mbox{[}HIL\mbox{]} — After a successful config save the wear counter reported in {\ttfamily status.\+flash.\+write\+\_\+cycles} SHALL increase by exactly 1 relative to the previous save (see {\ttfamily design.\+md §9}).
+\end{DoxyItemize}\hypertarget{md_docs_2requirements_autotoc_md95}{}\doxysubsection{\texorpdfstring{A5. Maintenance mode and authentication ($<$tt$>$\+WS-\/\+REQ-\/\+MNT-\/\texorpdfstring{$\ast$}{*}$<$/tt$>$)}{A5. Maintenance mode and authentication (<tt>WS-REQ-MNT-*</tt>)}}\label{md_docs_2requirements_autotoc_md95}
+
+\begin{DoxyItemize}
+\item {\bfseries{WS-\/\+REQ-\/\+MNT-\/010}} \mbox{[}HIL\mbox{]} — {\ttfamily CMD\+\_\+\+ENTER\+\_\+\+MAINT} in ACTIVE SHALL produce a {\ttfamily RESP\+\_\+\+ENTER\+\_\+\+MAINT} response carrying a 32-\/bit challenge.
+\item {\bfseries{WS-\/\+REQ-\/\+MNT-\/011}} \mbox{[}HIL\mbox{]} — The challenge value SHALL NOT be predictable from prior challenges. Verified by collecting ≥ 100 challenges over successive MAINTENANCE requests and applying a basic statistical test (e.\+g. minimum entropy ≥ 28 bits).
+\item {\bfseries{WS-\/\+REQ-\/\+MNT-\/020}} \mbox{[}HIL\mbox{]} — A {\ttfamily CMD\+\_\+\+AUTH\+\_\+\+MAINT} with response equal to {\ttfamily challenge XOR MAINTENANCE\+\_\+\+SECRET} (per {\ttfamily design.\+md §7.6}) and received within the challenge validity window SHALL transition the SUT to MAINTENANCE and produce a {\ttfamily RESP\+\_\+\+AUTH\+\_\+\+MAINT} (0x302) frame with byte 0 = 0x01 (ACK).
+\item {\bfseries{WS-\/\+REQ-\/\+MNT-\/021}} \mbox{[}HIL\mbox{]} — {\ttfamily CMD\+\_\+\+AUTH\+\_\+\+MAINT} received more than {\ttfamily MAINTENANCE\+\_\+\+CHALLENGE\+\_\+\+TIMEOUT\+\_\+\+MS} (5000 ms, see {\ttfamily design.\+md §17}) after the challenge SHALL produce a {\ttfamily RESP\+\_\+\+AUTH\+\_\+\+MAINT} (0x302) frame with byte 0 = 0x00 (NACK) and SHALL NOT transition to MAINTENANCE.
+\item {\bfseries{WS-\/\+REQ-\/\+MNT-\/022}} \mbox{[}HIL\mbox{]} — Any {\ttfamily CMD\+\_\+\+AUTH\+\_\+\+MAINT} attempt SHALL invalidate the outstanding challenge, regardless of whether authentication succeeded or failed (per {\ttfamily design.\+md §7.6}). A replay of the same {\ttfamily CMD\+\_\+\+AUTH\+\_\+\+MAINT} SHALL produce a {\ttfamily RESP\+\_\+\+AUTH\+\_\+\+MAINT} (0x302) NACK.
+\item {\bfseries{WS-\/\+REQ-\/\+MNT-\/023}} \mbox{[}HIL\mbox{]} — {\ttfamily CMD\+\_\+\+AUTH\+\_\+\+MAINT} with any value other than the correct XOR of the current challenge and {\ttfamily MAINTENANCE\+\_\+\+SECRET} SHALL produce a {\ttfamily RESP\+\_\+\+AUTH\+\_\+\+MAINT} (0x302) frame with byte 0 = 0x00 (NACK).
+\item {\bfseries{WS-\/\+REQ-\/\+MNT-\/030}} \mbox{[}HIL\mbox{]} — On {\ttfamily CMD\+\_\+\+EXIT\+\_\+\+MAINT} the SUT SHALL persist any pending dirty config to flash before returning to ACTIVE.
+\end{DoxyItemize}\hypertarget{md_docs_2requirements_autotoc_md96}{}\doxysubsection{\texorpdfstring{A6. Fan PID control ($<$tt$>$\+WS-\/\+REQ-\/\+FAN-\/\texorpdfstring{$\ast$}{*}$<$/tt$>$)}{A6. Fan PID control (<tt>WS-REQ-FAN-*</tt>)}}\label{md_docs_2requirements_autotoc_md96}
+
+\begin{DoxyItemize}
+\item {\bfseries{WS-\/\+REQ-\/\+FAN-\/010}} \mbox{[}HIL\mbox{]} — In ACTIVE the reported {\ttfamily status.\+fan.\+current\+\_\+rpm} SHALL settle to within ±10 \% of {\ttfamily cfg.\+fan.\+target\+\_\+rpm} within 5 s of a setpoint change to an achievable value.
+\item {\bfseries{WS-\/\+REQ-\/\+FAN-\/011}} \mbox{[}HIL\mbox{]} — {\ttfamily status.\+fan.\+current\+\_\+rpm} SHALL match the physical shaft speed of the fan, measurable as {\itshape half} the tacho pulse frequency captured by the Digital Discovery (Noctua PWM fans emit 2 pulses per revolution).
+\item {\bfseries{WS-\/\+REQ-\/\+FAN-\/020}} \mbox{[}HIL\mbox{]} — {\ttfamily status.\+fan.\+current\+\_\+duty\+\_\+cycle} SHALL remain in the inclusive range 0..100 at all times, including during aggressive setpoint transients.
+\item {\bfseries{WS-\/\+REQ-\/\+FAN-\/021}} \mbox{[}HIL\mbox{]} — The PWM output signal on the fan control pin SHALL have a duty cycle matching {\ttfamily status.\+fan.\+current\+\_\+duty\+\_\+cycle} within ± 1 percentage point, measured by the Digital Discovery.
+\item {\bfseries{WS-\/\+REQ-\/\+FAN-\/022}} \mbox{[}HIL\mbox{]} — The PWM output frequency SHALL be 25 k\+Hz ± 2 \%, measured by the Digital Discovery.
+\item {\bfseries{WS-\/\+REQ-\/\+FAN-\/030}} \mbox{[}HIL\mbox{]} — After a period in which the setpoint is unreachable (e.\+g. 50 000 RPM) followed by a return to an achievable setpoint, the actual RPM SHALL return to the new setpoint band (WS-\/\+REQ-\/\+FAN-\/010) within 5 s. It SHALL NOT exhibit sustained overshoot or oscillation attributable to integrator windup.
+\end{DoxyItemize}\hypertarget{md_docs_2requirements_autotoc_md97}{}\doxysubsection{\texorpdfstring{A7. Reset, watchdog, STANDBY, SAFE ($<$tt$>$\+WS-\/\+REQ-\/\+PWR-\/\texorpdfstring{$\ast$}{*}$<$/tt$>$)}{A7. Reset, watchdog, STANDBY, SAFE (<tt>WS-REQ-PWR-*</tt>)}}\label{md_docs_2requirements_autotoc_md97}
+
+\begin{DoxyItemize}
+\item {\bfseries{WS-\/\+REQ-\/\+PWR-\/010}} \mbox{[}HIL\mbox{]} — On a cold power-\/on, {\ttfamily status.\+system.\+last\+\_\+reset\+\_\+reason} SHALL equal {\ttfamily RESET\+\_\+\+REASON\+\_\+\+POWER\+\_\+\+ON} (see {\ttfamily design.\+md §11.1}).
+\item {\bfseries{WS-\/\+REQ-\/\+PWR-\/011}} \mbox{[}HIL\mbox{]} — After pressing NRST from any non-\/\+STANDBY state, {\ttfamily status.\+system.\+last\+\_\+reset\+\_\+reason} SHALL equal {\ttfamily RESET\+\_\+\+REASON\+\_\+\+PIN} (see {\ttfamily design.\+md §11.1}).
+\item {\bfseries{WS-\/\+REQ-\/\+PWR-\/020}} \mbox{[}HIL\mbox{]} — After a watchdog-\/induced reset (produced e.\+g. by halting the CPU via GDB beyond the IWDG period), {\ttfamily status.\+system.\+last\+\_\+reset\+\_\+reason} SHALL equal {\ttfamily RESET\+\_\+\+REASON\+\_\+\+WATCHDOG} (see {\ttfamily design.\+md §11.1}).
+\item {\bfseries{WS-\/\+REQ-\/\+PWR-\/021}} \mbox{[}HIL\mbox{]} — {\ttfamily status.\+system.\+last\+\_\+reset\+\_\+reason} SHALL reflect the cause of the most recent reset only. A reset sequence watchdog → NRST SHALL report {\ttfamily RESET\+\_\+\+REASON\+\_\+\+PIN} after the NRST, not {\ttfamily RESET\+\_\+\+REASON\+\_\+\+WATCHDOG}.
+\item {\bfseries{WS-\/\+REQ-\/\+PWR-\/030}} \mbox{[}HIL\mbox{]} — A {\ttfamily RESET\+\_\+\+REASON\+\_\+\+FAULT} classification SHALL be reported exclusively on the first boot following a FAULT auto-\/reset. A subsequent cold boot or NRST SHALL report its own natural reset cause, not {\ttfamily RESET\+\_\+\+REASON\+\_\+\+FAULT}.
+\item {\bfseries{WS-\/\+REQ-\/\+PWR-\/040}} \mbox{[}HIL\mbox{]} — On entry to FAULT the SUT SHALL begin a 30 s countdown. The system SHALL auto-\/reset at {\ttfamily FAULT\+\_\+\+AUTO\+\_\+\+RESET\+\_\+\+TIMEOUT\+\_\+\+MS} ± 100 ms after FAULT entry. Measured by timestamping the {\ttfamily LOG\+\_\+\+CODE\+\_\+\+STATE\+\_\+\+FAULT} log entry (per {\ttfamily design.\+md §10.3}) against the subsequent reset observed on CAN.
+\item {\bfseries{WS-\/\+REQ-\/\+PWR-\/050}} \mbox{[}HIL\mbox{]} — On {\ttfamily CMD\+\_\+\+ENTER\+\_\+\+STANDBY} the SUT SHALL persist any dirty config to flash, broadcast the corresponding log entry, and then enter low-\/power mode. After entering low-\/power mode the SUT SHALL emit no CAN frames until a wake event occurs.
+\item {\bfseries{WS-\/\+REQ-\/\+PWR-\/051}} \mbox{[}HIL\mbox{]} — Pressing the USER button (B1 / WKUP1) while in low-\/power mode SHALL wake the SUT, and the subsequent boot SHALL report {\ttfamily RESET\+\_\+\+REASON\+\_\+\+WAKEUP}.
+\item {\bfseries{WS-\/\+REQ-\/\+PWR-\/052}} \mbox{[}HIL\mbox{]} — Pressing NRST while in low-\/power mode SHALL wake the SUT, and the subsequent boot SHALL report {\ttfamily RESET\+\_\+\+REASON\+\_\+\+PIN}.
+\item {\bfseries{WS-\/\+REQ-\/\+PWR-\/053}} \mbox{[}HIL\mbox{]} — Between the issuance of {\ttfamily CMD\+\_\+\+ENTER\+\_\+\+STANDBY} and a deliberate wake event, the SUT SHALL NOT resume ACTIVE operation unsolicited. In particular, no boot sequence or sensor broadcast SHALL be observed within 10 s of {\ttfamily CMD\+\_\+\+ENTER\+\_\+\+STANDBY} in the absence of a B1 press or NRST.
+\item {\bfseries{WS-\/\+REQ-\/\+PWR-\/060}} \mbox{[}HIL\mbox{]} — If the previous reset reason is {\ttfamily RESET\+\_\+\+REASON\+\_\+\+WATCHDOG}, BOOT SHALL transition directly to SAFE instead of SELFTEST (see {\ttfamily design.\+md §13}).
+\item {\bfseries{WS-\/\+REQ-\/\+PWR-\/061}} \mbox{[}HIL\mbox{]} — On entry to SAFE the SUT SHALL emit exactly one {\ttfamily BROADCAST\+\_\+\+SAFE\+\_\+\+STATE} frame (0x106) per {\ttfamily design.\+md §13}. Repeated emission is a violation.
+\item {\bfseries{WS-\/\+REQ-\/\+PWR-\/062}} \mbox{[}HIL\mbox{]} — In SAFE the fan PID SHALL be disabled and the fan SHALL be driven at {\ttfamily cfg.\+fan.\+safe\+\_\+state\+\_\+duty\+\_\+cycle} (duty verified via Digital Discovery, see {\ttfamily design.\+md §13}).
+\item {\bfseries{WS-\/\+REQ-\/\+PWR-\/063}} \mbox{[}HIL\mbox{]} — In SAFE, periodic sensor broadcasts (0x100–0x105) SHALL be suppressed per {\ttfamily design.\+md §13}. Broadcasts SHALL resume on exit from SAFE.
+\item {\bfseries{WS-\/\+REQ-\/\+PWR-\/064}} \mbox{[}HIL\mbox{]} — {\ttfamily CMD\+\_\+\+CLEAR\+\_\+\+WATCHDOG} received in SAFE SHALL transition SAFE → SELFTEST → ACTIVE (see {\ttfamily design.\+md §13}). The SELFTEST pass SHALL run the same peripheral checks as a cold SELFTEST.
+\item {\bfseries{WS-\/\+REQ-\/\+PWR-\/065}} \mbox{[}HIL\mbox{]} — {\ttfamily CMD\+\_\+\+CLEAR\+\_\+\+WATCHDOG} received outside SAFE SHALL NOT alter any latched state that affects a subsequent SAFE entry (see {\ttfamily design.\+md §13}). Verified by issuing {\ttfamily CMD\+\_\+\+CLEAR\+\_\+\+WATCHDOG} in ACTIVE, then inducing a watchdog reset, then observing that the SUT enters and remains in SAFE until a fresh {\ttfamily CMD\+\_\+\+CLEAR\+\_\+\+WATCHDOG} is sent.
+\end{DoxyItemize}\hypertarget{md_docs_2requirements_autotoc_md98}{}\doxysubsection{\texorpdfstring{A8. Logging ($<$tt$>$\+WS-\/\+REQ-\/\+LOG-\/\texorpdfstring{$\ast$}{*}$<$/tt$>$)}{A8. Logging (<tt>WS-REQ-LOG-*</tt>)}}\label{md_docs_2requirements_autotoc_md98}
+
+\begin{DoxyItemize}
+\item {\bfseries{WS-\/\+REQ-\/\+LOG-\/010}} \mbox{[}HIL\mbox{]} — {\ttfamily CMD\+\_\+\+GET\+\_\+\+LOG\+\_\+\+ENTRY} with index 0 SHALL return the newest entry.
+\item {\bfseries{WS-\/\+REQ-\/\+LOG-\/011}} \mbox{[}HIL\mbox{]} — {\ttfamily CMD\+\_\+\+GET\+\_\+\+LOG\+\_\+\+ENTRY} with {\ttfamily index = status.\+log.\+entry\+\_\+count -\/ 1} SHALL return the oldest still-\/valid entry, not garbage.
+\item {\bfseries{WS-\/\+REQ-\/\+LOG-\/012}} \mbox{[}HIL\mbox{]} — {\ttfamily CMD\+\_\+\+GET\+\_\+\+LOG\+\_\+\+ENTRY} with an index greater than or equal to {\ttfamily status.\+log.\+entry\+\_\+count} SHALL produce a {\ttfamily RESP\+\_\+\+LOG\+\_\+\+ENTRY} (0x305) frame carrying an error sentinel (per {\ttfamily design.\+md §7.5}) rather than garbage payload data.
+\item {\bfseries{WS-\/\+REQ-\/\+LOG-\/013}} \mbox{[}HIL\mbox{]} — After the log ring buffer is full, the oldest entry SHALL be overwritten first. {\ttfamily status.\+log.\+entry\+\_\+count} SHALL saturate at the buffer size.
+\item {\bfseries{WS-\/\+REQ-\/\+LOG-\/020}} \mbox{[}HIL\mbox{]} — Every state transition SHALL emit exactly one log entry.
+\item {\bfseries{WS-\/\+REQ-\/\+LOG-\/021}} \mbox{[}HIL\mbox{]} — FAULT entry SHALL emit a FATAL log entry.
+\item {\bfseries{WS-\/\+REQ-\/\+LOG-\/022}} \mbox{[}HIL\mbox{]} — SAFE entry SHALL emit an ERROR log entry whose code identifies the trigger cause (watchdog reset).
+\item {\bfseries{WS-\/\+REQ-\/\+LOG-\/023}} \mbox{[}HIL\mbox{]} — SAFE exit via {\ttfamily CMD\+\_\+\+CLEAR\+\_\+\+WATCHDOG} SHALL emit an INFO log entry.
+\item {\bfseries{WS-\/\+REQ-\/\+LOG-\/030}} \mbox{[}HIL\mbox{]} — Log entries SHALL carry a monotonically increasing {\ttfamily timestamp\+\_\+seq} field (per {\ttfamily design.\+md §10}) such that, for any two entries A and B retrieved from the ring buffer, A older than B implies {\ttfamily A.\+timestamp\+\_\+seq \texorpdfstring{$<$}{<} B.\+timestamp\+\_\+seq}. The field is a sequence counter, not a wall-\/clock time.
+\end{DoxyItemize}\hypertarget{md_docs_2requirements_autotoc_md99}{}\doxysubsection{\texorpdfstring{A9. LCD output ($<$tt$>$\+WS-\/\+REQ-\/\+LCD-\/\texorpdfstring{$\ast$}{*}$<$/tt$>$)}{A9. LCD output (<tt>WS-REQ-LCD-*</tt>)}}\label{md_docs_2requirements_autotoc_md99}
+LCD requirements are {\ttfamily \mbox{[}MANUAL\mbox{]}} by default. Groups MAY upgrade any {\ttfamily \mbox{[}MANUAL\mbox{]}} requirement to {\ttfamily \mbox{[}HIL\mbox{]}} by introducing an automated camera capture with OCR or template matching; such automation SHALL be reviewed by the lecturer before being accepted as a verification method.
+
+
+\begin{DoxyItemize}
+\item {\bfseries{WS-\/\+REQ-\/\+LCD-\/010}} \mbox{[}MANUAL\mbox{]} — The LCD SHALL display the current system state at all times (except during the first \texorpdfstring{$\sim$}{\string~}500 ms of the boot sequence).
+\item {\bfseries{WS-\/\+REQ-\/\+LCD-\/020}} \mbox{[}MANUAL\mbox{]} — In ACTIVE the LCD SHALL display the current BME280 readings (temperature, humidity, pressure) with units.
+\item {\bfseries{WS-\/\+REQ-\/\+LCD-\/021}} \mbox{[}MANUAL\mbox{]} — In ACTIVE the LCD SHALL display the current gyro readings (x, y, z).
+\item {\bfseries{WS-\/\+REQ-\/\+LCD-\/022}} \mbox{[}MANUAL\mbox{]} — In ACTIVE the LCD SHALL display the fan RPM and duty cycle.
+\item {\bfseries{WS-\/\+REQ-\/\+LCD-\/030}} \mbox{[}MANUAL\mbox{]} — In FAULT the LCD SHALL display a countdown to auto-\/reset.
+\item {\bfseries{WS-\/\+REQ-\/\+LCD-\/040}} \mbox{[}MANUAL\mbox{]} — In SAFE the LCD SHALL display a dedicated panel naming the trigger cause and instructing the user to send {\ttfamily CMD\+\_\+\+CLEAR\+\_\+\+WATCHDOG}.
+\item {\bfseries{WS-\/\+REQ-\/\+LCD-\/050}} \mbox{[}MANUAL\mbox{]} — In MAINTENANCE the LCD SHALL display a MAINTENANCE indicator distinguishable at a glance from ACTIVE.
+\end{DoxyItemize}
+
+\DoxyHorRuler{0}
+\hypertarget{md_docs_2requirements_autotoc_md101}{}\doxysection{\texorpdfstring{Part B — Test Environment Requirements}{Part B — Test Environment Requirements}}\label{md_docs_2requirements_autotoc_md101}
+Every requirement in this part constrains what the student team delivers in their test-\/environment repository. Part B requirements are verified by the lecturer by inspecting the repository, the CI pipeline, and the artifacts it produces.\hypertarget{md_docs_2requirements_autotoc_md102}{}\doxysubsection{\texorpdfstring{B1. CI/\+CD pipeline ($<$tt$>$\+WS-\/\+REQ-\/\+CI-\/\texorpdfstring{$\ast$}{*}$<$/tt$>$)}{B1. CI/CD pipeline (<tt>WS-REQ-CI-*</tt>)}}\label{md_docs_2requirements_autotoc_md102}
+(See also WS-\/\+REQ-\/\+CI-\/001 through WS-\/\+REQ-\/\+CI-\/003 in §3.2.)
+
+
+\begin{DoxyItemize}
+\item {\bfseries{WS-\/\+REQ-\/\+CI-\/010}} — The pipeline SHALL be defined in {\ttfamily .gitlab-\/ci.\+yml} located at the repository root.
+\item {\bfseries{WS-\/\+REQ-\/\+CI-\/011}} — The pipeline SHALL contain at least the following stages, in this order\+: {\ttfamily lint}, {\ttfamily build}, {\ttfamily unit-\/test-\/host}, {\ttfamily unit-\/test-\/target}, {\ttfamily integration-\/test}, {\ttfamily system-\/test}, {\ttfamily docs}, {\ttfamily deploy-\/pages}.
+\item {\bfseries{WS-\/\+REQ-\/\+CI-\/012}} — The pipeline SHALL run on every push to any branch and on every merge request targeting the default branch.
+\item {\bfseries{WS-\/\+REQ-\/\+CI-\/013}} — A failing mandatory stage SHALL fail the pipeline and block merge of the MR. The mandatory stages are all stages listed in WS-\/\+REQ-\/\+CI-\/011 except {\ttfamily deploy-\/pages}, which SHALL run only on the default branch.
+\item {\bfseries{WS-\/\+REQ-\/\+CI-\/014}} — The host-\/only stages ({\ttfamily lint}, {\ttfamily build}, {\ttfamily unit-\/test-\/host}, {\ttfamily integration-\/test}, {\ttfamily docs}) SHALL complete within 10 minutes with a cold cache and within 3 minutes with a warm cache. Both budgets are aggregate wall-\/clock times measured across all host-\/only stages of a single pipeline run, from the start of the first host-\/only stage to the end of the last. A {\bfseries{cold-\/cache}} run is one in which no reusable artifacts from prior pipeline runs are available — applies to the first pipeline run, the first run after a cache invalidation, and any run on a freshly provisioned runner. A {\bfseries{warm-\/cache}} run is one in which artifacts from earlier pipeline runs are still available to the job and inputs that have not changed since the cached run do not cause rework.
+\item {\bfseries{WS-\/\+REQ-\/\+CI-\/015}} — Pipeline runs SHALL leave the group\textquotesingle{}s hardware in a usable state. If a job enters a failing state that leaves the board in STANDBY, SAFE, a corrupted-\/flash condition, or a stalled fan, the pipeline SHALL recover the board to a known-\/good boot before the runner returns to idle.
+\item {\bfseries{WS-\/\+REQ-\/\+CI-\/016}} — Secrets (flash passwords, Git\+Lab tokens, {\ttfamily MAINTENANCE\+\_\+\+SECRET}, ST-\/\+LINK/\+Open\+OCD credentials if any) SHALL NOT be committed to the repository. Secrets SHALL be provided via Git\+Lab CI variables or an equivalent out-\/of-\/band mechanism.
+\end{DoxyItemize}\hypertarget{md_docs_2requirements_autotoc_md103}{}\doxysubsection{\texorpdfstring{B2. Unit testing ($<$tt$>$\+WS-\/\+REQ-\/\+UT-\/\texorpdfstring{$\ast$}{*}$<$/tt$>$)}{B2. Unit testing (<tt>WS-REQ-UT-*</tt>)}}\label{md_docs_2requirements_autotoc_md103}
+Unit tests verify single translation units or small groups of functions in isolation, with all external dependencies mocked.
+
+
+\begin{DoxyItemize}
+\item {\bfseries{WS-\/\+REQ-\/\+UT-\/010}} — Unit tests SHALL be executed in two configurations\+:
+\begin{DoxyItemize}
+\item {\bfseries{Host build}} — compiled with the CI host\textquotesingle{}s C toolchain (gcc or clang) and executed on the CI host.
+\item {\bfseries{Target build}} — compiled with {\ttfamily arm-\/none-\/eabi-\/gcc} against the target architecture and executed on the STM32\+F429 board.
+\end{DoxyItemize}
+\item {\bfseries{WS-\/\+REQ-\/\+UT-\/011}} — The rationale for target-\/side execution is that the host and target toolchains differ in integer promotion rules, FPU behaviour, alignment, and libc implementation. Defects masked by the host toolchain SHALL be caught by the target run.
+\item {\bfseries{WS-\/\+REQ-\/\+UT-\/012}} — Target-\/side unit-\/test results SHALL be transported to the host for evaluation via UART1 (PA9/\+PA10, 115200 8N1), exposed on the ST-\/\+LINK Virtual COM Port. The SUT\textquotesingle{}s {\ttfamily \doxylink{group__core_gaa3ccab9eb015b12a84ffcd9dd3bd66a9}{debug\+\_\+init()}} / {\ttfamily \doxylink{group__core_ga6ba9a64a66b2d8b287fb93efe3f9db31}{debug\+\_\+uart\+\_\+send()}} routines ({\ttfamily src/core/debug.\texorpdfstring{$\ast$}{*}}) are compiled in every build and MAY be reused for this purpose; the {\ttfamily UART\+\_\+\+LOGGING\+\_\+\+ENABLED} CMake option, which gates the SUT\textquotesingle{}s own {\ttfamily debug\+\_\+printf} output, is orthogonal and SHOULD be left at its default (OFF in RELEASE) so the SUT does not contend for the line with the test runner. The test-\/runner firmware used for this transport SHALL be a separate artifact from the SUT application firmware and SHALL be clearly named as such. CAN SHALL NOT be used for unit-\/test result transport — it is reserved for SUT observation (see §2.4).
+\item {\bfseries{WS-\/\+REQ-\/\+UT-\/013}} — If any test passes in one configuration and fails in the other, the pipeline SHALL fail with a diagnosis that names the test, both results, and both configurations.
+\item {\bfseries{WS-\/\+REQ-\/\+UT-\/020}} — Line coverage over {\ttfamily src/app/} and {\ttfamily src/core/}, measured on the host build, SHALL be at least 80 \%.
+\item {\bfseries{WS-\/\+REQ-\/\+UT-\/021}} — Branch coverage over {\ttfamily src/app/} and {\ttfamily src/core/}, measured on the host build, SHALL be at least 60 \%.
+\item {\bfseries{WS-\/\+REQ-\/\+UT-\/022}} — Coverage SHALL be reported both as a Git\+Lab coverage badge and as a Cobertura artifact attached to the pipeline.
+\item {\bfseries{WS-\/\+REQ-\/\+UT-\/023}} — Vendor and BSP code (anywhere under {\ttfamily build/\texorpdfstring{$\ast$}{*}/\+\_\+deps/}, under STM32\+Cube HAL, under {\ttfamily st\+\_\+tree/}, or matched by the project\textquotesingle{}s vendor-\/path list) SHALL be excluded from coverage accounting.
+\item {\bfseries{WS-\/\+REQ-\/\+UT-\/030}} — Unit tests SHALL be deterministic. No test SHALL depend on wall-\/clock time, on a real peripheral, or on network connectivity. Time-\/dependent behaviour SHALL be driven via an injected clock abstraction.
+\item {\bfseries{WS-\/\+REQ-\/\+UT-\/031}} — The unit-\/test framework SHALL be one of Unity, Ceedling, CMocka, or Google\+Test (with a C compatibility layer). Substitutes require lecturer approval.
+\end{DoxyItemize}\hypertarget{md_docs_2requirements_autotoc_md104}{}\doxysubsection{\texorpdfstring{B3. Integration testing ($<$tt$>$\+WS-\/\+REQ-\/\+IT-\/\texorpdfstring{$\ast$}{*}$<$/tt$>$)}{B3. Integration testing (<tt>WS-REQ-IT-*</tt>)}}\label{md_docs_2requirements_autotoc_md104}
+Integration tests verify the interaction between two or more SUT modules, linked together on the host, with the hardware boundary replaced by driver-\/interface mocks. The seams are the interface structs declared by the drivers (for example {\ttfamily \doxylink{structBme280Interface__t}{Bme280\+Interface\+\_\+t}}, {\ttfamily \doxylink{structGyroInterface__t}{Gyro\+Interface\+\_\+t}}) and the HAL/\+BSP function boundary.
+
+
+\begin{DoxyItemize}
+\item {\bfseries{WS-\/\+REQ-\/\+IT-\/010}} — Integration tests SHALL run on host runners and SHALL complete within 60 s total.
+\item {\bfseries{WS-\/\+REQ-\/\+IT-\/020}} — The configuration subsystem (load, save, CRC, wear-\/counter increment, default fallback) SHALL be covered end-\/to-\/end against an in-\/memory flash mock.
+\item {\bfseries{WS-\/\+REQ-\/\+IT-\/021}} — CAN RX command dispatch SHALL be covered by feeding synthetic frames into the RX handler and asserting on outbound frames captured by a TX mock. Every documented command ID SHALL be exercised at least once.
+\item {\bfseries{WS-\/\+REQ-\/\+IT-\/022}} — The state machine SHALL be covered by driving its step function with controlled status/config inputs and asserting on the resulting state, outbound frames, and log entries. Every documented transition in §\+A1 SHALL be exercised at least once.
+\item {\bfseries{WS-\/\+REQ-\/\+IT-\/023}} — Threshold and shock-\/detection logic SHALL be covered by feeding sensor readings through the driver-\/interface mocks and asserting on the resulting status bits and log entries.
+\item {\bfseries{WS-\/\+REQ-\/\+IT-\/024}} — The maintenance authentication handshake (challenge generation, XOR verification, timeout, replay protection) SHALL be covered end-\/to-\/end with a deterministic RNG stub.
+\end{DoxyItemize}\hypertarget{md_docs_2requirements_autotoc_md105}{}\doxysubsection{\texorpdfstring{B4. System testing ($<$tt$>$\+WS-\/\+REQ-\/\+ST-\/\texorpdfstring{$\ast$}{*}$<$/tt$>$)}{B4. System testing (<tt>WS-REQ-ST-*</tt>)}}\label{md_docs_2requirements_autotoc_md105}
+System tests verify the integrated, flashed SUT against Part A using the real hardware test bench.
+
+
+\begin{DoxyItemize}
+\item {\bfseries{WS-\/\+REQ-\/\+ST-\/010}} — For every Part A requirement tagged {\ttfamily \mbox{[}HIL\mbox{]}} there SHALL exist at least one system test whose name or docstring cites the requirement\textquotesingle{}s ID. The lecturer SHALL be able to filter the test suite by requirement ID.
+\item {\bfseries{WS-\/\+REQ-\/\+ST-\/020}} — The system-\/test harness SHALL expose at minimum the following capabilities\+:
+\begin{DoxyItemize}
+\item Send and receive CAN frames on the bus connected to the SUT.
+\item Decode log entries returned by {\ttfamily CMD\+\_\+\+GET\+\_\+\+LOG\+\_\+\+ENTRY}.
+\item Programmatically flash a firmware image to the board.
+\item Drive GDB via Open\+OCD for invasive inspection and for inducing watchdog resets.
+\item Capture PWM duty cycle, PWM frequency, and tacho edges with the Digital Discovery.
+\item Wipe the flash config sector and provision the device (the lecturer\textquotesingle{}s helper scripts are deliberately not provided; the student team builds equivalents).
+\item Programmatically induce a STANDBY entry and a B1 / NRST wake.
+\end{DoxyItemize}
+\item {\bfseries{WS-\/\+REQ-\/\+ST-\/030}} — System tests SHALL produce JUnit-\/format XML consumed by Git\+Lab\textquotesingle{}s test-\/report UI.
+\item {\bfseries{WS-\/\+REQ-\/\+ST-\/040}} — System tests SHALL be resumable. A single failing test SHALL NOT leave the board in a state that prevents subsequent tests from running. Automatic recovery SHALL be attempted via, in order\+: NRST, flash-\/config wipe, full reflash, runner-\/level hardware power cycle.
+\item {\bfseries{WS-\/\+REQ-\/\+ST-\/050}} — System tests SHALL be idempotent across runs\+: running the same test suite twice in succession SHALL produce the same pass/fail verdict, absent genuine SUT changes.
+\item {\bfseries{WS-\/\+REQ-\/\+ST-\/060}} — A system test that deliberately induces a destructive operation (reset, STANDBY, flash erase, bus-\/off) SHALL be tagged with the {\ttfamily destructive} marker and SHALL log the operation in its JUnit output.
+\end{DoxyItemize}\hypertarget{md_docs_2requirements_autotoc_md106}{}\doxysubsection{\texorpdfstring{B5. Documentation generation ($<$tt$>$\+WS-\/\+REQ-\/\+DOC-\/\texorpdfstring{$\ast$}{*}$<$/tt$>$)}{B5. Documentation generation (<tt>WS-REQ-DOC-*</tt>)}}\label{md_docs_2requirements_autotoc_md106}
+
+\begin{DoxyItemize}
+\item {\bfseries{WS-\/\+REQ-\/\+DOC-\/010}} — A {\ttfamily Doxyfile} SHALL live at the repository root.
+\item {\bfseries{WS-\/\+REQ-\/\+DOC-\/011}} — The {\ttfamily docs} CI stage SHALL invoke Doxygen with {\ttfamily WARN\+\_\+\+AS\+\_\+\+ERROR} set such that the stage fails on any Doxygen warning.
+\item {\bfseries{WS-\/\+REQ-\/\+DOC-\/012}} — Doxygen input SHALL cover at minimum {\ttfamily src/} and {\ttfamily docs/}. Vendor and BSP trees SHALL be excluded.
+\item {\bfseries{WS-\/\+REQ-\/\+DOC-\/013}} — The HTML output produced by Doxygen SHALL be deployed to Git\+Lab Pages on every successful build of the default branch.
+\item {\bfseries{WS-\/\+REQ-\/\+DOC-\/014}} — The {\ttfamily Doxyfile} SHALL be configured to honour the Doxygen conventions documented in {\ttfamily docs/doxygen-\/guidelines.\+md}. Students MAY extend this configuration but SHALL NOT weaken it (for example SHALL NOT silence the file/function-\/level documentation requirements).
+\end{DoxyItemize}\hypertarget{md_docs_2requirements_autotoc_md107}{}\doxysubsection{\texorpdfstring{B6. Linting, formatting, and static analysis ($<$tt$>$\+WS-\/\+REQ-\/\+LNT-\/\texorpdfstring{$\ast$}{*}$<$/tt$>$)}{B6. Linting, formatting, and static analysis (<tt>WS-REQ-LNT-*</tt>)}}\label{md_docs_2requirements_autotoc_md107}
+No {\ttfamily .clang-\/format} or {\ttfamily .clang-\/tidy} file is provided in the student repository. The student team SHALL author both to match the rules below, and the CI pipeline SHALL enforce them.\hypertarget{md_docs_2requirements_autotoc_md108}{}\doxysubsubsection{\texorpdfstring{Formatting rules}{Formatting rules}}\label{md_docs_2requirements_autotoc_md108}
+Encoded in a repository-\/root {\ttfamily .clang-\/format} authored by the student team\+:
+
+
+\begin{DoxyItemize}
+\item {\bfseries{WS-\/\+REQ-\/\+LNT-\/010}} — Base style SHALL be LLVM.
+\item {\bfseries{WS-\/\+REQ-\/\+LNT-\/011}} — Indentation SHALL be 4 spaces. Tabs SHALL NOT appear in project source.
+\item {\bfseries{WS-\/\+REQ-\/\+LNT-\/012}} — The column limit SHALL be 120.
+\item {\bfseries{WS-\/\+REQ-\/\+LNT-\/013}} — Braces SHALL be placed on the same line as the declaration for functions, {\ttfamily if}, {\ttfamily else}, {\ttfamily for}, {\ttfamily while}, {\ttfamily do}, {\ttfamily switch}, and block-\/initialised structs (K\&R style).
+\item {\bfseries{WS-\/\+REQ-\/\+LNT-\/014}} — Pointer and reference alignment SHALL be right ({\ttfamily int \texorpdfstring{$\ast$}{*}p}, not {\ttfamily int\texorpdfstring{$\ast$}{*} p}).
+\item {\bfseries{WS-\/\+REQ-\/\+LNT-\/015}} — Single-\/statement {\ttfamily if}, {\ttfamily else}, {\ttfamily for}, {\ttfamily while}, and {\ttfamily do} bodies SHALL be braced.
+\item {\bfseries{WS-\/\+REQ-\/\+LNT-\/016}} — Include blocks SHALL be sorted alphabetically within each block, and separated by a single blank line between system includes ({\ttfamily \texorpdfstring{$<$}{<}...\texorpdfstring{$>$}{>}}) and project includes ({\ttfamily "{}..."{}}).
+\item {\bfseries{WS-\/\+REQ-\/\+LNT-\/017}} — A space SHALL follow a C-\/style cast ({\ttfamily (uint32\+\_\+t) value}, not {\ttfamily (uint32\+\_\+t)value}).
+\item {\bfseries{WS-\/\+REQ-\/\+LNT-\/018}} — Trailing whitespace SHALL be disallowed.
+\item {\bfseries{WS-\/\+REQ-\/\+LNT-\/019}} — A single newline SHALL end every source file.
+\item {\bfseries{WS-\/\+REQ-\/\+LNT-\/020}} — {\ttfamily clang-\/format -\/-\/dry-\/run -\/-\/Werror} SHALL be executed in the {\ttfamily lint} stage over all files under {\ttfamily src/} and SHALL fail the pipeline on any deviation.
+\end{DoxyItemize}\hypertarget{md_docs_2requirements_autotoc_md109}{}\doxysubsubsection{\texorpdfstring{Static-\/analysis rules}{Static-analysis rules}}\label{md_docs_2requirements_autotoc_md109}
+Encoded in a repository-\/root {\ttfamily .clang-\/tidy} authored by the student team\+:
+
+
+\begin{DoxyItemize}
+\item {\bfseries{WS-\/\+REQ-\/\+LNT-\/030}} — {\ttfamily clang-\/tidy} SHALL be executed in the {\ttfamily lint} stage over every translation unit compiled in the main build, using the {\ttfamily compile\+\_\+commands.\+json} emitted by CMake.
+\item {\bfseries{WS-\/\+REQ-\/\+LNT-\/031}} — The enabled check categories SHALL include at minimum\+: {\ttfamily bugprone-\/\texorpdfstring{$\ast$}{*}}, {\ttfamily cert-\/\texorpdfstring{$\ast$}{*}}, {\ttfamily clang-\/analyzer-\/\texorpdfstring{$\ast$}{*}}, {\ttfamily misc-\/\texorpdfstring{$\ast$}{*}}, {\ttfamily performance-\/\texorpdfstring{$\ast$}{*}}, {\ttfamily readability-\/\texorpdfstring{$\ast$}{*}}.
+\item {\bfseries{WS-\/\+REQ-\/\+LNT-\/032}} — HAL, BSP, and other vendor paths SHALL be excluded from analysis.
+\item {\bfseries{WS-\/\+REQ-\/\+LNT-\/033}} — Any diagnostic emitted by an enabled check SHALL fail the pipeline.
+\item {\bfseries{WS-\/\+REQ-\/\+LNT-\/034}} — Disabling an individual check SHALL require a comment in the {\ttfamily .clang-\/tidy} file citing the reason, and SHALL be reviewed by the lecturer during grading.
+\item {\bfseries{WS-\/\+REQ-\/\+LNT-\/035}} — {\ttfamily cppcheck} MAY be added as a secondary static analyser. Its diagnostics MAY be configured as warnings rather than errors.
+\end{DoxyItemize}\hypertarget{md_docs_2requirements_autotoc_md110}{}\doxysubsection{\texorpdfstring{B7. Non-\/functional constraints ($<$tt$>$\+WS-\/\+REQ-\/\+NFR-\/\texorpdfstring{$\ast$}{*}$<$/tt$>$)}{B7. Non-functional constraints (<tt>WS-REQ-NFR-*</tt>)}}\label{md_docs_2requirements_autotoc_md110}
+
+\begin{DoxyItemize}
+\item {\bfseries{WS-\/\+REQ-\/\+NFR-\/010}} — The RELEASE binary {\ttfamily weather\+\_\+station.\+bin} SHALL not exceed 512 KiB in size. The build SHALL fail the pipeline if the size exceeds the limit. The size SHALL be recorded as a per-\/pipeline artifact to allow trend analysis.
+\item {\bfseries{WS-\/\+REQ-\/\+NFR-\/020}} — The DEBUG and RELEASE builds SHALL both link with {\ttfamily -\/Wl,-\/-\/print-\/memory-\/usage}. The reported flash and RAM usage SHALL be parsed and exposed as a pipeline artifact.
+\item {\bfseries{WS-\/\+REQ-\/\+NFR-\/030}} — Boot time from power rail stable to the first {\ttfamily BROADCAST\+\_\+\+BME280} frame SHALL NOT exceed 2000 ms, verified in the system-\/test stage (cf. WS-\/\+REQ-\/\+SYS-\/010).
+\item {\bfseries{WS-\/\+REQ-\/\+NFR-\/040}} — CAN bus utilisation in ACTIVE SHALL NOT exceed 20 \% of 500 kbit/s, measured over any 10 s window (cf. WS-\/\+REQ-\/\+CAN-\/050). Utilisation SHALL be reported as a pipeline artifact.
+\item {\bfseries{WS-\/\+REQ-\/\+NFR-\/050}} — Free\+RTOS task stack high-\/water marks SHALL be reported by the system-\/test stage, retrieved via GDB or via a dedicated debug-\/only test-\/runner firmware. No task SHALL have less than 64 bytes of free stack.
+\end{DoxyItemize}\hypertarget{md_docs_2requirements_autotoc_md111}{}\doxysubsection{\texorpdfstring{B8. Test reporting and artifacts ($<$tt$>$\+WS-\/\+REQ-\/\+RPT-\/\texorpdfstring{$\ast$}{*}$<$/tt$>$)}{B8. Test reporting and artifacts (<tt>WS-REQ-RPT-*</tt>)}}\label{md_docs_2requirements_autotoc_md111}
+
+\begin{DoxyItemize}
+\item {\bfseries{WS-\/\+REQ-\/\+RPT-\/010}} — Every test stage SHALL emit JUnit-\/format XML consumed by Git\+Lab\textquotesingle{}s test-\/report UI.
+\item {\bfseries{WS-\/\+REQ-\/\+RPT-\/011}} — Coverage SHALL be published both as a Git\+Lab coverage badge and as an HTML artifact browsable from the pipeline.
+\item {\bfseries{WS-\/\+REQ-\/\+RPT-\/020}} — The pipeline SHALL generate a {\bfseries{requirements-\/coverage summary}} — a human-\/readable artifact that, for every Part A requirement ID, lists\+:
+\begin{DoxyItemize}
+\item The test cases that cite it.
+\item The test execution verdict (pass/fail/skipped) for each.
+\item The overall verdict for the requirement (a requirement is {\itshape covered} when at least one test cites it; it is {\itshape passing} when every citing test passes).
+\end{DoxyItemize}
+\item {\bfseries{WS-\/\+REQ-\/\+RPT-\/021}} — Uncovered Part A requirements SHALL appear explicitly in the summary — never hidden. A requirement with zero citing tests is a grading gap.
+\item {\bfseries{WS-\/\+REQ-\/\+RPT-\/030}} — Artifacts produced by the pipeline SHALL be retained for at least 30 days to allow the lecturer to inspect historical runs.
+\end{DoxyItemize}\hypertarget{md_docs_2requirements_autotoc_md112}{}\doxysubsection{\texorpdfstring{B9. Reproducibility and provisioning ($<$tt$>$\+WS-\/\+REQ-\/\+REP-\/\texorpdfstring{$\ast$}{*}$<$/tt$>$)}{B9. Reproducibility and provisioning (<tt>WS-REQ-REP-*</tt>)}}\label{md_docs_2requirements_autotoc_md112}
+
+\begin{DoxyItemize}
+\item {\bfseries{WS-\/\+REQ-\/\+REP-\/010}} — All tool versions that affect build or test output (host toolchain, {\ttfamily arm-\/none-\/eabi-\/gcc}, Open\+OCD, Doxygen, clang-\/tidy, clang-\/format, any Python harness libraries) SHALL be pinned. Pinning SHALL be achieved via a container image, a Nix flake, a devcontainer, or an explicit version manifest — the choice is the student team\textquotesingle{}s, the pinning requirement is not.
+\item {\bfseries{WS-\/\+REQ-\/\+REP-\/011}} — A single entry point ({\ttfamily make ci-\/local}, {\ttfamily ./ci/run-\/host.sh}, or equivalent) SHALL reproduce the host-\/only portion of the pipeline locally on a developer workstation without Git\+Lab.
+\item {\bfseries{WS-\/\+REQ-\/\+REP-\/020}} — Provisioning a fresh board — flash erase → firmware flash → config seed → CAN sanity round-\/trip — SHALL be scripted and SHALL be idempotent. The script SHALL be invocable from the CI pipeline and from a developer workstation.
+\item {\bfseries{WS-\/\+REQ-\/\+REP-\/021}} — The README of the test-\/environment repository SHALL document, in a runnable form, how a new team member can go from a clean checkout to a successful host-\/pipeline run in under 30 minutes.
+\end{DoxyItemize}\hypertarget{md_docs_2requirements_autotoc_md113}{}\doxysubsection{\texorpdfstring{B10. Safety of destructive operations ($<$tt$>$\+WS-\/\+REQ-\/\+SAF-\/\texorpdfstring{$\ast$}{*}$<$/tt$>$)}{B10. Safety of destructive operations (<tt>WS-REQ-SAF-*</tt>)}}\label{md_docs_2requirements_autotoc_md113}
+
+\begin{DoxyItemize}
+\item {\bfseries{WS-\/\+REQ-\/\+SAF-\/010}} — Any operation that resets the MCU, induces a watchdog expiry, erases flash, enters STANDBY, or forces the CAN peripheral bus-\/off SHALL be regarded as destructive. Destructive operations SHALL be annotated as such in test metadata (e.\+g. a {\ttfamily destructive} pytest marker).
+\item {\bfseries{WS-\/\+REQ-\/\+SAF-\/020}} — Destructive operations SHALL be logged in the test report with a timestamp and a one-\/line description of the operation.
+\item {\bfseries{WS-\/\+REQ-\/\+SAF-\/030}} — The HIL runner SHALL recover automatically from the following end-\/of-\/run board conditions without human intervention\+: stuck in STANDBY; stuck in SAFE; corrupted config block; unresponsive CAN peripheral. Recovery SHALL use NRST via ST-\/\+LINK, full flash reflash, or power cycle via a switchable USB hub, in that order of increasing severity.
+\item {\bfseries{WS-\/\+REQ-\/\+SAF-\/040}} — The student repository SHALL document which destructive operations its tests perform and which recovery method is expected to clean them up. This documentation SHALL live in the test-\/plan deliverable.
+\end{DoxyItemize}
+
+\DoxyHorRuler{0}
+\hypertarget{md_docs_2requirements_autotoc_md115}{}\doxysubsection{\texorpdfstring{Appendix A — Requirement template}{Appendix A — Requirement template}}\label{md_docs_2requirements_autotoc_md115}
+New requirements SHALL follow this template exactly\+:
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{-\/\ **WS-\/REQ-\/<AREA>-\/<NNN>**\ [HOST|HIL|BOTH|MANUAL]\ —\ <Single-\/sentence}
+\DoxyCodeLine{\ \ shall-\/statement>.\ <Optional\ second\ sentence\ giving\ the\ observation}
+\DoxyCodeLine{\ \ method,\ units,\ or\ tolerance>.}
+
+\end{DoxyCode}
+
+
+Example\+:
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{-\/\ **WS-\/REQ-\/FAN-\/010**\ [HIL]\ —\ In\ ACTIVE\ the\ reported}
+\DoxyCodeLine{\ \ \`{}status.fan.current\_rpm`\ SHALL\ settle\ to\ within\ ±10\ \%\ of}
+\DoxyCodeLine{\ \ \`{}cfg.fan.target\_rpm`\ within\ 5\ s\ of\ a\ setpoint\ change\ to\ an}
+\DoxyCodeLine{\ \ achievable\ value.}
+
+\end{DoxyCode}
+\hypertarget{md_docs_2requirements_autotoc_md116}{}\doxysubsection{\texorpdfstring{Appendix B — Glossary}{Appendix B — Glossary}}\label{md_docs_2requirements_autotoc_md116}
+
+\begin{DoxyItemize}
+\item {\bfseries{SUT}} — System Under Test. The weather station firmware running on the STM32\+F429\+I-\/\+DISC1.
+\item {\bfseries{HIL}} — Hardware-\/\+In-\/the-\/\+Loop. Verification against the real flashed firmware on the target board.
+\item {\bfseries{CI host}} — The shared physical machine that runs Git\+Lab runners for all student groups.
+\item {\bfseries{HIL runner}} — A Git\+Lab runner instance that owns a specific group\textquotesingle{}s hardware test bench.
+\item {\bfseries{Destructive operation}} — An operation that alters persistent state (flash), forces a reset, or places the MCU in a mode from which uninterrupted continuation is impossible.
+\item {\bfseries{Regression}} — A change in the SUT whose effect is to cause a previously-\/passing requirement to fail. 
+\end{DoxyItemize}

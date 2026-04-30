@@ -1,0 +1,41 @@
+\doxysection{Gyro\+Interface\+\_\+t Struct Reference}
+\hypertarget{structGyroInterface__t}{}\label{structGyroInterface__t}\index{GyroInterface\_t@{GyroInterface\_t}}
+
+
+Gyroscope driver interface (mockable via function pointers).  
+
+
+
+
+{\ttfamily \#include $<$gyro.\+h$>$}
+
+\doxysubsubsection*{Public Attributes}
+\begin{DoxyCompactItemize}
+\item 
+bool(\texorpdfstring{$\ast$}{*} \mbox{\hyperlink{structGyroInterface__t_a11a21bf3dc6754d583579f8aaa68ab7f}{init}} )(void)
+\item 
+bool(\texorpdfstring{$\ast$}{*} \mbox{\hyperlink{structGyroInterface__t_a212ff878f8d8f2f123a157a4c57c9bee}{read\+\_\+xyz}} )(float \texorpdfstring{$\ast$}{*}x, float \texorpdfstring{$\ast$}{*}y, float \texorpdfstring{$\ast$}{*}z)
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Gyroscope driver interface (mockable via function pointers). 
+
+\doxysubsection{Member Data Documentation}
+\Hypertarget{structGyroInterface__t_a11a21bf3dc6754d583579f8aaa68ab7f}\label{structGyroInterface__t_a11a21bf3dc6754d583579f8aaa68ab7f} 
+\index{GyroInterface\_t@{GyroInterface\_t}!init@{init}}
+\index{init@{init}!GyroInterface\_t@{GyroInterface\_t}}
+\doxysubsubsection{\texorpdfstring{init}{init}}
+{\footnotesize\ttfamily bool(\texorpdfstring{$\ast$}{*} Gyro\+Interface\+\_\+t\+::init) (void)}
+
+Initialise gyroscope (BSP owns SPI5) \Hypertarget{structGyroInterface__t_a212ff878f8d8f2f123a157a4c57c9bee}\label{structGyroInterface__t_a212ff878f8d8f2f123a157a4c57c9bee} 
+\index{GyroInterface\_t@{GyroInterface\_t}!read\_xyz@{read\_xyz}}
+\index{read\_xyz@{read\_xyz}!GyroInterface\_t@{GyroInterface\_t}}
+\doxysubsubsection{\texorpdfstring{read\_xyz}{read\_xyz}}
+{\footnotesize\ttfamily bool(\texorpdfstring{$\ast$}{*} Gyro\+Interface\+\_\+t\+::read\+\_\+xyz) (float \texorpdfstring{$\ast$}{*}x, float \texorpdfstring{$\ast$}{*}y, float \texorpdfstring{$\ast$}{*}z)}
+
+Read angular rates in dps 
+
+The documentation for this struct was generated from the following file\+:\begin{DoxyCompactItemize}
+\item 
+src/drivers/\mbox{\hyperlink{gyro_8h}{gyro.\+h}}\end{DoxyCompactItemize}

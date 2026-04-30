@@ -1,0 +1,93 @@
+\doxysection{src/can/can\+\_\+tx.c File Reference}
+\hypertarget{can__tx_8c}{}\label{can__tx_8c}\index{src/can/can\_tx.c@{src/can/can\_tx.c}}
+
+
+CAN TX broadcast implementation — packs float + seq into CAN frames.  
+
+
+{\ttfamily \#include "{}can\+\_\+tx.\+h"{}}\newline
+{\ttfamily \#include "{}can.\+h"{}}\newline
+{\ttfamily \#include "{}can\+\_\+protocol.\+h"{}}\newline
+{\ttfamily \#include $<$string.\+h$>$}\newline
+Include dependency graph for can\+\_\+tx.\+c\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{can__tx_8c__incl}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \mbox{\hyperlink{can__tx_8c_abd340a5b15b5b1a1fc44087eb599d02f}{can\+\_\+tx\+\_\+broadcast\+\_\+bme280}} (float temp, float hum, float pres, uint32\+\_\+t seq)
+\begin{DoxyCompactList}\small\item\em Broadcast BME280 sensor data over CAN (frames 0x100-\/0x102). \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{can__tx_8c_aba7ee498fb2949bcde81d1a8cf080a3b}{can\+\_\+tx\+\_\+broadcast\+\_\+gyro}} (float x, float y, float z, uint32\+\_\+t seq)
+\begin{DoxyCompactList}\small\item\em Broadcast gyroscope data over CAN (frames 0x103-\/0x105). \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{can__tx_8c_a54a585cd7a9265c42673c652205da607}{can\+\_\+tx\+\_\+broadcast\+\_\+safe\+\_\+state}} (void)
+\begin{DoxyCompactList}\small\item\em One-\/shot broadcast of SAFE\+\_\+\+STATE entry (frame 0x106). \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+CAN TX broadcast implementation — packs float + seq into CAN frames. 
+
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{can__tx_8c_abd340a5b15b5b1a1fc44087eb599d02f}\label{can__tx_8c_abd340a5b15b5b1a1fc44087eb599d02f} 
+\index{can\_tx.c@{can\_tx.c}!can\_tx\_broadcast\_bme280@{can\_tx\_broadcast\_bme280}}
+\index{can\_tx\_broadcast\_bme280@{can\_tx\_broadcast\_bme280}!can\_tx.c@{can\_tx.c}}
+\doxysubsubsection{\texorpdfstring{can\_tx\_broadcast\_bme280()}{can\_tx\_broadcast\_bme280()}}
+{\footnotesize\ttfamily void can\+\_\+tx\+\_\+broadcast\+\_\+bme280 (\begin{DoxyParamCaption}\item[{float}]{temp,  }\item[{float}]{hum,  }\item[{float}]{pres,  }\item[{uint32\+\_\+t}]{seq }\end{DoxyParamCaption})}
+
+
+
+Broadcast BME280 sensor data over CAN (frames 0x100-\/0x102). 
+
+Each frame carries a float value (bytes 0-\/3) and the sequence counter (bytes 4-\/7), both in little-\/endian byte order.
+
+
+\begin{DoxyParams}{Parameters}
+{\em temp} & Temperature in degrees Celsius. \\
+\hline
+{\em hum} & Relative humidity in percent. \\
+\hline
+{\em pres} & Pressure in h\+Pa. \\
+\hline
+{\em seq} & Sequence counter. \\
+\hline
+\end{DoxyParams}
+\Hypertarget{can__tx_8c_aba7ee498fb2949bcde81d1a8cf080a3b}\label{can__tx_8c_aba7ee498fb2949bcde81d1a8cf080a3b} 
+\index{can\_tx.c@{can\_tx.c}!can\_tx\_broadcast\_gyro@{can\_tx\_broadcast\_gyro}}
+\index{can\_tx\_broadcast\_gyro@{can\_tx\_broadcast\_gyro}!can\_tx.c@{can\_tx.c}}
+\doxysubsubsection{\texorpdfstring{can\_tx\_broadcast\_gyro()}{can\_tx\_broadcast\_gyro()}}
+{\footnotesize\ttfamily void can\+\_\+tx\+\_\+broadcast\+\_\+gyro (\begin{DoxyParamCaption}\item[{float}]{x,  }\item[{float}]{y,  }\item[{float}]{z,  }\item[{uint32\+\_\+t}]{seq }\end{DoxyParamCaption})}
+
+
+
+Broadcast gyroscope data over CAN (frames 0x103-\/0x105). 
+
+Each frame carries a float value (bytes 0-\/3) and the sequence counter (bytes 4-\/7), both in little-\/endian byte order.
+
+
+\begin{DoxyParams}{Parameters}
+{\em x} & Angular rate around X axis in degrees/second. \\
+\hline
+{\em y} & Angular rate around Y axis in degrees/second. \\
+\hline
+{\em z} & Angular rate around Z axis in degrees/second. \\
+\hline
+{\em seq} & Sequence counter. \\
+\hline
+\end{DoxyParams}
+\Hypertarget{can__tx_8c_a54a585cd7a9265c42673c652205da607}\label{can__tx_8c_a54a585cd7a9265c42673c652205da607} 
+\index{can\_tx.c@{can\_tx.c}!can\_tx\_broadcast\_safe\_state@{can\_tx\_broadcast\_safe\_state}}
+\index{can\_tx\_broadcast\_safe\_state@{can\_tx\_broadcast\_safe\_state}!can\_tx.c@{can\_tx.c}}
+\doxysubsubsection{\texorpdfstring{can\_tx\_broadcast\_safe\_state()}{can\_tx\_broadcast\_safe\_state()}}
+{\footnotesize\ttfamily void can\+\_\+tx\+\_\+broadcast\+\_\+safe\+\_\+state (\begin{DoxyParamCaption}\item[{void}]{ }\end{DoxyParamCaption})}
+
+
+
+One-\/shot broadcast of SAFE\+\_\+\+STATE entry (frame 0x106). 
+
+Payload\+: all 8 bytes zero (reserved for future use). 

@@ -1,0 +1,92 @@
+\doxysection{src/core/reset.c File Reference}
+\hypertarget{reset_8c}{}\label{reset_8c}\index{src/core/reset.c@{src/core/reset.c}}
+
+
+Reset reason detection and FAULT-\/triggered software reset.  
+
+
+{\ttfamily \#include "{}reset.\+h"{}}\newline
+{\ttfamily \#include "{}stm32f4xx\+\_\+hal.\+h"{}}\newline
+{\ttfamily \#include $<$stdbool.\+h$>$}\newline
+{\ttfamily \#include $<$stdint.\+h$>$}\newline
+Include dependency graph for reset.\+c\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{reset_8c__incl}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Macros}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{reset_8c_a8f15503aa20ab14c297f5e801be81ee9}\label{reset_8c_a8f15503aa20ab14c297f5e801be81ee9} 
+\#define {\bfseries FAULT\+\_\+\+MAGIC}~0x\+FA1\+C0\+DE5U
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+\mbox{\hyperlink{reset_8h_a5478393e55066343361845bc05550407}{Reset\+Reason\+\_\+t}} \mbox{\hyperlink{reset_8c_a6fa269066e5037c61ec9f29b870fa6f1}{reset\+\_\+reason\+\_\+detect}} (void)
+\begin{DoxyCompactList}\small\item\em Read RCC\+\_\+\+CSR + PWR\+\_\+\+CSR + RTC\+\_\+\+BKP\+\_\+\+DR0, classify the reset, clear all flags. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{reset_8c_a0050a61173f30bbf12e3b45aaeb96039}{reset\+\_\+trigger\+\_\+fault}} (void)
+\begin{DoxyCompactList}\small\item\em Trigger a FAULT software reset. \end{DoxyCompactList}\item 
+const char \texorpdfstring{$\ast$}{*} \mbox{\hyperlink{reset_8c_a59109155830f0a7f6e293f42c9a7bde6}{reset\+\_\+reason\+\_\+name}} (\mbox{\hyperlink{reset_8h_a5478393e55066343361845bc05550407}{Reset\+Reason\+\_\+t}} reason)
+\begin{DoxyCompactList}\small\item\em Human-\/readable name for a reset reason. \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Reset reason detection and FAULT-\/triggered software reset. 
+
+Backup register RTC\+\_\+\+BKP\+\_\+\+DR0 is used as a one-\/shot flag\+: {\ttfamily reset\+\_\+trigger\+\_\+fault} writes FAULT\+\_\+\+MAGIC before calling NVIC\+\_\+\+System\+Reset, and the next boot reads
+\begin{DoxyItemize}
+\item clears it in {\ttfamily reset\+\_\+reason\+\_\+detect}. Backup domain access requires PWR clock + DBP bit set. 
+\end{DoxyItemize}
+
+\doxysubsection{Function Documentation}
+\Hypertarget{reset_8c_a6fa269066e5037c61ec9f29b870fa6f1}\label{reset_8c_a6fa269066e5037c61ec9f29b870fa6f1} 
+\index{reset.c@{reset.c}!reset\_reason\_detect@{reset\_reason\_detect}}
+\index{reset\_reason\_detect@{reset\_reason\_detect}!reset.c@{reset.c}}
+\doxysubsubsection{\texorpdfstring{reset\_reason\_detect()}{reset\_reason\_detect()}}
+{\footnotesize\ttfamily \mbox{\hyperlink{reset_8h_a5478393e55066343361845bc05550407}{Reset\+Reason\+\_\+t}} reset\+\_\+reason\+\_\+detect (\begin{DoxyParamCaption}\item[{void}]{ }\end{DoxyParamCaption})}
+
+
+
+Read RCC\+\_\+\+CSR + PWR\+\_\+\+CSR + RTC\+\_\+\+BKP\+\_\+\+DR0, classify the reset, clear all flags. 
+
+Precedence\+: FAULT magic in BKP → STANDBY → WATCHDOG → software → PIN → POWER\+\_\+\+ON.
+
+\begin{DoxyReturn}{Returns}
+Detected Reset\+Reason\+\_\+t.
+\end{DoxyReturn}
+\begin{DoxyPostcond}{Postcondition}
+RCC reset flags cleared, PWR SBF flag cleared, BKP magic cleared. 
+\end{DoxyPostcond}
+\Hypertarget{reset_8c_a59109155830f0a7f6e293f42c9a7bde6}\label{reset_8c_a59109155830f0a7f6e293f42c9a7bde6} 
+\index{reset.c@{reset.c}!reset\_reason\_name@{reset\_reason\_name}}
+\index{reset\_reason\_name@{reset\_reason\_name}!reset.c@{reset.c}}
+\doxysubsubsection{\texorpdfstring{reset\_reason\_name()}{reset\_reason\_name()}}
+{\footnotesize\ttfamily const char \texorpdfstring{$\ast$}{*} reset\+\_\+reason\+\_\+name (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{reset_8h_a5478393e55066343361845bc05550407}{Reset\+Reason\+\_\+t}}}]{reason }\end{DoxyParamCaption})}
+
+
+
+Human-\/readable name for a reset reason. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em reason} & Reset reason to convert. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Pointer to a static string (e.\+g. "{}\+POWER\+\_\+\+ON"{}, "{}\+WATCHDOG"{}). 
+\end{DoxyReturn}
+\Hypertarget{reset_8c_a0050a61173f30bbf12e3b45aaeb96039}\label{reset_8c_a0050a61173f30bbf12e3b45aaeb96039} 
+\index{reset.c@{reset.c}!reset\_trigger\_fault@{reset\_trigger\_fault}}
+\index{reset\_trigger\_fault@{reset\_trigger\_fault}!reset.c@{reset.c}}
+\doxysubsubsection{\texorpdfstring{reset\_trigger\_fault()}{reset\_trigger\_fault()}}
+{\footnotesize\ttfamily void reset\+\_\+trigger\+\_\+fault (\begin{DoxyParamCaption}\item[{void}]{ }\end{DoxyParamCaption})}
+
+
+
+Trigger a FAULT software reset. 
+
+Writes the FAULT magic into RTC\+\_\+\+BKP\+\_\+\+DR0 and calls NVIC\+\_\+\+System\+Reset(). Never returns. 

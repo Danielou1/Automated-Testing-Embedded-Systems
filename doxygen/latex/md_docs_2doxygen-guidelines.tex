@@ -1,0 +1,123 @@
+\chapter{Doxygen Guidelines}
+\hypertarget{md_docs_2doxygen-guidelines}{}\label{md_docs_2doxygen-guidelines}\index{Doxygen Guidelines@{Doxygen Guidelines}}
+\label{md_docs_2doxygen-guidelines_autotoc_md68}%
+\Hypertarget{md_docs_2doxygen-guidelines_autotoc_md68}%
+ All project source files use {\bfseries{Doxygen}} for API documentation. This document defines the conventions that the codebase has been written to and that the project\textquotesingle{}s {\ttfamily Doxyfile} is expected to enforce (see {\ttfamily WS-\/\+REQ-\/\+DOC-\/014}).
+
+No {\ttfamily @author} or {\ttfamily @date} tags — {\ttfamily git log} / {\ttfamily git blame} are authoritative for attribution and history.\hypertarget{md_docs_2doxygen-guidelines_autotoc_md69}{}\doxysection{\texorpdfstring{File headers}{File headers}}\label{md_docs_2doxygen-guidelines_autotoc_md69}
+Every {\ttfamily .c} and {\ttfamily .h} file starts with a Doxygen file block {\bfseries{before any code or {\ttfamily \#include}}} (in {\ttfamily .h} files, before the include guard)\+:
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{}
+
+\end{DoxyCode}
+
+
+
+\begin{DoxyItemize}
+\item {\ttfamily @file} — must match the actual filename
+\item {\ttfamily @brief} — one-\/line summary of what the file provides
+\item {\ttfamily @ingroup} — module group this file belongs to (see {\itshape Module grouping} below)
+\item Additional paragraphs after {\ttfamily @brief} when the file has non-\/obvious design context (e.\+g., why forced mode, why CAN init runs after LCD)
+\end{DoxyItemize}
+
+Header files place the file block {\bfseries{before}} the include guard\+:
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{}
+\DoxyCodeLine{\textcolor{preprocessor}{\#ifndef\ DRIVER\_BME280\_H}}
+\DoxyCodeLine{\textcolor{preprocessor}{\#define\ DRIVER\_BME280\_H}}
+
+\end{DoxyCode}
+\hypertarget{md_docs_2doxygen-guidelines_autotoc_md70}{}\doxysection{\texorpdfstring{Module grouping}{Module grouping}}\label{md_docs_2doxygen-guidelines_autotoc_md70}
+Each module has a {\ttfamily @defgroup} in its primary header. All other files in the module use {\ttfamily @ingroup}.
+
+\tabulinesep=1mm
+\begin{longtabu}spread 0pt [c]{*{3}{|X[-1]}|}
+\hline
+\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Group   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ {\ttfamily @defgroup} location   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Files    }\\\cline{1-3}
+\endfirsthead
+\hline
+\endfoot
+\hline
+\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Group   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ {\ttfamily @defgroup} location   }&\PBS\centering \cellcolor{\tableheadbgcolor}\textbf{ Files    }\\\cline{1-3}
+\endhead
+{\ttfamily app}   &{\ttfamily \doxylink{state__machine_8h}{state\+\_\+machine.\+h}}   &{\ttfamily config.\texorpdfstring{$\ast$}{*}}, {\ttfamily status.\texorpdfstring{$\ast$}{*}}, {\ttfamily log.\texorpdfstring{$\ast$}{*}}, {\ttfamily state\+\_\+machine.\texorpdfstring{$\ast$}{*}}    \\\cline{1-3}
+{\ttfamily drivers}   &{\ttfamily \doxylink{bme280_8h}{bme280.\+h}} (or a future {\ttfamily drivers.\+h})   &{\ttfamily bme280.\texorpdfstring{$\ast$}{*}}, {\ttfamily gyro.\texorpdfstring{$\ast$}{*}}, {\ttfamily lcd.\texorpdfstring{$\ast$}{*}}, {\ttfamily fan.\texorpdfstring{$\ast$}{*}}, {\ttfamily flash.\texorpdfstring{$\ast$}{*}}    \\\cline{1-3}
+{\ttfamily can}   &{\ttfamily \doxylink{can__protocol_8h}{can\+\_\+protocol.\+h}}   &{\ttfamily can.\texorpdfstring{$\ast$}{*}}, {\ttfamily can\+\_\+tx.\texorpdfstring{$\ast$}{*}}, {\ttfamily can\+\_\+rx.\texorpdfstring{$\ast$}{*}}, {\ttfamily \doxylink{can__protocol_8h}{can\+\_\+protocol.\+h}}    \\\cline{1-3}
+{\ttfamily core}   &{\ttfamily \doxylink{debug_8h}{debug.\+h}}   &{\ttfamily debug.\texorpdfstring{$\ast$}{*}}, {\ttfamily system\+\_\+clock.\texorpdfstring{$\ast$}{*}}, {\ttfamily rng.\texorpdfstring{$\ast$}{*}}   \\\cline{1-3}
+\end{longtabu}
+
+
+The {\ttfamily @defgroup} block in the primary header\+:
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{}
+\DoxyCodeLine{...}
+
+\end{DoxyCode}
+\hypertarget{md_docs_2doxygen-guidelines_autotoc_md71}{}\doxysection{\texorpdfstring{Function documentation}{Function documentation}}\label{md_docs_2doxygen-guidelines_autotoc_md71}
+{\bfseries{All functions}} (public and {\ttfamily static})\+:
+
+
+\begin{DoxyItemize}
+\item {\ttfamily @brief} — one-\/line summary. Add an extra paragraph after {\ttfamily @brief} when further explanation helps.
+\item {\ttfamily @param} — for every parameter. Include units where applicable (e.\+g., {\ttfamily @param temp Temperature in degrees Celsius}).
+\item {\ttfamily @return} — for non-\/void returns. Use {\ttfamily @retval} when documenting specific return values\+: 
+\begin{DoxyCode}{0}
+\DoxyCodeLine{}
+
+\end{DoxyCode}
+
+\item {\ttfamily @pre} — when callers must satisfy ordering or state preconditions (e.\+g., {\ttfamily @pre \doxylink{lcd_8c_a985dacb70e5f8d97e6a671f782993dbf}{lcd\+\_\+driver\+\_\+init()} has been called} for CAN init).
+\item {\ttfamily @post} — when the function establishes postconditions callers may rely on.
+\item {\ttfamily @note} — non-\/obvious behaviour, caveats, or design context that doesn\textquotesingle{}t fit in {\ttfamily @brief}\+: 
+\begin{DoxyCode}{0}
+\DoxyCodeLine{}
+
+\end{DoxyCode}
+
+\item {\ttfamily @warning} — things that can break if misused\+: 
+\begin{DoxyCode}{0}
+\DoxyCodeLine{}
+
+\end{DoxyCode}
+
+\item {\ttfamily @sa} — cross-\/reference related functions when the connection isn\textquotesingle{}t obvious (e.\+g., {\ttfamily @sa can\+\_\+tx\+\_\+broadcast\+\_\+bme280}).
+\item {\ttfamily @todo} — mark incomplete functionality.
+\end{DoxyItemize}\hypertarget{md_docs_2doxygen-guidelines_autotoc_md72}{}\doxysection{\texorpdfstring{Enums and defines}{Enums and defines}}\label{md_docs_2doxygen-guidelines_autotoc_md72}
+
+\begin{DoxyItemize}
+\item Every enum variant gets a trailing {\ttfamily /\texorpdfstring{$\ast$}{*}\texorpdfstring{$\ast$}{*}\texorpdfstring{$<$}{<} ... \texorpdfstring{$\ast$}{*}/} comment\+: 
+\begin{DoxyCode}{0}
+\DoxyCodeLine{\textcolor{keyword}{typedef}\ \textcolor{keyword}{enum}\ \{}
+\DoxyCodeLine{\ \ \ \ \mbox{\hyperlink{group__app_gga12ca3c5ef7a39ba95fe5adada9124a8faf35d49b863cd8de16cfa99fda2c06eb1}{SYS\_STATE\_BOOT}}\ \ \ \ \ \ \ \ =\ 0x00,\ }
+\DoxyCodeLine{\ \ \ \ \mbox{\hyperlink{group__app_gga12ca3c5ef7a39ba95fe5adada9124a8fa4f745abebb396d658dcaecaf31389bab}{SYS\_STATE\_SELFTEST}}\ \ \ \ =\ 0x01,\ }
+\DoxyCodeLine{\}\ \mbox{\hyperlink{group__app_ga12ca3c5ef7a39ba95fe5adada9124a8f}{SystemState\_t}};}
+
+\end{DoxyCode}
+
+\item Groups of related {\ttfamily \#define}s use {\ttfamily @name} grouping with {\ttfamily @\{} / {\ttfamily @\}}.
+\end{DoxyItemize}\hypertarget{md_docs_2doxygen-guidelines_autotoc_md73}{}\doxysection{\texorpdfstring{Struct fields}{Struct fields}}\label{md_docs_2doxygen-guidelines_autotoc_md73}
+Every struct field gets a trailing {\ttfamily /\texorpdfstring{$\ast$}{*}\texorpdfstring{$\ast$}{*}\texorpdfstring{$<$}{<} ... \texorpdfstring{$\ast$}{*}/} with units and valid range where applicable\+:
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{\textcolor{keyword}{typedef}\ \textcolor{keyword}{struct\ }\{}
+\DoxyCodeLine{\ \ \ \ uint16\_t\ sample\_interval\_ms;\ \ \ \ }
+\DoxyCodeLine{\ \ \ \ \textcolor{keywordtype}{float}\ \ \ \ temp\_threshold\_high;\ \ \ }
+\DoxyCodeLine{\}\ \mbox{\hyperlink{structConfigBme280__t}{ConfigBme280\_t}};}
+
+\end{DoxyCode}
+\hypertarget{md_docs_2doxygen-guidelines_autotoc_md74}{}\doxysection{\texorpdfstring{Include guard closing comment}{Include guard closing comment}}\label{md_docs_2doxygen-guidelines_autotoc_md74}
+{\ttfamily \#endif} lines include the guard macro name\+:
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{\textcolor{preprocessor}{\#endif\ }\textcolor{comment}{/*\ DRIVER\_BME280\_H\ */}\textcolor{preprocessor}{}}
+
+\end{DoxyCode}
+ 

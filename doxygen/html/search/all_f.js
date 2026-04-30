@@ -1,5 +1,29 @@
 var searchData=
 [
-  ['weather_20station_20—_20stm32f429i_20disc1_0',['Weather Station — STM32F429I-DISC1',['../md_README.html',1,'']]],
-  ['wiring_1',['Wiring',['../md_README.html#autotoc_md6',1,'']]]
+  ['g_5fconfig_0',['g_config',['../config_8h.html#ad90460f8d0631ed8b5df52491065a9c2',1,'g_config:&#160;config.c'],['../config_8c.html#ad90460f8d0631ed8b5df52491065a9c2',1,'g_config:&#160;config.c']]],
+  ['g_5fconfig_5fmutex_1',['g_config_mutex',['../config_8h.html#ae71927452e2c78994e32eb66968925d3',1,'g_config_mutex:&#160;config.c'],['../config_8c.html#ae71927452e2c78994e32eb66968925d3',1,'g_config_mutex:&#160;config.c']]],
+  ['g_5fhcan1_2',['g_hcan1',['../can_8h.html#a81ff5d848754663bdfdc955bb958265e',1,'g_hcan1:&#160;can.c'],['../can_8c.html#a81ff5d848754663bdfdc955bb958265e',1,'g_hcan1:&#160;can.c']]],
+  ['g_5fstatus_3',['g_status',['../status_8h.html#a7caa22b1a7c16e70625cd1d5fc99233e',1,'g_status:&#160;status.c'],['../status_8c.html#a7caa22b1a7c16e70625cd1d5fc99233e',1,'g_status:&#160;status.c']]],
+  ['g_5fstatus_5fbme280_5fmutex_4',['g_status_bme280_mutex',['../status_8h.html#a7c16bd4b038718d31607daec10c6f46a',1,'g_status_bme280_mutex:&#160;status.c'],['../status_8c.html#a7c16bd4b038718d31607daec10c6f46a',1,'g_status_bme280_mutex:&#160;status.c']]],
+  ['g_5fstatus_5ffan_5fmutex_5',['g_status_fan_mutex',['../status_8c.html#a90b872ebc76a6809540a3cc4e320606b',1,'g_status_fan_mutex:&#160;status.c'],['../status_8h.html#a90b872ebc76a6809540a3cc4e320606b',1,'g_status_fan_mutex:&#160;status.c']]],
+  ['g_5fstatus_5fflash_5fmutex_6',['g_status_flash_mutex',['../status_8c.html#a563362691bd0127563374e3e2f5c8a31',1,'g_status_flash_mutex:&#160;status.c'],['../status_8h.html#a563362691bd0127563374e3e2f5c8a31',1,'g_status_flash_mutex:&#160;status.c']]],
+  ['g_5fstatus_5fgyro_5fmutex_7',['g_status_gyro_mutex',['../status_8c.html#a3562d58a92a0bfd661be1b54f3860f48',1,'g_status_gyro_mutex:&#160;status.c'],['../status_8h.html#a3562d58a92a0bfd661be1b54f3860f48',1,'g_status_gyro_mutex:&#160;status.c']]],
+  ['generation_20tt_20ws_20req_20doc_20tt_8',['B5. Documentation generation (&lt;tt&gt;WS-REQ-DOC-*&lt;/tt&gt;)',['../md_docs_2requirements.html#autotoc_md106',1,'']]],
+  ['get_5frpm_9',['get_rpm',['../structFanInterface__t.html#abf315bf1c3a6f39c62b8b7cf9606792a',1,'FanInterface_t']]],
+  ['glossary_10',['Appendix B — Glossary',['../md_docs_2requirements.html#autotoc_md116',1,'']]],
+  ['group_20hardware_11',['3.1 Per-group hardware',['../md_docs_2requirements.html#autotoc_md87',1,'']]],
+  ['grouping_12',['Module grouping',['../md_docs_2doxygen-guidelines.html#autotoc_md70',1,'']]],
+  ['guard_20closing_20comment_13',['Include guard closing comment',['../md_docs_2doxygen-guidelines.html#autotoc_md74',1,'']]],
+  ['guidelines_14',['Doxygen Guidelines',['../md_docs_2doxygen-guidelines.html',1,'']]],
+  ['gyro_15',['gyro',['../structStatus__t.html#a7d0c2093ed097a3f6aac883265ead43b',1,'Status_t::gyro'],['../structConfig__t.html#a47391a5cc0bf4affe208cbc2723c4987',1,'Config_t::gyro'],['../gyro_8c.html#a1b787c1ca6e288f0acebf05992465ff9',1,'gyro:&#160;gyro.c'],['../gyro_8h.html#a1b787c1ca6e288f0acebf05992465ff9',1,'gyro:&#160;gyro.c']]],
+  ['gyro_20tt_16',['gyro tt',['../md_docs_2design.html#autotoc_md28',1,'Gyroscope (&lt;tt&gt;cfg.gyro&lt;/tt&gt;)'],['../md_docs_2design.html#autotoc_md34',1,'Gyroscope (&lt;tt&gt;status.gyro&lt;/tt&gt;)']]],
+  ['gyro_2ec_17',['gyro.c',['../gyro_8c.html',1,'']]],
+  ['gyro_2eh_18',['gyro.h',['../gyro_8h.html',1,'']]],
+  ['gyro_5fok_19',['gyro_ok',['../structLcdDisplayData__t.html#af12783f406ff2d27b0fc39d5af6aea69',1,'LcdDisplayData_t']]],
+  ['gyro_5fx_5fdps_20',['gyro_x_dps',['../structLcdDisplayData__t.html#a827a63fef66c6a597ff9ecb47c479cda',1,'LcdDisplayData_t']]],
+  ['gyro_5fy_5fdps_21',['gyro_y_dps',['../structLcdDisplayData__t.html#a7536431eca04d17d0e735119db4cc1b6',1,'LcdDisplayData_t']]],
+  ['gyro_5fz_5fdps_22',['gyro_z_dps',['../structLcdDisplayData__t.html#a36fd0e221130ce306405c60aa0a9b4a5',1,'LcdDisplayData_t']]],
+  ['gyrointerface_5ft_23',['GyroInterface_t',['../structGyroInterface__t.html',1,'']]],
+  ['gyroscope_20tt_20cfg_20gyro_20tt_24',['Gyroscope (&lt;tt&gt;cfg.gyro&lt;/tt&gt;)',['../md_docs_2design.html#autotoc_md28',1,'']]],
+  ['gyroscope_20tt_20status_20gyro_20tt_25',['Gyroscope (&lt;tt&gt;status.gyro&lt;/tt&gt;)',['../md_docs_2design.html#autotoc_md34',1,'']]]
 ];

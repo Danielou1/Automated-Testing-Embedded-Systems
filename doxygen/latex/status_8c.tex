@@ -1,0 +1,93 @@
+\doxysection{src/app/status.c File Reference}
+\hypertarget{status_8c}{}\label{status_8c}\index{src/app/status.c@{src/app/status.c}}
+
+
+Status initialisation — zeroes g\+\_\+status and sets boot defaults.  
+
+
+{\ttfamily \#include "{}status.\+h"{}}\newline
+{\ttfamily \#include $<$string.\+h$>$}\newline
+Include dependency graph for status.\+c\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{status_8c__incl}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \mbox{\hyperlink{status_8c_aa57cbecfaf88dc9cb5d6f1bfd9a25844}{status\+\_\+init}} (void)
+\begin{DoxyCompactList}\small\item\em Initialise status with safe defaults. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Variables}
+\begin{DoxyCompactItemize}
+\item 
+\mbox{\hyperlink{structStatus__t}{Status\+\_\+t}} \mbox{\hyperlink{status_8c_a7caa22b1a7c16e70625cd1d5fc99233e}{g\+\_\+status}}
+\item 
+Semaphore\+Handle\+\_\+t \mbox{\hyperlink{status_8c_a7c16bd4b038718d31607daec10c6f46a}{g\+\_\+status\+\_\+bme280\+\_\+mutex}}
+\item 
+Semaphore\+Handle\+\_\+t \mbox{\hyperlink{status_8c_a3562d58a92a0bfd661be1b54f3860f48}{g\+\_\+status\+\_\+gyro\+\_\+mutex}}
+\item 
+Semaphore\+Handle\+\_\+t \mbox{\hyperlink{status_8c_a90b872ebc76a6809540a3cc4e320606b}{g\+\_\+status\+\_\+fan\+\_\+mutex}}
+\item 
+Semaphore\+Handle\+\_\+t \mbox{\hyperlink{status_8c_a563362691bd0127563374e3e2f5c8a31}{g\+\_\+status\+\_\+flash\+\_\+mutex}}
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Status initialisation — zeroes g\+\_\+status and sets boot defaults. 
+
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{status_8c_aa57cbecfaf88dc9cb5d6f1bfd9a25844}\label{status_8c_aa57cbecfaf88dc9cb5d6f1bfd9a25844} 
+\index{status.c@{status.c}!status\_init@{status\_init}}
+\index{status\_init@{status\_init}!status.c@{status.c}}
+\doxysubsubsection{\texorpdfstring{status\_init()}{status\_init()}}
+{\footnotesize\ttfamily void status\+\_\+init (\begin{DoxyParamCaption}\item[{void}]{ }\end{DoxyParamCaption})}
+
+
+
+Initialise status with safe defaults. 
+
+\begin{DoxyPostcond}{Postcondition}
+g\+\_\+status is zeroed, system.\+state = SYS\+\_\+\+STATE\+\_\+\+BOOT, system.\+config\+\_\+source = CONFIG\+\_\+\+FROM\+\_\+\+DEFAULT.
+\end{DoxyPostcond}
+\begin{DoxyNote}{Note}
+Section mutexes are created separately in {\ttfamily main()} after peripheral init and before the scheduler starts. 
+\end{DoxyNote}
+
+
+\doxysubsection{Variable Documentation}
+\Hypertarget{status_8c_a7caa22b1a7c16e70625cd1d5fc99233e}\label{status_8c_a7caa22b1a7c16e70625cd1d5fc99233e} 
+\index{status.c@{status.c}!g\_status@{g\_status}}
+\index{g\_status@{g\_status}!status.c@{status.c}}
+\doxysubsubsection{\texorpdfstring{g\_status}{g\_status}}
+{\footnotesize\ttfamily \mbox{\hyperlink{structStatus__t}{Status\+\_\+t}} g\+\_\+status}
+
+Global status instance. \Hypertarget{status_8c_a7c16bd4b038718d31607daec10c6f46a}\label{status_8c_a7c16bd4b038718d31607daec10c6f46a} 
+\index{status.c@{status.c}!g\_status\_bme280\_mutex@{g\_status\_bme280\_mutex}}
+\index{g\_status\_bme280\_mutex@{g\_status\_bme280\_mutex}!status.c@{status.c}}
+\doxysubsubsection{\texorpdfstring{g\_status\_bme280\_mutex}{g\_status\_bme280\_mutex}}
+{\footnotesize\ttfamily Semaphore\+Handle\+\_\+t g\+\_\+status\+\_\+bme280\+\_\+mutex}
+
+Protects {\ttfamily g\+\_\+status.\+bme280.\texorpdfstring{$\ast$}{*}} \Hypertarget{status_8c_a90b872ebc76a6809540a3cc4e320606b}\label{status_8c_a90b872ebc76a6809540a3cc4e320606b} 
+\index{status.c@{status.c}!g\_status\_fan\_mutex@{g\_status\_fan\_mutex}}
+\index{g\_status\_fan\_mutex@{g\_status\_fan\_mutex}!status.c@{status.c}}
+\doxysubsubsection{\texorpdfstring{g\_status\_fan\_mutex}{g\_status\_fan\_mutex}}
+{\footnotesize\ttfamily Semaphore\+Handle\+\_\+t g\+\_\+status\+\_\+fan\+\_\+mutex}
+
+Protects {\ttfamily g\+\_\+status.\+fan.\texorpdfstring{$\ast$}{*}} \Hypertarget{status_8c_a563362691bd0127563374e3e2f5c8a31}\label{status_8c_a563362691bd0127563374e3e2f5c8a31} 
+\index{status.c@{status.c}!g\_status\_flash\_mutex@{g\_status\_flash\_mutex}}
+\index{g\_status\_flash\_mutex@{g\_status\_flash\_mutex}!status.c@{status.c}}
+\doxysubsubsection{\texorpdfstring{g\_status\_flash\_mutex}{g\_status\_flash\_mutex}}
+{\footnotesize\ttfamily Semaphore\+Handle\+\_\+t g\+\_\+status\+\_\+flash\+\_\+mutex}
+
+Protects {\ttfamily g\+\_\+status.\+flash.\texorpdfstring{$\ast$}{*}} \Hypertarget{status_8c_a3562d58a92a0bfd661be1b54f3860f48}\label{status_8c_a3562d58a92a0bfd661be1b54f3860f48} 
+\index{status.c@{status.c}!g\_status\_gyro\_mutex@{g\_status\_gyro\_mutex}}
+\index{g\_status\_gyro\_mutex@{g\_status\_gyro\_mutex}!status.c@{status.c}}
+\doxysubsubsection{\texorpdfstring{g\_status\_gyro\_mutex}{g\_status\_gyro\_mutex}}
+{\footnotesize\ttfamily Semaphore\+Handle\+\_\+t g\+\_\+status\+\_\+gyro\+\_\+mutex}
+
+Protects {\ttfamily g\+\_\+status.\+gyro.\texorpdfstring{$\ast$}{*}} 
