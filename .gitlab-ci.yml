@@ -52,16 +52,17 @@ clang-tidy:
 # WS-REQ-CI-016 Secrets SHALL NOT be committed to the repository
 secret-scan:
   stage: lint
-  tags: [host]
-  timeout: 10 minutes
   script:
+    - echo "Running secret scan..."
     - |
-      if grep -RInE '\b(secret|token|password)\b[^=]{0,20}=\s*["'\''`][^"'\''`]+["'\''`]' \
+      if grep -RInEi '(secret|token|password)[A-Z0-9_]*\s*[:=]\s*["'\''`]' \
         --exclude-dir={.git,doxygen,build} \
-        --include=\*.{c,h,cpp,hpp} \
+        --include=\*.{c,h,cpp,hpp,txt} \
         .; then
-        echo "Potential hardcoded secrets found"
+        echo "Secrets detected in repository!"
         exit 1
+      else
+        echo "No secrets found"
       fi
 
 # ---------------------------------------------------------------------------
