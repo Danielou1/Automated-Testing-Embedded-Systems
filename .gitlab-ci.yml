@@ -4,7 +4,7 @@ variables: {}
 # WS-REQ-CI-011 - required stages in order
 stages:
   - lint
-  - builds
+  - build
   - unit-test-host
   - unit-test-target
   - integration-test
