@@ -50,7 +50,8 @@ build:
   tags: [host]
   timeout: 10 minutes
   script:
-    - echo "build stage placeholder"
+    - scripts/build.sh debug
+    - scripts/build.sh release
 
 # ---------------------------------------------------------------------------
 # Stage: unit-test-host
