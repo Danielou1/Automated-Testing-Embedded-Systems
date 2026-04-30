@@ -4,8 +4,10 @@
  * @ingroup can
  */
 #include "can_tx.h"
+
 #include "can.h"
 #include "can_protocol.h"
+
 #include <string.h>
 
 /**
@@ -17,11 +19,11 @@
  */
 static void send_float_frame(uint32_t id, float value, uint32_t seq) {
     CAN_TxHeaderTypeDef header = {0};
-    header.StdId               = id;
-    header.IDE                 = CAN_ID_STD;
-    header.RTR                 = CAN_RTR_DATA;
-    header.DLC                 = 8;
-    header.TransmitGlobalTime  = DISABLE;
+    header.StdId = id;
+    header.IDE = CAN_ID_STD;
+    header.RTR = CAN_RTR_DATA;
+    header.DLC = 8;
+    header.TransmitGlobalTime = DISABLE;
 
     uint8_t payload[8];
     memcpy(&payload[0], &value, sizeof(float));
@@ -45,11 +47,11 @@ void can_tx_broadcast_gyro(float x, float y, float z, uint32_t seq) {
 
 void can_tx_broadcast_safe_state(void) {
     CAN_TxHeaderTypeDef header = {0};
-    header.StdId               = CAN_ID_BROADCAST_SAFE_STATE;
-    header.IDE                 = CAN_ID_STD;
-    header.RTR                 = CAN_RTR_DATA;
-    header.DLC                 = 8;
-    header.TransmitGlobalTime  = DISABLE;
+    header.StdId = CAN_ID_BROADCAST_SAFE_STATE;
+    header.IDE = CAN_ID_STD;
+    header.RTR = CAN_RTR_DATA;
+    header.DLC = 8;
+    header.TransmitGlobalTime = DISABLE;
 
     uint8_t payload[8] = {0};
 

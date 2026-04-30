@@ -10,11 +10,6 @@
  *       BSP LTDC (R4/R5). CAN reclaims the pins — only red colour bits are lost.
  */
 #include "FreeRTOS.h"
-#include "semphr.h"
-#include "stm32f4xx_hal.h"
-#include "system_clock.h"
-#include "task.h"
-
 #include "bme280.h"
 #include "can.h"
 #include "can_rx.h"
@@ -28,9 +23,13 @@
 #include "pid.h"
 #include "reset.h"
 #include "rng.h"
+#include "semphr.h"
 #include "state_machine.h"
 #include "status.h"
 #include "stm32f429i_discovery_sdram.h"
+#include "stm32f4xx_hal.h"
+#include "system_clock.h"
+#include "task.h"
 #include "watchdog.h"
 
 #include <math.h>
@@ -46,7 +45,7 @@ static Pid_t fan_pid;
  * @param pvParameters  Unused.
  */
 static void task_bme280(void *pvParameters) {
-    (void)pvParameters;
+    (void) pvParameters;
     uint32_t seq = 0;
 
     for (;;) {
@@ -56,7 +55,7 @@ static void task_bme280(void *pvParameters) {
         }
 
         float temp, hum, pres;
-        bool  read_ok = bme280.read_all(&temp, &hum, &pres);
+        bool read_ok = bme280.read_all(&temp, &hum, &pres);
         if (read_ok) {
             /* Compute threshold mask first (reads g_config; no g_status lock held) */
             uint8_t mask = 0;
@@ -72,15 +71,15 @@ static void task_bme280(void *pvParameters) {
 
             /* Coherent write of the bme280 section */
             xSemaphoreTake(g_status_bme280_mutex, portMAX_DELAY);
-            g_status.bme280.last_temp          = temp;
-            g_status.bme280.last_humidity      = hum;
-            g_status.bme280.last_pressure      = pres;
-            g_status.bme280.sensor_ok          = true;
+            g_status.bme280.last_temp = temp;
+            g_status.bme280.last_humidity = hum;
+            g_status.bme280.last_pressure = pres;
+            g_status.bme280.sensor_ok = true;
             g_status.bme280.threshold_exceeded = mask;
             xSemaphoreGive(g_status_bme280_mutex);
 
             seq++;
-            debug_printf("[BME280] T=%.1f H=%.1f P=%.1f", (double)temp, (double)hum, (double)pres);
+            debug_printf("[BME280] T=%.1f H=%.1f P=%.1f", (double) temp, (double) hum, (double) pres);
 
             if (mask & BME280_THRESH_TEMP_HIGH) {
                 debug_printf("[BME280] threshold: temp");
@@ -95,7 +94,7 @@ static void task_bme280(void *pvParameters) {
             /* Broadcast CAN when ACTIVE */
             if (state_machine_get_state() == SYS_STATE_ACTIVE) {
                 can_tx_broadcast_bme280(temp, hum, pres, seq);
-                debug_printf("[CAN] bme280 tx seq=%lu", (unsigned long)seq);
+                debug_printf("[CAN] bme280 tx seq=%lu", (unsigned long) seq);
             }
         } else {
             xSemaphoreTake(g_status_bme280_mutex, portMAX_DELAY);
@@ -114,7 +113,7 @@ static void task_bme280(void *pvParameters) {
  * @param pvParameters  Unused.
  */
 static void task_gyro(void *pvParameters) {
-    (void)pvParameters;
+    (void) pvParameters;
     uint32_t seq = 0;
 
     for (;;) {
@@ -137,15 +136,15 @@ static void task_gyro(void *pvParameters) {
 
             /* Coherent write of the gyro section */
             xSemaphoreTake(g_status_gyro_mutex, portMAX_DELAY);
-            g_status.gyro.current_x_dps  = x;
-            g_status.gyro.current_y_dps  = y;
-            g_status.gyro.current_z_dps  = z;
-            g_status.gyro.sensor_ok      = true;
+            g_status.gyro.current_x_dps = x;
+            g_status.gyro.current_y_dps = y;
+            g_status.gyro.current_z_dps = z;
+            g_status.gyro.sensor_ok = true;
             g_status.gyro.shock_detected = shock;
             xSemaphoreGive(g_status_gyro_mutex);
 
             seq++;
-            debug_printf("[GYRO] X=%.1f Y=%.1f Z=%.1f", (double)x, (double)y, (double)z);
+            debug_printf("[GYRO] X=%.1f Y=%.1f Z=%.1f", (double) x, (double) y, (double) z);
 
             if (shock) {
                 debug_printf("[GYRO] shock detected");
@@ -154,7 +153,7 @@ static void task_gyro(void *pvParameters) {
             /* Broadcast CAN when ACTIVE */
             if (state_machine_get_state() == SYS_STATE_ACTIVE) {
                 can_tx_broadcast_gyro(x, y, z, seq);
-                debug_printf("[CAN] gyro tx seq=%lu", (unsigned long)seq);
+                debug_printf("[CAN] gyro tx seq=%lu", (unsigned long) seq);
             }
         } else {
             xSemaphoreTake(g_status_gyro_mutex, portMAX_DELAY);
@@ -176,7 +175,7 @@ static TaskHandle_t can_rx_task_handle;
  * @param pvParameters  Unused.
  */
 static void task_can_rx(void *pvParameters) {
-    (void)pvParameters;
+    (void) pvParameters;
     can_rx_init(can_rx_task_handle);
 
     for (;;) {
@@ -195,16 +194,16 @@ static void task_can_rx(void *pvParameters) {
  * @param pvParameters  Unused.
  */
 static void task_fan(void *pvParameters) {
-    (void)pvParameters;
+    (void) pvParameters;
 
     /* 50 ms loop: as ticks for vTaskDelay, as seconds for pid_update (which
      * integrates/differentiates in real units). */
     const TickType_t period = pdMS_TO_TICKS(50);
-    const float      dt_s   = 0.050f;
+    const float dt_s = 0.050f;
 
     /* Local state that persists across iterations (task never returns). */
-    bool     pid_started  = false; /* Are we currently running a PID session */
-    uint32_t tick_counter = 0;     /* Counts 50 ms ticks — log once every 20 (1 Hz) */
+    bool pid_started = false;  /* Are we currently running a PID session */
+    uint32_t tick_counter = 0; /* Counts 50 ms ticks — log once every 20 (1 Hz) */
 
     /* Pre-init so the PID struct is sane even before the first ACTIVE entry. */
     pid_init(&fan_pid, g_config.fan.pid_kp, g_config.fan.pid_ki, g_config.fan.pid_kd, 0.0f, 100.0f);
@@ -218,7 +217,7 @@ static void task_fan(void *pvParameters) {
                 /* Pause the loop. Host may be rewriting PID gains / target. */
                 fan.set_duty(0U);
                 xSemaphoreTake(g_status_fan_mutex, portMAX_DELAY);
-                g_status.fan.pid_active         = false;
+                g_status.fan.pid_active = false;
                 g_status.fan.current_duty_cycle = 0U;
                 xSemaphoreGive(g_status_fan_mutex);
                 pid_started = false;
@@ -256,7 +255,7 @@ static void task_fan(void *pvParameters) {
             /* Re-init PID: picks up gains changed in MAINTENANCE and clears
              * integral/derivative history from the previous session. */
             pid_init(&fan_pid, g_config.fan.pid_kp, g_config.fan.pid_ki, g_config.fan.pid_kd, 0.0f, 100.0f);
-            pid_started  = true;
+            pid_started = true;
             tick_counter = 0;
             log_write(LOG_LEVEL_INFO, LOG_SOURCE_FAN, LOG_CODE_FAN_PID_START);
             xSemaphoreTake(g_status_fan_mutex, portMAX_DELAY);
@@ -272,23 +271,23 @@ static void task_fan(void *pvParameters) {
          * full resolution (the PWM timer has 1200 steps, not 100). The uint8
          * conversion is only for status/CAN/LCD reporting, where whole
          * percent is the right granularity. */
-        float duty_f = pid_update(&fan_pid, (float)g_config.fan.target_rpm, (float)rpm, dt_s);
+        float duty_f = pid_update(&fan_pid, (float) g_config.fan.target_rpm, (float) rpm, dt_s);
         fan.set_duty(duty_f);
-        uint8_t duty_u = (uint8_t)lroundf(duty_f);
+        uint8_t duty_u = (uint8_t) lroundf(duty_f);
 
         /* Publish a coherent snapshot so CAN STATUS_ID_FAN readers see
          * all-old or all-new, never a torn mix. */
         xSemaphoreTake(g_status_fan_mutex, portMAX_DELAY);
-        g_status.fan.current_rpm        = rpm;
+        g_status.fan.current_rpm = rpm;
         g_status.fan.current_duty_cycle = duty_u;
-        g_status.fan.pid_active         = true;
+        g_status.fan.pid_active = true;
         xSemaphoreGive(g_status_fan_mutex);
 
         /* 1 Hz heartbeat line. */
         tick_counter++;
         if ((tick_counter % 20U) == 0U) {
-            debug_printf("[FAN] RPM=%u duty=%u%% target=%u", (unsigned)rpm, (unsigned)duty_u,
-                         (unsigned)g_config.fan.target_rpm);
+            debug_printf("[FAN] RPM=%u duty=%u%% target=%u", (unsigned) rpm, (unsigned) duty_u,
+                         (unsigned) g_config.fan.target_rpm);
         }
 
         vTaskDelay(period);
@@ -304,7 +303,7 @@ static void task_fan(void *pvParameters) {
  * @param pvParameters  Unused.
  */
 static void task_config(void *pvParameters) {
-    (void)pvParameters;
+    (void) pvParameters;
     for (;;) {
         if (state_machine_get_state() == SYS_STATE_MAINTENANCE) {
             vTaskDelay(pdMS_TO_TICKS(100));
@@ -325,7 +324,7 @@ static void task_config(void *pvParameters) {
  * @param pvParameters  Unused.
  */
 static void task_state(void *pvParameters) {
-    (void)pvParameters;
+    (void) pvParameters;
     for (;;) {
         state_machine_run();
         vTaskDelay(pdMS_TO_TICKS(100));
@@ -338,27 +337,27 @@ static void task_state(void *pvParameters) {
  * @param pvParameters  Unused.
  */
 static void task_lcd(void *pvParameters) {
-    (void)pvParameters;
+    (void) pvParameters;
     for (;;) {
-        SystemState_t    st   = state_machine_get_state();
+        SystemState_t st = state_machine_get_state();
         LcdDisplayData_t disp = {
-            .state_name              = state_machine_get_state_name(st),
-            .uptime_s                = g_status.system.uptime_s,
-            .temperature             = g_status.bme280.last_temp,
-            .humidity                = g_status.bme280.last_humidity,
-            .pressure                = g_status.bme280.last_pressure,
-            .threshold_mask          = g_status.bme280.threshold_exceeded,
-            .gyro_x_dps              = g_status.gyro.current_x_dps,
-            .gyro_y_dps              = g_status.gyro.current_y_dps,
-            .gyro_z_dps              = g_status.gyro.current_z_dps,
-            .shock_detected          = g_status.gyro.shock_detected,
-            .config_source           = (uint8_t)g_status.system.config_source,
-            .fan_rpm                 = g_status.fan.current_rpm,
-            .fan_duty                = g_status.fan.current_duty_cycle,
-            .fan_pid_active          = g_status.fan.pid_active,
-            .fault_countdown_s       = state_machine_get_fault_countdown_s(),
-            .bme280_ok               = g_status.bme280.sensor_ok,
-            .gyro_ok                 = g_status.gyro.sensor_ok,
+            .state_name = state_machine_get_state_name(st),
+            .uptime_s = g_status.system.uptime_s,
+            .temperature = g_status.bme280.last_temp,
+            .humidity = g_status.bme280.last_humidity,
+            .pressure = g_status.bme280.last_pressure,
+            .threshold_mask = g_status.bme280.threshold_exceeded,
+            .gyro_x_dps = g_status.gyro.current_x_dps,
+            .gyro_y_dps = g_status.gyro.current_y_dps,
+            .gyro_z_dps = g_status.gyro.current_z_dps,
+            .shock_detected = g_status.gyro.shock_detected,
+            .config_source = (uint8_t) g_status.system.config_source,
+            .fan_rpm = g_status.fan.current_rpm,
+            .fan_duty = g_status.fan.current_duty_cycle,
+            .fan_pid_active = g_status.fan.pid_active,
+            .fault_countdown_s = state_machine_get_fault_countdown_s(),
+            .bme280_ok = g_status.bme280.sensor_ok,
+            .gyro_ok = g_status.gyro.sensor_ok,
             .last_reset_reason = g_status.system.last_reset_reason,
         };
         lcd_update(&disp);
@@ -375,7 +374,7 @@ static void task_lcd(void *pvParameters) {
  * @param pvParameters  Unused.
  */
 static void task_watchdog(void *pvParameters) {
-    (void)pvParameters;
+    (void) pvParameters;
     for (;;) {
         watchdog_refresh();
         vTaskDelay(pdMS_TO_TICKS(100));
@@ -492,10 +491,10 @@ int main(void) {
      * critical sections leave BASEPRI elevated before the scheduler starts,
      * which would block SysTick and break HAL_Delay in peripheral init). */
     g_status_bme280_mutex = xSemaphoreCreateMutex();
-    g_status_gyro_mutex   = xSemaphoreCreateMutex();
-    g_status_fan_mutex    = xSemaphoreCreateMutex();
-    g_status_flash_mutex  = xSemaphoreCreateMutex();
-    g_config_mutex        = xSemaphoreCreateMutex();
+    g_status_gyro_mutex = xSemaphoreCreateMutex();
+    g_status_fan_mutex = xSemaphoreCreateMutex();
+    g_status_flash_mutex = xSemaphoreCreateMutex();
+    g_config_mutex = xSemaphoreCreateMutex();
 
     /* Create FreeRTOS tasks — priorities shifted up by one vs. earlier TBs
      * so that task_watchdog occupies priority 1 alone. Any busy-loop in a
@@ -566,8 +565,8 @@ void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hcan) {
  * @param pcTaskName  Name string of the offending task.
  */
 void vApplicationStackOverflowHook(TaskHandle_t xTask, char *pcTaskName) {
-    (void)xTask;
-    (void)pcTaskName;
+    (void) xTask;
+    (void) pcTaskName;
     while (1) {
     }
 }

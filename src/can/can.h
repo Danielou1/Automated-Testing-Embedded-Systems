@@ -7,6 +7,7 @@
 #define CAN_H
 
 #include "stm32f4xx_hal.h"
+
 #include <stdbool.h>
 
 /** Global CAN1 handle, shared by TX and RX modules. */

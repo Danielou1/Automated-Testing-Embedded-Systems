@@ -7,6 +7,7 @@
  * FLASH_VOLTAGE_RANGE_3 (word programming) is used.
  */
 #include "flash.h"
+
 #include "debug.h"
 #include "stm32f4xx_hal.h"
 
@@ -22,15 +23,15 @@ static bool flash_erase_sector(uint8_t sector) {
     HAL_FLASH_Unlock();
 
     FLASH_EraseInitTypeDef erase = {
-        .TypeErase    = FLASH_TYPEERASE_SECTORS,
-        .Banks        = (sector >= 12U) ? FLASH_BANK_2 : FLASH_BANK_1,
-        .Sector       = sector,
-        .NbSectors    = 1,
+        .TypeErase = FLASH_TYPEERASE_SECTORS,
+        .Banks = (sector >= 12U) ? FLASH_BANK_2 : FLASH_BANK_1,
+        .Sector = sector,
+        .NbSectors = 1,
         .VoltageRange = FLASH_VOLTAGE_RANGE_3,
     };
 
-    uint32_t          sector_error = 0;
-    HAL_StatusTypeDef rc           = HAL_FLASHEx_Erase(&erase, &sector_error);
+    uint32_t sector_error = 0;
+    HAL_StatusTypeDef rc = HAL_FLASHEx_Erase(&erase, &sector_error);
 
     HAL_FLASH_Lock();
     return (rc == HAL_OK);
@@ -51,9 +52,9 @@ static bool flash_erase_sector(uint8_t sector) {
 static bool flash_write(uint32_t address, const void *data, uint32_t size) {
     HAL_FLASH_Unlock();
 
-    const uint8_t *src   = (const uint8_t *)data;
-    uint32_t       words = (size + 3U) / 4U;
-    bool           ok    = true;
+    const uint8_t *src = (const uint8_t *) data;
+    uint32_t words = (size + 3U) / 4U;
+    bool ok = true;
 
     for (uint32_t i = 0; i < words; i++) {
         uint32_t word = 0;
@@ -61,7 +62,7 @@ static bool flash_write(uint32_t address, const void *data, uint32_t size) {
         for (uint32_t b = 0; b < 4U; b++) {
             uint32_t offset = i * 4U + b;
             if (offset < size) {
-                word |= (uint32_t)src[offset] << (b * 8U);
+                word |= (uint32_t) src[offset] << (b * 8U);
             } else {
                 word |= 0xFFU << (b * 8U);
             }
@@ -79,5 +80,5 @@ static bool flash_write(uint32_t address, const void *data, uint32_t size) {
 
 FlashInterface_t flash_driver = {
     .erase_sector = flash_erase_sector,
-    .write        = flash_write,
+    .write = flash_write,
 };

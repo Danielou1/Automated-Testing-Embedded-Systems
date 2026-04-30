@@ -9,6 +9,7 @@
 #include "FreeRTOS.h"
 #include "can_protocol.h"
 #include "semphr.h"
+
 #include <stdbool.h>
 #include <stdint.h>
 
@@ -16,7 +17,7 @@
  * @brief Configuration source indicator.
  */
 typedef enum {
-    CONFIG_FROM_FLASH   = 0x00, /**< Configuration loaded from flash (CRC valid) */
+    CONFIG_FROM_FLASH = 0x00,   /**< Configuration loaded from flash (CRC valid) */
     CONFIG_FROM_DEFAULT = 0x01, /**< Using compile-time defaults (flash CRC failed or first boot) */
 } ConfigSource_t;
 
@@ -27,29 +28,29 @@ typedef enum {
  * @brief BME280 configuration section.
  */
 typedef struct {
-    uint16_t sample_interval_ms;      /**< Measurement interval in ms (default 5000) */
-    float    temp_threshold_high;     /**< High temperature alarm in deg C */
-    float    humidity_threshold_high; /**< High humidity alarm in %RH */
-    float    pressure_threshold_low;  /**< Low pressure alarm in hPa */
+    uint16_t sample_interval_ms;   /**< Measurement interval in ms (default 5000) */
+    float temp_threshold_high;     /**< High temperature alarm in deg C */
+    float humidity_threshold_high; /**< High humidity alarm in %RH */
+    float pressure_threshold_low;  /**< Low pressure alarm in hPa */
 } ConfigBme280_t;
 
 /**
  * @brief Gyroscope configuration section.
  */
 typedef struct {
-    uint16_t sample_interval_ms;  /**< Sample interval in ms (default 100) */
-    float    shock_threshold_dps; /**< Shock angular rate alarm in deg/s (default 200) */
+    uint16_t sample_interval_ms; /**< Sample interval in ms (default 100) */
+    float shock_threshold_dps;   /**< Shock angular rate alarm in deg/s (default 200) */
 } ConfigGyro_t;
 
 /**
  * @brief Fan configuration section.
  */
 typedef struct {
-    uint16_t target_rpm;            /**< Desired fan speed in RPM */
-    float    pid_kp;                /**< PID proportional gain */
-    float    pid_ki;                /**< PID integral gain */
-    float    pid_kd;                /**< PID derivative gain */
-    uint8_t  safe_state_duty_cycle; /**< Fixed PWM duty cycle in SAFE_STATE (0–100 %) */
+    uint16_t target_rpm;           /**< Desired fan speed in RPM */
+    float pid_kp;                  /**< PID proportional gain */
+    float pid_ki;                  /**< PID integral gain */
+    float pid_kd;                  /**< PID derivative gain */
+    uint8_t safe_state_duty_cycle; /**< Fixed PWM duty cycle in SAFE_STATE (0–100 %) */
 } ConfigFan_t;
 
 /**
@@ -64,9 +65,9 @@ typedef struct {
  */
 typedef struct {
     ConfigBme280_t bme280; /**< BME280 sensor parameters */
-    ConfigGyro_t   gyro;   /**< Gyroscope parameters */
-    ConfigFan_t    fan;    /**< Fan PID control parameters */
-    ConfigFlash_t  flash;  /**< Flash persistence parameters */
+    ConfigGyro_t gyro;     /**< Gyroscope parameters */
+    ConfigFan_t fan;       /**< Fan PID control parameters */
+    ConfigFlash_t flash;   /**< Flash persistence parameters */
 } Config_t;
 
 /** Global configuration instance. */

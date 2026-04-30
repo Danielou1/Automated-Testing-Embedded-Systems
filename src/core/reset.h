@@ -12,11 +12,11 @@
 typedef enum {
     RESET_REASON_POWER_ON = 0x00, /**< Power-on / brown-out reset */
     RESET_REASON_WATCHDOG = 0x01, /**< Independent watchdog (IWDG) fired */
-    RESET_REASON_PIN      = 0x02, /**< External NRST pin reset */
-    RESET_REASON_STANDBY  = 0x03, /**< Wakeup from STANDBY mode */
-    RESET_REASON_FAULT    = 0x04, /**< NVIC_SystemReset after FAULT timeout */
-    RESET_REASON_UNKNOWN  = 0x05, /**< Software reset without FAULT magic, or unclassified */
-    RESET_REASON_WAKEUP   = 0x06, /**< STANDBY exit via WKUP pin (PA0 / USER button B1) */
+    RESET_REASON_PIN = 0x02,      /**< External NRST pin reset */
+    RESET_REASON_STANDBY = 0x03,  /**< Wakeup from STANDBY mode */
+    RESET_REASON_FAULT = 0x04,    /**< NVIC_SystemReset after FAULT timeout */
+    RESET_REASON_UNKNOWN = 0x05,  /**< Software reset without FAULT magic, or unclassified */
+    RESET_REASON_WAKEUP = 0x06,   /**< STANDBY exit via WKUP pin (PA0 / USER button B1) */
 } ResetReason_t;
 
 /**

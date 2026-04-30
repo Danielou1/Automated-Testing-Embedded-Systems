@@ -46,7 +46,7 @@ static void render_footer(const LcdDisplayData_t *data) {
     char line[32];
     BSP_LCD_ClearStringLine(LCD_FOOTER_LINE);
     snprintf(line, sizeof(line), "Last reset: %s", reset_reason_name(data->last_reset_reason));
-    BSP_LCD_DisplayStringAtLine(LCD_FOOTER_LINE, (uint8_t *)line);
+    BSP_LCD_DisplayStringAtLine(LCD_FOOTER_LINE, (uint8_t *) line);
 }
 
 /**
@@ -61,13 +61,13 @@ static void render_fault(const LcdDisplayData_t *data) {
         BSP_LCD_ClearStringLine(i);
     }
 
-    BSP_LCD_DisplayStringAtLine(2, (uint8_t *)"        FAULT");
-    snprintf(line, sizeof(line), "     Reset in %us", (unsigned)data->fault_countdown_s);
-    BSP_LCD_DisplayStringAtLine(4, (uint8_t *)line);
+    BSP_LCD_DisplayStringAtLine(2, (uint8_t *) "        FAULT");
+    snprintf(line, sizeof(line), "     Reset in %us", (unsigned) data->fault_countdown_s);
+    BSP_LCD_DisplayStringAtLine(4, (uint8_t *) line);
 
     snprintf(line, sizeof(line), " BME280:%s  GYRO:%s", data->bme280_ok ? "OK  " : "FAIL",
              data->gyro_ok ? "OK  " : "FAIL");
-    BSP_LCD_DisplayStringAtLine(7, (uint8_t *)line);
+    BSP_LCD_DisplayStringAtLine(7, (uint8_t *) line);
 
     render_footer(data);
 }
@@ -101,66 +101,66 @@ static void render_normal(const LcdDisplayData_t *data) {
     /* System info */
     BSP_LCD_ClearStringLine(0);
     snprintf(line, sizeof(line), "State: %s", data->state_name);
-    BSP_LCD_DisplayStringAtLine(0, (uint8_t *)line);
+    BSP_LCD_DisplayStringAtLine(0, (uint8_t *) line);
 
     BSP_LCD_ClearStringLine(1);
-    snprintf(line, sizeof(line), "Uptime: %lus", (unsigned long)data->uptime_s);
-    BSP_LCD_DisplayStringAtLine(1, (uint8_t *)line);
+    snprintf(line, sizeof(line), "Uptime: %lus", (unsigned long) data->uptime_s);
+    BSP_LCD_DisplayStringAtLine(1, (uint8_t *) line);
 
     BSP_LCD_ClearStringLine(2);
     snprintf(line, sizeof(line), "Cfg: %s", data->config_source == 0 ? "FLASH" : "DEFAULT");
-    BSP_LCD_DisplayStringAtLine(2, (uint8_t *)line);
+    BSP_LCD_DisplayStringAtLine(2, (uint8_t *) line);
 
     /* BME280 section */
     BSP_LCD_ClearStringLine(3);
-    BSP_LCD_DisplayStringAtLine(3, (uint8_t *)"--- BME280 ---");
+    BSP_LCD_DisplayStringAtLine(3, (uint8_t *) "--- BME280 ---");
 
     BSP_LCD_ClearStringLine(4);
-    snprintf(line, sizeof(line), "Temp:  %.1f C  %s", (double)data->temperature,
+    snprintf(line, sizeof(line), "Temp:  %.1f C  %s", (double) data->temperature,
              (data->threshold_mask & BME280_THRESH_TEMP_HIGH) ? "[!]" : "");
-    BSP_LCD_DisplayStringAtLine(4, (uint8_t *)line);
+    BSP_LCD_DisplayStringAtLine(4, (uint8_t *) line);
 
     BSP_LCD_ClearStringLine(5);
-    snprintf(line, sizeof(line), "Hum:   %.1f %%  %s", (double)data->humidity,
+    snprintf(line, sizeof(line), "Hum:   %.1f %%  %s", (double) data->humidity,
              (data->threshold_mask & BME280_THRESH_HUM_HIGH) ? "[!]" : "");
-    BSP_LCD_DisplayStringAtLine(5, (uint8_t *)line);
+    BSP_LCD_DisplayStringAtLine(5, (uint8_t *) line);
 
     BSP_LCD_ClearStringLine(6);
-    snprintf(line, sizeof(line), "Pres: %.0f hPa %s", (double)data->pressure,
+    snprintf(line, sizeof(line), "Pres: %.0f hPa %s", (double) data->pressure,
              (data->threshold_mask & BME280_THRESH_PRES_LOW) ? "[!]" : "");
-    BSP_LCD_DisplayStringAtLine(6, (uint8_t *)line);
+    BSP_LCD_DisplayStringAtLine(6, (uint8_t *) line);
 
     /* Gyroscope section */
     BSP_LCD_ClearStringLine(8);
-    BSP_LCD_DisplayStringAtLine(8, (uint8_t *)"--- Gyroscope ---");
+    BSP_LCD_DisplayStringAtLine(8, (uint8_t *) "--- Gyroscope ---");
 
     BSP_LCD_ClearStringLine(9);
-    snprintf(line, sizeof(line), "X: %.1f dps", (double)data->gyro_x_dps);
-    BSP_LCD_DisplayStringAtLine(9, (uint8_t *)line);
+    snprintf(line, sizeof(line), "X: %.1f dps", (double) data->gyro_x_dps);
+    BSP_LCD_DisplayStringAtLine(9, (uint8_t *) line);
 
     BSP_LCD_ClearStringLine(10);
-    snprintf(line, sizeof(line), "Y: %.1f dps", (double)data->gyro_y_dps);
-    BSP_LCD_DisplayStringAtLine(10, (uint8_t *)line);
+    snprintf(line, sizeof(line), "Y: %.1f dps", (double) data->gyro_y_dps);
+    BSP_LCD_DisplayStringAtLine(10, (uint8_t *) line);
 
     BSP_LCD_ClearStringLine(11);
-    snprintf(line, sizeof(line), "Z: %.1f dps", (double)data->gyro_z_dps);
-    BSP_LCD_DisplayStringAtLine(11, (uint8_t *)line);
+    snprintf(line, sizeof(line), "Z: %.1f dps", (double) data->gyro_z_dps);
+    BSP_LCD_DisplayStringAtLine(11, (uint8_t *) line);
 
     BSP_LCD_ClearStringLine(12);
     snprintf(line, sizeof(line), "%s", data->shock_detected ? "SHOCK" : "     ");
-    BSP_LCD_DisplayStringAtLine(12, (uint8_t *)line);
+    BSP_LCD_DisplayStringAtLine(12, (uint8_t *) line);
 
     /* Fan section */
     BSP_LCD_ClearStringLine(13);
-    BSP_LCD_DisplayStringAtLine(13, (uint8_t *)"--- Fan ---");
+    BSP_LCD_DisplayStringAtLine(13, (uint8_t *) "--- Fan ---");
 
     BSP_LCD_ClearStringLine(14);
-    snprintf(line, sizeof(line), "RPM:%u Duty:%u%%", (unsigned)data->fan_rpm, (unsigned)data->fan_duty);
-    BSP_LCD_DisplayStringAtLine(14, (uint8_t *)line);
+    snprintf(line, sizeof(line), "RPM:%u Duty:%u%%", (unsigned) data->fan_rpm, (unsigned) data->fan_duty);
+    BSP_LCD_DisplayStringAtLine(14, (uint8_t *) line);
 
     BSP_LCD_ClearStringLine(15);
     snprintf(line, sizeof(line), "%s", data->fan_pid_active ? "PID" : "   ");
-    BSP_LCD_DisplayStringAtLine(15, (uint8_t *)line);
+    BSP_LCD_DisplayStringAtLine(15, (uint8_t *) line);
 
     render_footer(data);
 }
@@ -177,12 +177,12 @@ static void render_safe_state(const LcdDisplayData_t *data) {
         BSP_LCD_ClearStringLine(i);
     }
 
-    BSP_LCD_DisplayStringAtLine(2, (uint8_t *)"     SAFE STATE");
-    BSP_LCD_DisplayStringAtLine(4, (uint8_t *)" Cause: watchdog");
-    BSP_LCD_DisplayStringAtLine(7, (uint8_t *)" Send CMD_CLEAR_WD");
+    BSP_LCD_DisplayStringAtLine(2, (uint8_t *) "     SAFE STATE");
+    BSP_LCD_DisplayStringAtLine(4, (uint8_t *) " Cause: watchdog");
+    BSP_LCD_DisplayStringAtLine(7, (uint8_t *) " Send CMD_CLEAR_WD");
 
-    snprintf(line, sizeof(line), " Uptime: %lus", (unsigned long)data->uptime_s);
-    BSP_LCD_DisplayStringAtLine(9, (uint8_t *)line);
+    snprintf(line, sizeof(line), " Uptime: %lus", (unsigned long) data->uptime_s);
+    BSP_LCD_DisplayStringAtLine(9, (uint8_t *) line);
 
     render_footer(data);
 }
@@ -191,8 +191,8 @@ static void render_standby(void) {
     for (uint8_t i = 0; i < LCD_TOTAL_LINES; i++) {
         BSP_LCD_ClearStringLine(i);
     }
-    BSP_LCD_DisplayStringAtLine(4, (uint8_t *)"       STANDBY");
-    BSP_LCD_DisplayStringAtLine(6, (uint8_t *)"   Going to sleep...");
+    BSP_LCD_DisplayStringAtLine(4, (uint8_t *) "       STANDBY");
+    BSP_LCD_DisplayStringAtLine(6, (uint8_t *) "   Going to sleep...");
 }
 
 void lcd_update(const LcdDisplayData_t *data) {
