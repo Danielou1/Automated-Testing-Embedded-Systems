@@ -7,4 +7,5 @@ RUN apt install -y \
     ninja-build \
     gcc-arm-none-eabi \
     binutils-arm-none-eabi \
-    doxygen
+    doxygen \
+    graphviz
