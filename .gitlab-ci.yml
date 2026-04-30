@@ -52,6 +52,8 @@ clang-tidy:
 # WS-REQ-CI-016 Secrets SHALL NOT be committed to the repository
 secret-scan:
   stage: lint
+  tags: [host]
+  timeout: 10 minutes
   script:
     - echo "Running secret scan..."
     - |
