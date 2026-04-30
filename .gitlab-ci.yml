@@ -17,7 +17,7 @@ workflow:
 
 # WS-REQ-CI-001 - default image for all jobs
 default:
-  image: astfes_image:latest
+  image: astfes_ci_image:latest
 
 # ---------------------------------------------------------------------------
 # Stage: lint
