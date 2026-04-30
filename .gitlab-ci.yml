@@ -19,14 +19,18 @@ workflow:
 # Stage: lint
 # ---------------------------------------------------------------------------
 # WS-REQ-LNT-020 - clang-format over all files under src/
+# WS-REQ-CI-014 - host-only stage, 10 min max
 clang-format:
   stage: lint
+  timeout: 10 minutes
   script:
     - find src/ -name '*.c' -o -name '*.h' | xargs clang-format --dry-run --Werror
 
 # WS-REQ-LNT-030 - clang-tidy using compile_commands.json from CMake
+# WS-REQ-CI-014 - host-only stage, 10 min max
 clang-tidy:
   stage: lint
+  timeout: 10 minutes
   script:
     - cmake -DCMAKE_TOOLCHAIN_FILE=cmake/stm32f429.cmake -DBUILD_CONFIG=DEBUG -B build/lint -S .
     - find src/ -name '*.c' | xargs clang-tidy -p build/lint
@@ -34,16 +38,20 @@ clang-tidy:
 # ---------------------------------------------------------------------------
 # Stage: build
 # ---------------------------------------------------------------------------
+# WS-REQ-CI-014 - host-only stage, 10 min max
 build:
   stage: build
+  timeout: 10 minutes
   script:
     - echo "build stage placeholder"
 
 # ---------------------------------------------------------------------------
 # Stage: unit-test-host
 # ---------------------------------------------------------------------------
+# WS-REQ-CI-014 - host-only stage, 10 min max
 unit-test-host:
   stage: unit-test-host
+  timeout: 10 minutes
   script:
     - echo "unit-test-host stage placeholder"
 
@@ -58,8 +66,10 @@ unit-test-target:
 # ---------------------------------------------------------------------------
 # Stage: integration-test
 # ---------------------------------------------------------------------------
+# WS-REQ-CI-014 - host-only stage, 10 min max
 integration-test:
   stage: integration-test
+  timeout: 10 minutes
   script:
     - echo "integration-test stage placeholder"
 
@@ -74,8 +84,10 @@ system-test:
 # ---------------------------------------------------------------------------
 # Stage: docs
 # ---------------------------------------------------------------------------
+# WS-REQ-CI-014 - host-only stage, 10 min max
 docs:
   stage: docs
+  timeout: 10 minutes
   script:
     - echo "docs stage placeholder"
 
