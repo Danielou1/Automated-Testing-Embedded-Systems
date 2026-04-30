@@ -1,6 +1,10 @@
 # Build artifacts
 build/
 compile_commands.json
+
+# Doxygen generated output
+public/
+doxygen/
 .cache
 
 # IDE / editor
