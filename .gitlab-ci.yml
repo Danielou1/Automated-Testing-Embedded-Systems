@@ -101,22 +101,31 @@ system-test:
 # ---------------------------------------------------------------------------
 # Stage: docs
 # ---------------------------------------------------------------------------
-# WS-REQ-CI-014 - host-only stage, 10 min max
 docs:
   stage: docs
   tags: [host]
   timeout: 10 minutes
   script:
-    - echo "docs stage placeholder"
+    - doxygen Doxyfile
+  artifacts:
+    paths:
+      - public/
+    expire_in: 30 days
 
 # ---------------------------------------------------------------------------
 # Stage: deploy-pages
-# WS-REQ-CI-013 - only runs on default branch
+# WS-REQ-CI-013  - only runs on default branch
+# WS-REQ-DOC-013 - deploy HTML output to GitLab Pages
 # ---------------------------------------------------------------------------
 pages:
   stage: deploy-pages
   tags: [host]
+  needs: [docs]
   script:
-    - echo "deploy-pages placeholder"
+    - echo "Deploying Doxygen HTML to GitLab Pages"
+  artifacts:
+    paths:
+      - public/
+    expire_in: 30 days
   rules:
     - if: $CI_COMMIT_BRANCH == "master"
