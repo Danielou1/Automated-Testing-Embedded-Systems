@@ -40,6 +40,6 @@ static bool gyro_read_xyz_impl(float *x, float *y, float *z) {
 
 /** Real gyroscope driver instance. */
 GyroInterface_t gyro = {
-    .init     = gyro_driver_init,
+    .init = gyro_driver_init,
     .read_xyz = gyro_read_xyz_impl,
 };

@@ -29,14 +29,14 @@ static void backup_write(uint32_t value) { RTC->BKP0R = value; }
 ResetReason_t reset_reason_detect(void) {
     backup_access_enable();
 
-    const uint32_t csr       = RCC->CSR;
-    const bool     iwdg_flag = (csr & RCC_CSR_IWDGRSTF) != 0U;
-    const bool     pin_flag  = (csr & RCC_CSR_PINRSTF) != 0U;
-    const bool     por_flag  = (csr & RCC_CSR_PORRSTF) != 0U;
-    const bool     bor_flag  = (csr & RCC_CSR_BORRSTF) != 0U;
-    const bool     sft_flag  = (csr & RCC_CSR_SFTRSTF) != 0U;
-    const bool     sb_flag   = (PWR->CSR & PWR_CSR_SBF) != 0U;
-    const bool     wu_flag   = (PWR->CSR & PWR_CSR_WUF) != 0U;
+    const uint32_t csr = RCC->CSR;
+    const bool iwdg_flag = (csr & RCC_CSR_IWDGRSTF) != 0U;
+    const bool pin_flag = (csr & RCC_CSR_PINRSTF) != 0U;
+    const bool por_flag = (csr & RCC_CSR_PORRSTF) != 0U;
+    const bool bor_flag = (csr & RCC_CSR_BORRSTF) != 0U;
+    const bool sft_flag = (csr & RCC_CSR_SFTRSTF) != 0U;
+    const bool sb_flag = (PWR->CSR & PWR_CSR_SBF) != 0U;
+    const bool wu_flag = (PWR->CSR & PWR_CSR_WUF) != 0U;
     const uint32_t bkp_magic = backup_read();
 
     ResetReason_t reason;

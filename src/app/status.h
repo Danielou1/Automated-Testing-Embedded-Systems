@@ -46,6 +46,7 @@
 #include "reset.h"
 #include "semphr.h"
 #include "state_machine.h"
+
 #include <stdbool.h>
 #include <stdint.h>
 
@@ -55,10 +56,10 @@
  * All fields in this section are atomic scalars and are accessed lock-free.
  */
 typedef struct {
-    volatile SystemState_t  state;             /**< Current system state (atomic) */
-    volatile ResetReason_t  last_reset_reason; /**< Detected reset source at boot (atomic) */
-    volatile ConfigSource_t config_source;     /**< Flash or default config indicator (atomic) */
-    volatile uint32_t       uptime_s;          /**< Seconds since scheduler start (atomic) */
+    volatile SystemState_t state;             /**< Current system state (atomic) */
+    volatile ResetReason_t last_reset_reason; /**< Detected reset source at boot (atomic) */
+    volatile ConfigSource_t config_source;    /**< Flash or default config indicator (atomic) */
+    volatile uint32_t uptime_s;               /**< Seconds since scheduler start (atomic) */
 } StatusSystem_t;
 
 /**
@@ -69,11 +70,11 @@ typedef struct {
  * required (see SELFTEST in state_machine.c).
  */
 typedef struct {
-    volatile bool sensor_ok;          /**< true if last read succeeded (atomic; also covered by section mutex) */
-    float         last_temp;          /**< Last temperature reading in deg C */
-    float         last_humidity;      /**< Last humidity reading in %RH */
-    float         last_pressure;      /**< Last pressure reading in hPa */
-    uint8_t       threshold_exceeded; /**< Bitmask of exceeded thresholds (BME280_THRESH_*) */
+    volatile bool sensor_ok;    /**< true if last read succeeded (atomic; also covered by section mutex) */
+    float last_temp;            /**< Last temperature reading in deg C */
+    float last_humidity;        /**< Last humidity reading in %RH */
+    float last_pressure;        /**< Last pressure reading in hPa */
+    uint8_t threshold_exceeded; /**< Bitmask of exceeded thresholds (BME280_THRESH_*) */
 } StatusBme280_t;
 
 /**
@@ -83,11 +84,11 @@ typedef struct {
  * reason as in `StatusBme280_t`.
  */
 typedef struct {
-    volatile bool sensor_ok;      /**< true if last read succeeded (atomic; also covered by section mutex) */
-    bool          shock_detected; /**< true if any axis rate exceeds shock threshold */
-    float         current_x_dps;  /**< Last X-axis angular rate in deg/s */
-    float         current_y_dps;  /**< Last Y-axis angular rate in deg/s */
-    float         current_z_dps;  /**< Last Z-axis angular rate in deg/s */
+    volatile bool sensor_ok; /**< true if last read succeeded (atomic; also covered by section mutex) */
+    bool shock_detected;     /**< true if any axis rate exceeds shock threshold */
+    float current_x_dps;     /**< Last X-axis angular rate in deg/s */
+    float current_y_dps;     /**< Last Y-axis angular rate in deg/s */
+    float current_z_dps;     /**< Last Z-axis angular rate in deg/s */
 } StatusGyro_t;
 
 /**
@@ -96,9 +97,9 @@ typedef struct {
  * Writers take `g_status_fan_mutex`.
  */
 typedef struct {
-    uint16_t current_rpm;        /**< Measured fan speed in RPM */
-    uint8_t  current_duty_cycle; /**< Current PWM duty cycle (0–100 %) */
-    bool     pid_active;         /**< true if PID control loop is running */
+    uint16_t current_rpm;       /**< Measured fan speed in RPM */
+    uint8_t current_duty_cycle; /**< Current PWM duty cycle (0–100 %) */
+    bool pid_active;            /**< true if PID control loop is running */
 } StatusFan_t;
 
 /**
@@ -107,8 +108,8 @@ typedef struct {
  * Writers take `g_status_flash_mutex`.
  */
 typedef struct {
-    uint32_t write_cycles;  /**< Total flash sector write cycles (wear counter) */
-    bool     last_write_ok; /**< true if last flash write succeeded */
+    uint32_t write_cycles; /**< Total flash sector write cycles (wear counter) */
+    bool last_write_ok;    /**< true if last flash write succeeded */
 } StatusFlash_t;
 
 /**
@@ -128,10 +129,10 @@ typedef struct {
 typedef struct {
     StatusSystem_t system; /**< System state and uptime (atomic scalars) */
     StatusBme280_t bme280; /**< BME280 sensor status (g_status_bme280_mutex) */
-    StatusGyro_t   gyro;   /**< Gyroscope status (g_status_gyro_mutex) */
-    StatusFan_t    fan;    /**< Fan control status (g_status_fan_mutex) */
-    StatusFlash_t  flash;  /**< Flash persistence status (g_status_flash_mutex) */
-    StatusLog_t    log;    /**< Log buffer status (atomic scalars) */
+    StatusGyro_t gyro;     /**< Gyroscope status (g_status_gyro_mutex) */
+    StatusFan_t fan;       /**< Fan control status (g_status_fan_mutex) */
+    StatusFlash_t flash;   /**< Flash persistence status (g_status_flash_mutex) */
+    StatusLog_t log;       /**< Log buffer status (atomic scalars) */
 } Status_t;
 
 /** Global status instance. */

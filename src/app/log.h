@@ -14,8 +14,8 @@
  */
 typedef enum {
     LOG_LEVEL_DEBUG = 0, /**< Verbose debug output */
-    LOG_LEVEL_INFO  = 1, /**< Normal operational events (state transitions, init) */
-    LOG_LEVEL_WARN  = 2, /**< Abnormal but recoverable conditions */
+    LOG_LEVEL_INFO = 1,  /**< Normal operational events (state transitions, init) */
+    LOG_LEVEL_WARN = 2,  /**< Abnormal but recoverable conditions */
     LOG_LEVEL_ERROR = 3, /**< Errors requiring attention (SAFE_STATE triggers) */
     LOG_LEVEL_FATAL = 4, /**< Unrecoverable errors (FAULT entry) */
 } LogLevel_t;
@@ -26,20 +26,20 @@ typedef enum {
 typedef enum {
     LOG_SOURCE_SYSTEM = 0x00, /**< State machine and system-level events */
     LOG_SOURCE_BME280 = 0x01, /**< BME280 sensor events */
-    LOG_SOURCE_GYRO   = 0x02, /**< Gyroscope events */
-    LOG_SOURCE_FAN    = 0x03, /**< Fan control events */
-    LOG_SOURCE_CAN    = 0x04, /**< CAN bus events */
-    LOG_SOURCE_FLASH  = 0x05, /**< Flash storage events */
+    LOG_SOURCE_GYRO = 0x02,   /**< Gyroscope events */
+    LOG_SOURCE_FAN = 0x03,    /**< Fan control events */
+    LOG_SOURCE_CAN = 0x04,    /**< CAN bus events */
+    LOG_SOURCE_FLASH = 0x05,  /**< Flash storage events */
 } LogSource_t;
 
 /**
  * @brief A single log entry.
  */
 typedef struct {
-    uint32_t    timestamp_seq; /**< Monotonic sequence counter (not wall-clock time) */
-    LogLevel_t  level;         /**< Severity level */
-    LogSource_t source;        /**< Originating module */
-    uint32_t    code;          /**< Module-specific event code */
+    uint32_t timestamp_seq; /**< Monotonic sequence counter (not wall-clock time) */
+    LogLevel_t level;       /**< Severity level */
+    LogSource_t source;     /**< Originating module */
+    uint32_t code;          /**< Module-specific event code */
 } LogEntry_t;
 
 /** @name Fan log codes (LOG_SOURCE_FAN) */
