@@ -51,9 +51,8 @@ cppcheck:
   timeout: 10 minutes
   script:
     - cppcheck --enable=all --inconclusive \
-        -Isrc \
-        -Iinclude \
-        src/ 2> cppcheck.txt || true
+        -Isrc -Iinclude \
+        src/ > cppcheck.txt 2>&1 || true
   artifacts:
     paths:
       - cppcheck.txt
