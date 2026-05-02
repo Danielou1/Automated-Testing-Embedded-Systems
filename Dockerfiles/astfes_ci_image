@@ -10,6 +10,7 @@ RUN apt-get update && apt-get install -y \
     gcc-arm-none-eabi \
     binutils-arm-none-eabi \
     doxygen \
+    gcovr \
     graphviz \
     wget \
     tar \
