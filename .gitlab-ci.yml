@@ -50,7 +50,9 @@ build:
   tags: [host]
   timeout: 10 minutes
   script:
-    - ci/collect_build_metrics.sh
+    - bash ci/build_firmware.sh
+    - bash ci/collect_build_metrics.sh
+    - bash ci/check_binary_size.sh
   artifacts:
     paths:
       - build/ci/
