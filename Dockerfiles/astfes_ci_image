@@ -1,0 +1,10 @@
+FROM astfes_image:latest
+
+RUN apt install -y \
+    clang-format \
+    clang-tidy \
+    cmake \
+    ninja-build \
+    gcc-arm-none-eabi \
+    binutils-arm-none-eabi \
+    doxygen

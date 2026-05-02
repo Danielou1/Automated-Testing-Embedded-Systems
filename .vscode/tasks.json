@@ -33,6 +33,18 @@
             "command": "./scripts/flash.sh",
             "args": ["release"],
             "problemMatcher": "$gcc"
+        },
+        {
+            "label": "Run unit tests (host)",
+            "type": "shell",
+            "command": "./scripts/test.sh",
+            "problemMatcher": "$gcc"
+        },
+        {
+            "label": "Run unit tests with coverage (host)",
+            "type": "shell",
+            "command": "./scripts/coverage.sh",
+            "problemMatcher": "$gcc"
         }
     ]
 }
