@@ -50,7 +50,10 @@ cppcheck:
   tags: [host]
   timeout: 10 minutes
   script:
-    - cppcheck --enable=all --inconclusive --quiet --error-exitcode=0 src/ 2> cppcheck.txt
+    - cppcheck --enable=all --inconclusive \
+        -Isrc \
+        -Iinclude \
+        src/ 2> cppcheck.txt || true
   artifacts:
     paths:
       - cppcheck.txt
