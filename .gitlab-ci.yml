@@ -78,7 +78,7 @@ unit-test-host:
   script:
     - cmake -B build/tests -S . -DBUILD_UNIT_TESTING=ON
     - cmake --build build/tests
-    - ctest --test-dir build/tests --output-on-failure --output-junit junit.xml
+    - ctest --test-dir build/tests --output-on-failure --output-junit build/tests/junit.xml
   artifacts:
     when: always
     reports:
