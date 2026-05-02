@@ -43,6 +43,19 @@ clang-tidy:
     - cmake -DCMAKE_TOOLCHAIN_FILE=cmake/stm32f429.cmake -DBUILD_CONFIG=DEBUG -B build/lint -S .
     - find src/ -name '*.c' | xargs clang-tidy -p build/lint
 
+# WS-REQ-LNT-035 - cppcheck as secondary analyzer (warnings only)
+# WS-REQ-CI-014 - host-only stage, 10 min max
+cppcheck:
+  stage: lint
+  tags: [host]
+  timeout: 10 minutes
+  script:
+    - cppcheck --enable=all --inconclusive --quiet --error-exitcode=0 src/ 2> cppcheck.txt
+  artifacts:
+    paths:
+      - cppcheck.txt
+    expire_in: 30 days
+
 # WS-REQ-CI-016 Secrets SHALL NOT be committed to the repository
 secret-scan:
   stage: lint
