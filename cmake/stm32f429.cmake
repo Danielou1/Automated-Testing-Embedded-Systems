@@ -43,8 +43,9 @@ set(CMAKE_ASM_FLAGS_INIT "${CPU_FLAGS}")
 # a successful link step is possible.
 set(LINKER_SCRIPT "${CMAKE_SOURCE_DIR}/cmake/STM32F429ZITx_FLASH.ld")
 
+# WS-REQ-NFR-020 - --print-memory-usage exposes flash/RAM usage for both configs
 set(CMAKE_EXE_LINKER_FLAGS_INIT
-    "${CPU_FLAGS} -T${LINKER_SCRIPT} -Wl,--gc-sections -specs=nosys.specs -specs=nano.specs -u _printf_float"
+    "${CPU_FLAGS} -T${LINKER_SCRIPT} -Wl,--gc-sections,--print-memory-usage -specs=nosys.specs -specs=nano.specs -u _printf_float"
 )
 
 # ---------------------------------------------------------------------------
