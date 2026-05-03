@@ -70,24 +70,45 @@ secret-scan:
 # Stage: build
 # ---------------------------------------------------------------------------
 # WS-REQ-CI-014 - host-only stage, 10 min max
+# WS-REQ-NFR-010 - fail if RELEASE binary exceeds 512 KiB, record size as artifact
+# WS-REQ-NFR-020 - capture memory usage from both builds as artifact
 build:
   stage: build
   tags: [host]
   timeout: 10 minutes
   script:
-    - scripts/build.sh debug
-    - scripts/build.sh release
+    - ci/collect_build_metrics.sh
+  artifacts:
+    paths:
+      - build/ci/
+      - build/debug/weather_station
+      - build/debug/weather_station.bin
+      - build/debug/weather_station.hex
+      - build/release/weather_station
+      - build/release/weather_station.bin
+      - build/release/weather_station.hex
+    expire_in: 30 days
 
 # ---------------------------------------------------------------------------
 # Stage: unit-test-host
 # ---------------------------------------------------------------------------
-# WS-REQ-CI-014 - host-only stage, 10 min max
+# WS-REQ-CI-014  - host-only stage, 10 min max
+# WS-REQ-UT-010  - host build configuration
+# WS-REQ-UT-031  - Unity test framework
+# WS-REQ-RPT-010 - JUnit XML for GitLab test report UI
 unit-test-host:
   stage: unit-test-host
   tags: [host]
   timeout: 10 minutes
   script:
-    - echo "unit-test-host stage placeholder"
+    - cmake -B build/tests -S . -DBUILD_UNIT_TESTING=ON
+    - cmake --build build/tests
+    - ctest --test-dir build/tests --output-on-failure --output-junit build/tests/junit.xml
+  artifacts:
+    when: always
+    reports:
+      junit: build/tests/junit.xml
+    expire_in: 30 days
 
 # ---------------------------------------------------------------------------
 # Stage: unit-test-target
