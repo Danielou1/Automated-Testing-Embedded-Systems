@@ -55,16 +55,15 @@ secret-scan:
   tags: [host]
   timeout: 10 minutes
   script:
-    - echo "Running secret scan..."
     - |
-      if grep -RInEi '(secret|token|password)[A-Z0-9_]*\s*[:=]\s*["'\''`]' \
-        --exclude-dir={.git,doxygen,build} \
-        --include=\*.{c,h,cpp,hpp,txt} \
+      if grep -RInEi '([A-Z0-9_]*)(secret|token|password)[A-Z0-9_]*\s*[:=]\s*["'\''`][^"'\''`]+["'\''`]' \
+        --exclude-dir={.git,doxygen,build,node_modules} \
+        --binary-files=without-match \
         .; then
-        echo "Secrets detected in repository!"
+        echo "Potential secrets found in repository!"
         exit 1
       else
-        echo "No secrets found"
+        echo "No secrets detected"
       fi
 
 # ---------------------------------------------------------------------------
