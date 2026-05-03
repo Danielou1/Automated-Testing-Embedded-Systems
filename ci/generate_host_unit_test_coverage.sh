@@ -40,6 +40,8 @@ gcovr -r . \
   --exclude 'build/.*' \
   --exclude '.*/_deps/.*' \
   --exclude 'st_tree/.*' \
+  --fail-under-line 80 \
+  --fail-under-branch 60 \
   --txt-summary
 
 printf 'Coverage report: %s\n' "$HTML_INDEX"
