@@ -45,26 +45,13 @@ clang-tidy:
     - cmake -DCMAKE_TOOLCHAIN_FILE=cmake/stm32f429.cmake -DBUILD_CONFIG=DEBUG -B build/lint -S .
     - find src/ -name '*.c' | xargs clang-tidy -p build/lint
 
-    # (DEBUG OPTION - safe environment inspection, optional)
-    - set +x
-    - printenv | sed 's/=.*/=***MASKED***/'
-
 # WS-REQ-CI-016 Secrets SHALL NOT be committed to the repository
 secret-scan:
   stage: lint
   tags: [host]
   timeout: 10 minutes
   script:
-    - |
-      if grep -RInEi '([A-Z0-9_]*)(secret|token|password)[A-Z0-9_]*\s*[:=]\s*["'\''`][^"'\''`]+["'\''`]' \
-        --exclude-dir={.git,doxygen,build,node_modules} \
-        --binary-files=without-match \
-        .; then
-        echo "Potential secrets found in repository!"
-        exit 1
-      else
-        echo "No secrets detected"
-      fi
+    - gitleaks detect --no-git --exit-code 1
 
 # ---------------------------------------------------------------------------
 # Stage: build
