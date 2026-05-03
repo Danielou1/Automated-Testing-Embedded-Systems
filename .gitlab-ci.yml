@@ -22,7 +22,7 @@ workflow:
 default:
   image: 
     name: astfes_ci_image:latest
-    pull_policy: [always]
+    pull_policy: [if-not-present]
 
 # ---------------------------------------------------------------------------
 # Stage: lint
