@@ -47,15 +47,14 @@ clang-tidy:
 # WS-REQ-CI-014 - host-only stage, 10 min max
 cppcheck:
   stage: lint
-  image: 
-    name: facthunder/cppcheck:latest
-    entrypoint: [""]
   tags: [host]
   timeout: 10 minutes
   script:
     - cppcheck --enable=all --inconclusive \
-        -Isrc -Iinclude \
-        src/ > cppcheck.txt 2>&1 || true
+      -Isrc -Iinclude \
+      --suppress=missingInclude \
+      --suppress=missingIncludeSystem \
+      src/
   artifacts:
     paths:
       - cppcheck.txt
