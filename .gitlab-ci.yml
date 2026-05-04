@@ -51,10 +51,8 @@ cppcheck:
   timeout: 10 minutes
   script:
     - cppcheck --enable=all --inconclusive \
-      -Isrc -Iinclude \
-      --suppress=missingInclude \
-      --suppress=missingIncludeSystem \
-      src/
+       -Ifirmware/src -Ifirmware/include \
+       firmware/src/
   artifacts:
     paths:
       - cppcheck.txt
