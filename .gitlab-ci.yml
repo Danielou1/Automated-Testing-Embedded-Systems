@@ -50,11 +50,12 @@ cppcheck:
   tags: [host]
   timeout: 10 minutes
   script:
+    - pwd
+    - ls -la
     - cppcheck --enable=all --inconclusive \
         -Isrc \
         --suppress=missingInclude \
         --suppress=missingIncludeSystem \
-        --suppress=unusedFunction \
         src/ > cppcheck.txt 2>&1 || true
   artifacts:
     paths:
