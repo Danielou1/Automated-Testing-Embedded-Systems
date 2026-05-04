@@ -47,6 +47,7 @@ clang-tidy:
 # WS-REQ-CI-014 - host-only stage, 10 min max
 cppcheck:
   stage: lint
+  image: neszt/cppcheck:latest
   tags: [host]
   timeout: 10 minutes
   script:
