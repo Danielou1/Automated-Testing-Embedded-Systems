@@ -28,3 +28,7 @@ doxygen/
 # OS metadata
 .DS_Store
 Thumbs.db
+
+# Local development files
+CLAUDE.md
+todo
