@@ -1,3 +1,4 @@
+
 # WS-REQ-CI-011 - required stages in order
 stages:
   - lint
@@ -22,6 +23,7 @@ default:
 # ---------------------------------------------------------------------------
 # Stage: lint
 # ---------------------------------------------------------------------------
+
 # WS-REQ-LNT-020 - clang-format over all files under src/
 # WS-REQ-CI-014 - host-only stage, 10 min max
 clang-format:
@@ -40,6 +42,14 @@ clang-tidy:
   script:
     - cmake -DCMAKE_TOOLCHAIN_FILE=cmake/stm32f429.cmake -DBUILD_CONFIG=DEBUG -B build/lint -S .
     - find src/ -name '*.c' | xargs clang-tidy -p build/lint
+
+# WS-REQ-CI-016 Secrets SHALL NOT be committed to the repository
+secret-scan:
+  stage: lint
+  tags: [host]
+  timeout: 10 minutes
+  script:
+    - gitleaks detect --no-git --exit-code 1
 
 # ---------------------------------------------------------------------------
 # Stage: build
