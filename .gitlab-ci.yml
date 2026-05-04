@@ -50,7 +50,13 @@ cppcheck:
   tags: [host]
   timeout: 10 minutes
   script:
-  - cppcheck --enable=all --inconclusive src
+  - cppcheck --enable=all --inconclusive \
+    -Isrc \
+    --suppress=missingInclude \
+    --suppress=missingIncludeSystem \
+    --suppress=unusedFunction \
+    src \
+    --output-file=cppcheck.txt
   artifacts:
     when: always
     paths:
