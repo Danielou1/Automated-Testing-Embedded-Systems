@@ -15,10 +15,8 @@ void test_dummy_add(void)
     TEST_ASSERT_EQUAL_INT(3, dummy_add(1, 2));
 }
 
-int main(void)
+void register_tests(void)
 {
-    UNITY_BEGIN();
     RUN_TEST(test_one_equals_one);
     RUN_TEST(test_dummy_add);
-    return UNITY_END();
 }
