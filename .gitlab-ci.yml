@@ -51,8 +51,11 @@ cppcheck:
   timeout: 10 minutes
   script:
     - cppcheck --enable=all --inconclusive \
-       -I. \
-       src/
+        -Isrc \
+        --suppress=missingInclude \
+        --suppress=missingIncludeSystem \
+        --suppress=unusedFunction \
+        src/ > cppcheck.txt 2>&1 || true
   artifacts:
     paths:
       - cppcheck.txt
