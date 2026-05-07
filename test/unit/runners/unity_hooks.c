@@ -1,3 +1,4 @@
+#include "unity_hooks.h"
 #include <stddef.h>
 
 static void (*active_setUp)(void) = NULL;

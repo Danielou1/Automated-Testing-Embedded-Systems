@@ -1,4 +1,5 @@
 #include "debug.h"
+#include "unity_config.h"
 
 void unity_uart_output_char(int c)
 {

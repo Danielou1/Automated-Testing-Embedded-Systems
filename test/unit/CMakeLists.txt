@@ -116,6 +116,15 @@ if(TEST_ON_TARGET)
         ${cmsis_device_f4_SOURCE_DIR}/Include
     )
 
+    target_include_directories(unity PUBLIC
+        ${CMAKE_SOURCE_DIR}/test/unit/runners
+        ${CMAKE_SOURCE_DIR}/src/core
+    )
+
+     target_compile_definitions(unity PUBLIC
+        UNITY_INCLUDE_CONFIG_H
+    )
+
     target_link_libraries(weather_station_target_unit_tests PRIVATE
         unity
     )
@@ -143,7 +152,7 @@ if(TEST_ON_TARGET)
     # Usage:    cmake --build build --target flash_target_unit_tests
     add_custom_target(flash_target_unit_tests
         COMMAND st-flash --reset write
-            ${CMAKE_BINARY_DIR}/weather_station_target_unit_tests.bin 0x08000000
+            ${CMAKE_BINARY_DIR}/test/unit/weather_station_target_unit_tests.bin 0x08000000
         DEPENDS weather_station_target_unit_tests
         COMMENT "Flashing weather_station_target_unit_tests.bin to STM32F429 via ST-LINK"
     )
