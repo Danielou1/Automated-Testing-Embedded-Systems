@@ -14,6 +14,7 @@ RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-reco
     clang-format=1:18.0-59~exp2 \
     clang-tidy=1:18.0-59~exp2 \
     cppcheck=2.13.0-2ubuntu3 \
+    make=4.3-4.1build2 \
     cmake=3.28.3-1build7 \
     ninja-build=1.11.1-2 \
     gcc-arm-none-eabi=15:13.2.rel1-2 \
