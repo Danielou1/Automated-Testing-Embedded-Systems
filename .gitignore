@@ -32,4 +32,4 @@ Thumbs.db
 # Local development files
 CLAUDE.md
 todo
-.settings
+.settings/
