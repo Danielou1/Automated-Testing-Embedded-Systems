@@ -36,7 +36,7 @@ clang-tidy:
       run-clang-tidy -p build/lint \
         -extra-arg=-isystem/usr/lib/arm-none-eabi/include \
         -extra-arg=-isystem$(arm-none-eabi-gcc -print-file-name=include) \
-        "src/.*\.c$"
+        "/src/.*\.c$"
 
 # WS-REQ-LNT-035 - cppcheck as secondary analyzer (warnings only)
 # WS-REQ-CI-014 - host-only stage, 10 min max
