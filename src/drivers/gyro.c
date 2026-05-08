@@ -32,9 +32,9 @@ static bool gyro_read_xyz_impl(float *x, float *y, float *z) {
     float raw[3];
     BSP_GYRO_GetXYZ(raw);
 
-    *x = raw[0] / 1000.0f;
-    *y = raw[1] / 1000.0f;
-    *z = raw[2] / 1000.0f;
+    *x = raw[0] / 1000.0F;
+    *y = raw[1] / 1000.0F;
+    *z = raw[2] / 1000.0F;
     return true;
 }
 

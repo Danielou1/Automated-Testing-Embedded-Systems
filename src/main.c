@@ -44,6 +44,7 @@ static Pid_t fan_pid;
  *
  * @param pvParameters  Unused.
  */
+// NOLINTNEXTLINE(readability-function-cognitive-complexity)
 static void task_bme280(void *pvParameters) {
     (void) pvParameters;
     uint32_t seq = 0;
@@ -54,7 +55,9 @@ static void task_bme280(void *pvParameters) {
             continue;
         }
 
-        float temp, hum, pres;
+        float temp;
+        float hum;
+        float pres;
         bool read_ok = bme280.read_all(&temp, &hum, &pres);
         if (read_ok) {
             /* Compute threshold mask first (reads g_config; no g_status lock held) */
@@ -112,6 +115,7 @@ static void task_bme280(void *pvParameters) {
  *
  * @param pvParameters  Unused.
  */
+// NOLINTNEXTLINE(readability-function-cognitive-complexity)
 static void task_gyro(void *pvParameters) {
     (void) pvParameters;
     uint32_t seq = 0;
@@ -122,7 +126,9 @@ static void task_gyro(void *pvParameters) {
             continue;
         }
 
-        float x, y, z;
+        float x;
+        float y;
+        float z;
         if (gyro.read_xyz(&x, &y, &z)) {
             /* Shock detection */
             float max_rate = fabsf(x);
@@ -193,20 +199,21 @@ static void task_can_rx(void *pvParameters) {
  *
  * @param pvParameters  Unused.
  */
+// NOLINTNEXTLINE(readability-function-cognitive-complexity)
 static void task_fan(void *pvParameters) {
     (void) pvParameters;
 
     /* 50 ms loop: as ticks for vTaskDelay, as seconds for pid_update (which
      * integrates/differentiates in real units). */
     const TickType_t period = pdMS_TO_TICKS(50);
-    const float dt_s = 0.050f;
+    const float dt_s = 0.050F;
 
     /* Local state that persists across iterations (task never returns). */
     bool pid_started = false;  /* Are we currently running a PID session */
     uint32_t tick_counter = 0; /* Counts 50 ms ticks — log once every 20 (1 Hz) */
 
     /* Pre-init so the PID struct is sane even before the first ACTIVE entry. */
-    pid_init(&fan_pid, g_config.fan.pid_kp, g_config.fan.pid_ki, g_config.fan.pid_kd, 0.0f, 100.0f);
+    pid_init(&fan_pid, g_config.fan.pid_kp, g_config.fan.pid_ki, g_config.fan.pid_kd, 0.0F, 100.0F);
 
     for (;;) {
         SystemState_t st = state_machine_get_state();
@@ -254,7 +261,7 @@ static void task_fan(void *pvParameters) {
             fan.reset_tacho();
             /* Re-init PID: picks up gains changed in MAINTENANCE and clears
              * integral/derivative history from the previous session. */
-            pid_init(&fan_pid, g_config.fan.pid_kp, g_config.fan.pid_ki, g_config.fan.pid_kd, 0.0f, 100.0f);
+            pid_init(&fan_pid, g_config.fan.pid_kp, g_config.fan.pid_ki, g_config.fan.pid_kd, 0.0F, 100.0F);
             pid_started = true;
             tick_counter = 0;
             log_write(LOG_LEVEL_INFO, LOG_SOURCE_FAN, LOG_CODE_FAN_PID_START);
@@ -383,6 +390,18 @@ static void task_watchdog(void *pvParameters) {
 
 /* ---- Main --------------------------------------------------------------- */
 
+/**
+ * @brief Application entry point — HAL/clock init, reset-reason handling, peripheral
+ *        and FreeRTOS task creation, then `vTaskStartScheduler()`.
+ *
+ * Init sequence: HAL_Init → SystemClock_Config → reset reason → silent STANDBY
+ * re-entry path → debug UART → app modules → drivers → LCD → CAN → mutexes →
+ * tasks → scheduler.
+ *
+ * @return Should never return. The infinite loop after `vTaskStartScheduler()`
+ *         is a defensive guard against scheduler exit (out-of-heap, fatal config).
+ */
+// NOLINTNEXTLINE(readability-function-cognitive-complexity)
 int main(void) {
     HAL_Init();
     SystemClock_Config();
@@ -516,6 +535,7 @@ int main(void) {
 
 /* ---- Interrupt handlers ------------------------------------------------- */
 
+/** @brief FreeRTOS port hook — kernel SysTick processing. Defined by the GCC_ARM_CM4F port. */
 extern void xPortSysTickHandler(void);
 
 /**
@@ -564,6 +584,7 @@ void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hcan) {
  * @param xTask       Handle of the offending task.
  * @param pcTaskName  Name string of the offending task.
  */
+// NOLINTNEXTLINE(readability-non-const-parameter)
 void vApplicationStackOverflowHook(TaskHandle_t xTask, char *pcTaskName) {
     (void) xTask;
     (void) pcTaskName;

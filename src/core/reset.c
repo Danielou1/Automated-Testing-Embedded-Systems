@@ -15,6 +15,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+/** Magic value stored in `RTC_BKP_DR0` to flag a forced FAULT reset across `NVIC_SystemReset()`. */
 #define FAULT_MAGIC 0xFA1C0DE5U
 
 static void backup_access_enable(void) {
@@ -39,6 +40,21 @@ ResetReason_t reset_reason_detect(void) {
     const bool wu_flag = (PWR->CSR & PWR_CSR_WUF) != 0U;
     const uint32_t bkp_magic = backup_read();
 
+    /* Two distinct shapes both resolve to PIN — fold them so they can share a
+     * single branch (avoids bugprone-branch-clone) without disturbing the rest
+     * of the precedence chain.
+     *
+     *   - nrst_during_standby: SBF set, neither IWDG nor WU → NRST press while
+     *     in STANDBY. PINRSTF alone is not a clean discriminator on STM32F4
+     *     (asserted on nearly every reset via the internal reset network), so
+     *     SBF is what identifies this case.
+     *   - cold_nrst: PINRSTF asserted on a non-standby boot, with POR/BOR
+     *     absent so it is not a power-up. The extra !iwdg/!sft guards keep the
+     *     original precedence: if IWDG or SFT also fired, those arms still win
+     *     below. */
+    const bool nrst_during_standby = sb_flag && !iwdg_flag && !wu_flag;
+    const bool cold_nrst = pin_flag && !por_flag && !bor_flag && !sb_flag && !iwdg_flag && !sft_flag;
+
     ResetReason_t reason;
     if (bkp_magic == FAULT_MAGIC) {
         reason = RESET_REASON_FAULT;
@@ -54,17 +70,12 @@ ResetReason_t reset_reason_detect(void) {
          * here. If a future TB adds RTC wake, WUF will also assert on that
          * path and this arm must be extended. */
         reason = RESET_REASON_WAKEUP;
-    } else if (sb_flag) {
-        /* SBF without IWDG or WUF: NRST press during STANDBY. PINRSTF cannot
-         * be used as the discriminator — STM32F4 asserts it on nearly every
-         * reset via the internal reset network. */
+    } else if (nrst_during_standby || cold_nrst) {
         reason = RESET_REASON_PIN;
     } else if (iwdg_flag) {
         reason = RESET_REASON_WATCHDOG;
     } else if (sft_flag) {
         reason = RESET_REASON_UNKNOWN;
-    } else if (pin_flag && !por_flag && !bor_flag) {
-        reason = RESET_REASON_PIN;
     } else {
         reason = RESET_REASON_POWER_ON;
     }

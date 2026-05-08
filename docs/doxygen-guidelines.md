@@ -108,6 +108,12 @@ The `@defgroup` block in the primary header:
       SYS_STATE_SELFTEST    = 0x01, /**< Running peripheral self-tests */
   } SystemState_t;
   ```
+- Every `#define` (in `.c` and `.h` files alike) gets a `@brief` — either a
+  trailing `/**< ... */` after the value or a leading `/** ... */` block.
+  File-static macros are no exception; Doxygen's default `EXTRACT_STATIC`
+  does *not* hide them, and `WARN_AS_ERROR=YES` in `Doxyfile` will fail CI.
+- Multi-branch macros (e.g. `#ifdef X / #else / #endif`) need a `@brief` on
+  *each* branch's `#define` — Doxygen treats them as separate members.
 - Groups of related `#define`s use `@name` grouping with `@{` / `@}`.
 
 ## Struct fields

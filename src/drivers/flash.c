@@ -60,7 +60,7 @@ static bool flash_write(uint32_t address, const void *data, uint32_t size) {
         uint32_t word = 0;
         /* Copy up to 4 bytes, padding trailing bytes with 0xFF */
         for (uint32_t b = 0; b < 4U; b++) {
-            uint32_t offset = i * 4U + b;
+            uint32_t offset = (i * 4U) + b;
             if (offset < size) {
                 word |= (uint32_t) src[offset] << (b * 8U);
             } else {
@@ -68,7 +68,7 @@ static bool flash_write(uint32_t address, const void *data, uint32_t size) {
             }
         }
 
-        if (HAL_FLASH_Program(FLASH_TYPEPROGRAM_WORD, address + i * 4U, word) != HAL_OK) {
+        if (HAL_FLASH_Program(FLASH_TYPEPROGRAM_WORD, address + (i * 4U), word) != HAL_OK) {
             ok = false;
             break;
         }
