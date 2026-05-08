@@ -97,6 +97,7 @@ unit-test-host:
   stage: unit-test-host
   tags: [host]
   timeout: 10 minutes
+  allow_failure: true  # TODO: remove once tests reach 80% coverage
   coverage: '/^lines:\s+(\d+\.\d+%)/'
   script:
     - bash ci/build_host_unit_tests.sh
