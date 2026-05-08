@@ -33,11 +33,10 @@ clang-tidy:
   script:
     - cmake -DCMAKE_TOOLCHAIN_FILE=cmake/stm32f429.cmake -DBUILD_CONFIG=DEBUG -B build/lint -S .
     - |
-      SYSROOT=$(arm-none-eabi-gcc -print-sysroot)
-      GCC_INCLUDE=$(arm-none-eabi-gcc -print-file-name=include)
-      find src/ -name '*.c' | xargs clang-tidy -p build/lint \
-        --extra-arg=-isystem"${SYSROOT}/include" \
-        --extra-arg=-isystem"${GCC_INCLUDE}"
+      run-clang-tidy -p build/lint \
+        -extra-arg=-isystem/usr/lib/arm-none-eabi/include \
+        -extra-arg=-isystem$(arm-none-eabi-gcc -print-file-name=include) \
+        "src/.*\.c$"
 
 # WS-REQ-LNT-035 - cppcheck as secondary analyzer (warnings only)
 # WS-REQ-CI-014 - host-only stage, 10 min max
