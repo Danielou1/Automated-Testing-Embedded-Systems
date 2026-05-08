@@ -19,6 +19,9 @@ RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-reco
     ninja-build=1.11.1-2 \
     gcc-arm-none-eabi=15:13.2.rel1-2 \
     binutils-arm-none-eabi=2.42-1ubuntu1+23 \
+    libnewlib-arm-none-eabi=4.4.0.20231231-2 \
+    stlink-tools=1.8.0-1build2 \
+    gdb-multiarch=15.1-1ubuntu1~24.04.1 \
     doxygen=1.9.8+ds-2build5 \
     gcovr=7.0-1 \
     graphviz=2.42.2-9ubuntu0.1 \
