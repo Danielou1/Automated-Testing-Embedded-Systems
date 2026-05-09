@@ -117,11 +117,11 @@ if(TEST_ON_TARGET)
     )
 
     target_include_directories(unity PUBLIC
-        ${CMAKE_SOURCE_DIR}/test/unit/runners
-        ${CMAKE_SOURCE_DIR}/src/core
+        $<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/test/unit/runners>
+        $<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/src/core>
     )
 
-     target_compile_definitions(unity PUBLIC
+    target_compile_definitions(unity PUBLIC
         UNITY_INCLUDE_CONFIG_H
     )
 
