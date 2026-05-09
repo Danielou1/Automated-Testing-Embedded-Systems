@@ -91,6 +91,7 @@ static const ConfigDescriptor_t config_table[] = {
     {CONFIG_ID_FLASH_LOG_INTERVAL, &g_config.flash.log_interval_s, sizeof(uint16_t)},
 };
 
+/** Number of entries in #config_table (used by `CMD_READ_CONFIG`/`CMD_WRITE_CONFIG` dispatch). */
 #define CONFIG_TABLE_SIZE (sizeof(config_table) / sizeof(config_table[0]))
 
 /* ---- Public API --------------------------------------------------------- */
@@ -98,19 +99,19 @@ static const ConfigDescriptor_t config_table[] = {
 void config_init(void) {
     /* BME280 defaults */
     g_config.bme280.sample_interval_ms = 5000;
-    g_config.bme280.temp_threshold_high = 40.0f;
-    g_config.bme280.humidity_threshold_high = 80.0f;
-    g_config.bme280.pressure_threshold_low = 950.0f;
+    g_config.bme280.temp_threshold_high = 40.0F;
+    g_config.bme280.humidity_threshold_high = 80.0F;
+    g_config.bme280.pressure_threshold_low = 950.0F;
 
     /* Gyroscope defaults */
     g_config.gyro.sample_interval_ms = 100;
-    g_config.gyro.shock_threshold_dps = 200.0f;
+    g_config.gyro.shock_threshold_dps = 200.0F;
 
     /* Fan defaults */
     g_config.fan.target_rpm = 1500;
-    g_config.fan.pid_kp = 0.2f;
-    g_config.fan.pid_ki = 0.08f;
-    g_config.fan.pid_kd = 0.0f;
+    g_config.fan.pid_kp = 0.2F;
+    g_config.fan.pid_ki = 0.08F;
+    g_config.fan.pid_kd = 0.0F;
     g_config.fan.safe_state_duty_cycle = 50;
 
     /* Flash defaults */

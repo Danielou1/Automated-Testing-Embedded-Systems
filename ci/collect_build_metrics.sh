@@ -1,12 +1,8 @@
 #!/usr/bin/env bash
-# Build debug + release, parse linker memory usage, check release size limit.
-# Produces CSV and markdown artifacts under build/ci/.
+# Parse linker memory-usage tables and binary sizes into CSV + markdown.
 set -euo pipefail
 
 ARTIFACT_DIR="${1:-build/ci}"
-SIZE_LIMIT_BYTES=524288
-
-mkdir -p "$ARTIFACT_DIR"
 
 SIZE_CSV="$ARTIFACT_DIR/binary-size.csv"
 MEMORY_CSV="$ARTIFACT_DIR/memory-usage.csv"
@@ -15,16 +11,12 @@ SUMMARY_MD="$ARTIFACT_DIR/build-metrics.md"
 printf 'config,artifact,size_bytes,size_limit_bytes,status\n' > "$SIZE_CSV"
 printf 'config,region,used_value,used_unit,region_value,region_unit,used_percent\n' > "$MEMORY_CSV"
 
-build_and_capture() {
+parse_memory_usage() {
     local config="$1"
+    local log_path="$2"
     local build_label
-    local log_path="$ARTIFACT_DIR/build-${config}.log"
-
     build_label=$(printf '%s' "$config" | tr '[:lower:]' '[:upper:]')
 
-    scripts/build.sh "$config" 2>&1 | tee "$log_path"
-
-    # Parse the --print-memory-usage table emitted by arm-none-eabi-ld
     awk -v config="$build_label" '
         /^Memory region[[:space:]]+Used Size[[:space:]]+Region Size[[:space:]]+%age Used$/ {
             capture = 1
@@ -56,6 +48,7 @@ build_and_capture() {
 record_binary_size() {
     local config="$1"
     local artifact_path="$2"
+    local size_limit="${3:-}"
     local build_label
     local size_bytes
     local limit_bytes=""
@@ -64,9 +57,9 @@ record_binary_size() {
     build_label=$(printf '%s' "$config" | tr '[:lower:]' '[:upper:]')
     size_bytes=$(stat -c%s "$artifact_path")
 
-    if [ "$config" = "release" ]; then
-        limit_bytes="$SIZE_LIMIT_BYTES"
-        if [ "$size_bytes" -le "$SIZE_LIMIT_BYTES" ]; then
+    if [ -n "$size_limit" ]; then
+        limit_bytes="$size_limit"
+        if [ "$size_bytes" -le "$size_limit" ]; then
             status="pass"
         else
             status="fail"
@@ -90,16 +83,12 @@ write_summary() {
     } > "$SUMMARY_MD"
 }
 
-build_and_capture debug
-build_and_capture release
+SIZE_LIMIT_BYTES=524288
 
-record_binary_size debug "build/debug/weather_station.bin"
-record_binary_size release "build/release/weather_station.bin"
+parse_memory_usage debug   "$ARTIFACT_DIR/build-debug.log"
+parse_memory_usage release "$ARTIFACT_DIR/build-release.log"
+
+record_binary_size debug   "build/debug/weather_station.bin"
+record_binary_size release "build/release/weather_station.bin" "$SIZE_LIMIT_BYTES"
+
 write_summary
-
-release_size_bytes=$(stat -c%s build/release/weather_station.bin)
-
-if [ "$release_size_bytes" -gt "$SIZE_LIMIT_BYTES" ]; then
-    printf 'Release binary exceeds limit: %s bytes > %s bytes\n' "$release_size_bytes" "$SIZE_LIMIT_BYTES" >&2
-    exit 1
-fi

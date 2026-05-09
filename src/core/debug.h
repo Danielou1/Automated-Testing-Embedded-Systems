@@ -47,6 +47,7 @@ void debug_uart_send(const char *buf, uint16_t len);
         }                                                                                                              \
     } while (0)
 #else
+/** @brief No-op fallback when UART_LOGGING_ENABLED is undefined (release builds). */
 #define debug_printf(fmt, ...) ((void) 0)
 #endif
 

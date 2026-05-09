@@ -15,8 +15,8 @@ void pid_init(Pid_t *p, float kp, float ki, float kd, float out_min, float out_m
 }
 
 void pid_reset(Pid_t *p) {
-    p->integral = 0.0f;
-    p->prev_measurement = 0.0f;
+    p->integral = 0.0F;
+    p->prev_measurement = 0.0F;
     p->have_prev = false;
 }
 
@@ -24,8 +24,8 @@ float pid_update(Pid_t *p, float setpoint, float measurement, float dt_s) {
     float error = setpoint - measurement;
 
     /* Derivative on measurement — avoids setpoint-change kicks */
-    float d_term = 0.0f;
-    if (p->have_prev && dt_s > 0.0f) {
+    float d_term = 0.0F;
+    if (p->have_prev && dt_s > 0.0F) {
         d_term = -p->kd * (measurement - p->prev_measurement) / dt_s;
     }
     p->prev_measurement = measurement;
@@ -38,8 +38,8 @@ float pid_update(Pid_t *p, float setpoint, float measurement, float dt_s) {
 
     /* Conditional integration: only accumulate if output is not saturated in
      * the direction the error would push it. */
-    bool saturated_high = (tentative >= p->out_max) && (error > 0.0f);
-    bool saturated_low = (tentative <= p->out_min) && (error < 0.0f);
+    bool saturated_high = (tentative >= p->out_max) && (error > 0.0F);
+    bool saturated_low = (tentative <= p->out_min) && (error < 0.0F);
     if (!saturated_high && !saturated_low) {
         p->integral += p->ki * error * dt_s;
     }

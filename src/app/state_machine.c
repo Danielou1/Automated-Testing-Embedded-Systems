@@ -26,13 +26,13 @@
 
 /** @name Log event codes for state transitions */
 /** @{ */
-#define LOG_CODE_STATE_BOOT 0x0001U
-#define LOG_CODE_STATE_SELFTEST 0x0002U
-#define LOG_CODE_STATE_ACTIVE 0x0003U
-#define LOG_CODE_STATE_MAINTENANCE 0x0004U
-#define LOG_CODE_STATE_MAINTENANCE_EXIT 0x0005U
-#define LOG_CODE_STATE_FAULT 0x0006U
-#define LOG_CODE_STATE_SAFE 0x0009U
+#define LOG_CODE_STATE_BOOT 0x0001U             /**< Logged on entry to BOOT (first boot or after reset) */
+#define LOG_CODE_STATE_SELFTEST 0x0002U         /**< Logged on entry to SELFTEST */
+#define LOG_CODE_STATE_ACTIVE 0x0003U           /**< Logged on entry to ACTIVE */
+#define LOG_CODE_STATE_MAINTENANCE 0x0004U      /**< Logged on MAINTENANCE entry */
+#define LOG_CODE_STATE_MAINTENANCE_EXIT 0x0005U /**< Logged on MAINTENANCE exit back to ACTIVE */
+#define LOG_CODE_STATE_FAULT 0x0006U            /**< Logged on entry to FAULT (peripheral self-test failed) */
+#define LOG_CODE_STATE_SAFE 0x0009U             /**< Logged on entry to SAFE_STATE */
 /** @} */
 
 static SystemState_t current_state = SYS_STATE_BOOT;
@@ -98,6 +98,7 @@ void state_machine_init(void) {
     debug_printf("[STATE] BOOT");
 }
 
+// NOLINTNEXTLINE(readability-function-cognitive-complexity)
 void state_machine_run(void) {
     switch (current_state) {
     case SYS_STATE_BOOT:
@@ -193,13 +194,10 @@ void state_machine_run(void) {
 SystemState_t state_machine_get_state(void) { return current_state; }
 
 void state_machine_request_transition(SystemState_t new_state) {
-    if (current_state == SYS_STATE_ACTIVE && new_state == SYS_STATE_MAINTENANCE) {
-        requested_state = new_state;
-        transition_pending = true;
-    } else if (current_state == SYS_STATE_MAINTENANCE && new_state == SYS_STATE_ACTIVE) {
-        requested_state = new_state;
-        transition_pending = true;
-    } else if (current_state == SYS_STATE_ACTIVE && new_state == SYS_STATE_STANDBY) {
+    const bool valid = (current_state == SYS_STATE_ACTIVE && new_state == SYS_STATE_MAINTENANCE) ||
+                       (current_state == SYS_STATE_MAINTENANCE && new_state == SYS_STATE_ACTIVE) ||
+                       (current_state == SYS_STATE_ACTIVE && new_state == SYS_STATE_STANDBY);
+    if (valid) {
         requested_state = new_state;
         transition_pending = true;
     }

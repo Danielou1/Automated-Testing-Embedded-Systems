@@ -20,9 +20,8 @@
 
 /* ---- Hardware constants ------------------------------------------------- */
 
-/** PWM PSC/ARR: APB1 timer clock 90 MHz / (PSC+1=3) = 30 MHz tick; ARR=1199 → 25 kHz. */
-#define FAN_PWM_PSC 2U
-#define FAN_PWM_ARR 1199U
+#define FAN_PWM_PSC 2U    /**< PWM prescaler — APB1 timer clock 90 MHz / (PSC+1=3) = 30 MHz tick */
+#define FAN_PWM_ARR 1199U /**< PWM auto-reload — 30 MHz tick / 1200 = 25 kHz output */
 
 /** Tacho PSC: APB1 timer clock 90 MHz / (PSC+1=90) = 1 MHz tick (1 µs/tick). */
 #define FAN_TACHO_PSC 89U
@@ -138,15 +137,15 @@ static bool fan_driver_init(void) {
 }
 
 static void fan_set_duty(float pct) {
-    if (pct < 0.0f) {
-        pct = 0.0f;
+    if (pct < 0.0F) {
+        pct = 0.0F;
     }
-    if (pct > 100.0f) {
-        pct = 100.0f;
+    if (pct > 100.0F) {
+        pct = 100.0F;
     }
     /* Scale against the full ARR to preserve all 1200 PWM steps; the PID's
      * percent output carries sub-percent resolution that we want to honour. */
-    uint32_t pulse = (uint32_t) lroundf(pct * ((float) (FAN_PWM_ARR + 1U) / 100.0f));
+    uint32_t pulse = (uint32_t) lroundf(pct * ((float) (FAN_PWM_ARR + 1U) / 100.0F));
     if (pulse > FAN_PWM_ARR + 1U) {
         pulse = FAN_PWM_ARR + 1U;
     }

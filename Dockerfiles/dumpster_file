@@ -1,0 +1,33 @@
+# base source: https://circleci.com/blog/ssh-into-docker-container/
+
+
+FROM astfes_image:latest
+RUN apt install -y openssh-server rsync
+
+RUN mkdir -p /run/sshd
+
+
+RUN sed -i 's/#PermitRootLogin prohibit-password/PermitRootLogin yes/' /etc/ssh/sshd_config
+RUN sed -i 's/#PasswordAuthentication yes/PasswordAuthentication yes/' /etc/ssh/sshd_config
+
+ARG COMPUTER_NAME="astfes-pc"
+RUN useradd -m -s /bin/bash ${COMPUTER_NAME}
+RUN echo "${COMPUTER_NAME}:dumpster" | chpasswd
+RUN chown -R astfes-pc:astfes-pc /home/astfes-pc
+
+EXPOSE 22
+EXPOSE 3333
+EXPOSE 3334
+EXPOSE 3335
+EXPOSE 3336
+EXPOSE 3337
+EXPOSE 3338
+EXPOSE 3339
+EXPOSE 3340
+EXPOSE 3341
+EXPOSE 3342
+
+EXPOSE 4444
+EXPOSE 6666
+
+CMD ["/usr/sbin/sshd", "-D"]

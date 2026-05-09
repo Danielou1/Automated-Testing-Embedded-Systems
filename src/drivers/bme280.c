@@ -186,7 +186,8 @@ static bool bme280_driver_init(void) {
  * @return true on success.
  */
 static bool bme280_read_temperature_impl(float *out) {
-    float hum, pres;
+    float hum;
+    float pres;
     return bme280_read_all_impl(out, &hum, &pres);
 }
 
@@ -197,7 +198,8 @@ static bool bme280_read_temperature_impl(float *out) {
  * @return true on success.
  */
 static bool bme280_read_humidity_impl(float *out) {
-    float temp, pres;
+    float temp;
+    float pres;
     return bme280_read_all_impl(&temp, out, &pres);
 }
 
@@ -208,7 +210,8 @@ static bool bme280_read_humidity_impl(float *out) {
  * @return true on success.
  */
 static bool bme280_read_pressure_impl(float *out) {
-    float temp, hum;
+    float temp;
+    float hum;
     return bme280_read_all_impl(&temp, &hum, out);
 }
 
