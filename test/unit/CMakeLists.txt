@@ -55,8 +55,10 @@ function(add_host_unity_test test_name test_file register_prefix)
     )
 
     target_include_directories(${test_name} PRIVATE
-        ${CMAKE_SOURCE_DIR}/src/core
         ${CMAKE_SOURCE_DIR}/test/unit/runners
+        ${CMAKE_SOURCE_DIR}/test/unit/mocks
+
+        ${CMAKE_SOURCE_DIR}/src/core
     )
 
     target_link_libraries(${test_name} PRIVATE
@@ -99,17 +101,20 @@ if(TEST_ON_TARGET)
 
         # Runner and support files
         ${CMAKE_SOURCE_DIR}/test/unit/runners/target.c
-        runners/unity_hooks.c
+        ${CMAKE_SOURCE_DIR}/test/unit/runners/unity_hooks.c
         ${CMAKE_SOURCE_DIR}/test/unit/runners/unity_uart_output.c
 
         ${TARGET_TEST_INFRA_SOURCES}
     )
 
     target_include_directories(weather_station_target_unit_tests PRIVATE
+        ${CMAKE_SOURCE_DIR}/test/unit/runners
+        ${CMAKE_SOURCE_DIR}/test/unit/mocks
+        ${CMAKE_SOURCE_DIR}/test/unit/mocks/target
+
         ${CMAKE_SOURCE_DIR}/src
         ${CMAKE_SOURCE_DIR}/src/core
-
-        ${CMAKE_SOURCE_DIR}/test/unit/runners
+        ${CMAKE_SOURCE_DIR}/src/drivers
 
         ${stm32f4xx_hal_driver_SOURCE_DIR}/Inc
         ${cmsis_core_SOURCE_DIR}/CMSIS/Core/Include
