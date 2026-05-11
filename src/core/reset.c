@@ -18,13 +18,26 @@
 /** Magic value stored in `RTC_BKP_DR0` to flag a forced FAULT reset across `NVIC_SystemReset()`. */
 #define FAULT_MAGIC 0xFA1C0DE5U
 
+/**
+ * @brief Enable PWR clock and unlock the backup domain so RTC_BKP_DRx are writable.
+ */
 static void backup_access_enable(void) {
     __HAL_RCC_PWR_CLK_ENABLE();
     HAL_PWR_EnableBkUpAccess();
 }
 
+/**
+ * @brief Read the FAULT-magic backup register (RTC_BKP_DR0).
+ *
+ * @return Current value of RTC_BKP_DR0.
+ */
 static uint32_t backup_read(void) { return RTC->BKP0R; }
 
+/**
+ * @brief Write the FAULT-magic backup register (RTC_BKP_DR0).
+ *
+ * @param value  Word to store — `FAULT_MAGIC` to flag a forced reset, 0 to clear.
+ */
 static void backup_write(uint32_t value) { RTC->BKP0R = value; }
 
 ResetReason_t reset_reason_detect(void) {

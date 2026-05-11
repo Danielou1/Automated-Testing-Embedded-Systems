@@ -9,10 +9,10 @@
 
 #include <string.h>
 
-static LogEntry_t log_buffer[LOG_BUFFER_SIZE];
-static uint16_t log_head = 0;  /**< Next write position in ring buffer */
-static uint16_t log_count = 0; /**< Current number of stored entries */
-static uint32_t log_seq = 0;   /**< Monotonic sequence counter */
+static LogEntry_t log_buffer[LOG_BUFFER_SIZE]; /**< Ring buffer storage for log entries. */
+static uint16_t log_head = 0;                  /**< Next write position in ring buffer */
+static uint16_t log_count = 0;                 /**< Current number of stored entries */
+static uint32_t log_seq = 0;                   /**< Monotonic sequence counter */
 
 void log_init(void) {
     memset(log_buffer, 0, sizeof(log_buffer));

@@ -16,7 +16,7 @@
 
 #include <string.h>
 
-static TaskHandle_t rx_task;
+static TaskHandle_t rx_task; /**< Handle of the CAN RX task — notified from the FIFO0 ISR. */
 
 /** @name Maintenance challenge state */
 /** @{ */
