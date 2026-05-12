@@ -6,6 +6,10 @@
 
 static bool previous_char_was_cr;
 
+/**
+ * @brief Outputs a single character via UART.
+ * @param c The character to output.
+ */
 void unity_uart_output_char(int c)
 {
     const char ch = (char)c;
@@ -19,6 +23,10 @@ void unity_uart_output_char(int c)
     previous_char_was_cr = (ch == '\r');
 }
 
+/**
+ * @brief Outputs a string via UART.
+ * @param text The string to output.
+ */
 void unity_uart_output_string(const char *text)
 {
     if (text == NULL) {

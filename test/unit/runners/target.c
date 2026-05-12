@@ -25,6 +25,12 @@ void SysTick_Handler(void)
     HAL_IncTick();
 }
 
+/**
+ * @brief Runs a group of unit tests.
+ * @param name The name of the test group.
+ * @param register_hooks Function pointer to register hook functions.
+ * @param register_tests Function pointer to register test functions.
+ */
 static void run_test_group(const char *name, UnityRegisterFn register_hooks, UnityRegisterFn register_tests)
 {
     unity_uart_output_string("\r\n[GROUP] ");
@@ -41,6 +47,7 @@ int main(void)
     HAL_Init();
     SystemClock_Config();
 
+    // Initialise debug UART for test output and logging during tests
     debug_init();
 
     unity_uart_output_string("\r\n=== Target Unit Tests ===\r\n");

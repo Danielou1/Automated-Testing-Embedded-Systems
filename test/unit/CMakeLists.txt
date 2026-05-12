@@ -3,8 +3,9 @@ include(FetchContent)
 # Flag to enable coverage
 option(ENABLE_COVERAGE "Enable coverage instrumentation" OFF)
 
-# Enable Coverage if flag is set
-if(ENABLE_COVERAGE)
+# Enable Coverage if flag is set and we're not building for target (coverage on target is complex and not really needed
+# because we can run host tests with coverage to get the required coverage information).
+if(ENABLE_COVERAGE AND NOT TEST_ON_TARGET)
     if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
         add_compile_options(-O0 -g --coverage)
         add_link_options(--coverage)
@@ -28,7 +29,9 @@ FetchContent_Declare(
 
 FetchContent_MakeAvailable(unity)
 
+# Function to add a host-based Unity test executable with automatic registration of hooks and tests.
 function(add_host_unity_test test_name test_file register_prefix)
+    # Generate a wrapper C file that defines the required register_hooks and register_tests functions for Unity.
     set(wrapper_file "${CMAKE_CURRENT_BINARY_DIR}/${test_name}_registry.c")
 
         file(WRITE "${wrapper_file}"
@@ -69,6 +72,12 @@ function(add_host_unity_test test_name test_file register_prefix)
 endfunction()
 
 if(TEST_ON_TARGET)
+    # ---------------------------------------------------------------------------
+    # Target-based Unity tests
+    # ---------------------------------------------------------------------------
+
+    # Include required dependencies for target tests (excerpted from the depenencies used for the 
+    # main firmware build, but only the ones needed for the test infrastructure and running tests on target).
     include(${CMAKE_SOURCE_DIR}/cmake/dependencies_target_unit_tests.cmake)
 
     set(TARGET_TEST_INFRA_SOURCES
@@ -86,6 +95,7 @@ if(TEST_ON_TARGET)
         ${stm32f4xx_hal_driver_SOURCE_DIR}/Src/stm32f4xx_hal_dma.c
         ${stm32f4xx_hal_driver_SOURCE_DIR}/Src/stm32f4xx_hal_dma_ex.c
     )
+
     add_compile_definitions(
         STM32F429xx
         UNITY_INCLUDE_CONFIG_H
@@ -104,14 +114,17 @@ if(TEST_ON_TARGET)
         ${CMAKE_SOURCE_DIR}/test/unit/runners/unity_hooks.c
         ${CMAKE_SOURCE_DIR}/test/unit/runners/unity_uart_output.c
 
+        # Infrastructure files needed to run on target (startup, HAL, system clock, debug, etc.)
         ${TARGET_TEST_INFRA_SOURCES}
     )
 
     target_include_directories(weather_station_target_unit_tests PRIVATE
+        # Include directories for test files, source files under test, and runner/support files
         ${CMAKE_SOURCE_DIR}/test/unit/runners
         ${CMAKE_SOURCE_DIR}/test/unit/mocks
         ${CMAKE_SOURCE_DIR}/test/unit/mocks/target
 
+        # Include directories for source files under test and infrastructure (HAL, CMSIS, etc.)
         ${CMAKE_SOURCE_DIR}/src
         ${CMAKE_SOURCE_DIR}/src/core
         ${CMAKE_SOURCE_DIR}/src/drivers
@@ -121,6 +134,7 @@ if(TEST_ON_TARGET)
         ${cmsis_device_f4_SOURCE_DIR}/Include
     )
 
+    # Enable Unity's configuration header for target tests, which redirects output to UART and allows for hook registration.
     target_include_directories(unity PUBLIC
         $<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/test/unit/runners>
         $<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/src/core>
@@ -130,6 +144,7 @@ if(TEST_ON_TARGET)
         UNITY_INCLUDE_CONFIG_H
     )
 
+    # Link Unity and any other required libraries (e.g., HAL, CMSIS) for the target test executable.
     target_link_libraries(weather_station_target_unit_tests PRIVATE
         unity
     )
@@ -163,6 +178,12 @@ if(TEST_ON_TARGET)
     )
 
 else()
+    # ---------------------------------------------------------------------------
+    # Host-based Unity tests
+    # ---------------------------------------------------------------------------
+
+    # Add host-based Unity tests using the add_host_unity_test function, which generates the 
+    # necessary registry wrapper and links against Unity.
     add_host_unity_test(test_unity
         test_unity.c
         test_unity

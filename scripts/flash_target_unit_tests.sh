@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 BUILD_DIR="build/tests/unit/target"
 
 # Bauen der traget unit tests
