@@ -30,6 +30,13 @@ clang-tidy:
   stage: lint
   tags: [host]
   timeout: 10 minutes
+  cache:
+    key:
+      files:
+        - cmake/dependencies.cmake
+        - CMakeLists.txt
+    paths:
+      - build/lint/
   script:
     - cmake -DCMAKE_TOOLCHAIN_FILE=cmake/stm32f429.cmake -DBUILD_CONFIG=DEBUG -B build/lint -S .
     - |
@@ -75,6 +82,14 @@ build:
   stage: build
   tags: [host]
   timeout: 10 minutes
+  cache:
+    key:
+      files:
+        - cmake/dependencies.cmake
+        - CMakeLists.txt
+    paths:
+      - build/debug/
+      - build/release/
   script:
     - bash ci/build_firmware.sh
     - bash ci/collect_build_metrics.sh
@@ -99,6 +114,13 @@ unit-test-host:
   timeout: 10 minutes
   allow_failure: true  # TODO: remove once tests reach 80% coverage
   coverage: '/^lines:\s+(\d+\.\d+%)/'
+  cache:
+    key:
+      files:
+        - cmake/dependencies.cmake
+        - CMakeLists.txt
+    paths:
+      - build/tests/
   script:
     - bash ci/build_host_unit_tests.sh
     - bash ci/run_host_unit_tests.sh
