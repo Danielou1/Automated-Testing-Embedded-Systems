@@ -57,7 +57,9 @@ function(add_host_unity_test test_name test_file register_prefix)
         ${ARGN}
 
         # Mock implementations for host tests
-        ${CMAKE_SOURCE_DIR}/test/unit/mocks/host/hal_mock.c
+        ${CMAKE_SOURCE_DIR}/test/unit/mocks/hw_mock.c
+        ${CMAKE_SOURCE_DIR}/test/unit/mocks/host/hal_gpio_mock.c
+        ${CMAKE_SOURCE_DIR}/test/unit/mocks/host/hal_uart_mock.c
     )
 
     target_include_directories(${test_name} PRIVATE
@@ -141,7 +143,9 @@ if(TEST_ON_TARGET)
 
     # Add mock implementations
     target_sources(weather_station_target_unit_tests PRIVATE
-        ${CMAKE_SOURCE_DIR}/test/unit/mocks/target/hal_mock.c
+        ${CMAKE_SOURCE_DIR}/test/unit/mocks/hw_mock.c
+        ${CMAKE_SOURCE_DIR}/test/unit/mocks/target/hal_gpio_mock.c
+        ${CMAKE_SOURCE_DIR}/test/unit/mocks/target/hal_uart_mock.c
     )
 
     # Add compile definition to enable target mock implementations in the HAL when building target tests.
@@ -216,7 +220,7 @@ else()
         ${CMAKE_SOURCE_DIR}/src/core/dummy.c
     )
     
-    add_host_unity_test(unit_test_debug
+    add_host_unity_test(test_debug
         debug.c
         debug
         ${CMAKE_SOURCE_DIR}/src/core/debug.c

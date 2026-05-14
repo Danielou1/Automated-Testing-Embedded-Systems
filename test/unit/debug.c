@@ -1,17 +1,19 @@
 #include "unity.h"
 #include "debug.h"
 #include "unity_hooks.h"
-#include "hal_mock.h"
+#include "hal_gpio_mock.h"
+#include "hal_uart_mock.h"
+#include "hw_mock.h"
 
 void debug_setUp(void)
 {
-    hal_mock_reset();
-    hal_mock_enable();
+    hw_mock_reset();
+    hw_mock_enable();
 }
 
 void debug_tearDown(void)
 {
-    hal_mock_disable();
+    hw_mock_disable();
 }
 
 void debug_register_hooks(void)
@@ -23,10 +25,10 @@ void debug_test_init_configures_uart1(void)
 {
     debug_init();
 
-    const GPIO_InitTypeDef *gpio = hal_mock_last_gpio_init();
-    const UART_HandleTypeDef *uart = hal_mock_last_uart_init();
+    const GPIO_InitTypeDef *gpio = hal_gpio_mock_last_init();
+    const UART_HandleTypeDef *uart = hal_uart_mock_last_init();
 
-    TEST_ASSERT_EQUAL_PTR(GPIOA, hal_mock_last_gpio_port());
+    TEST_ASSERT_EQUAL_PTR(GPIOA, hal_gpio_mock_last_port());
     TEST_ASSERT_EQUAL_UINT32(GPIO_PIN_9 | GPIO_PIN_10, gpio->Pin);
     TEST_ASSERT_EQUAL_UINT32(GPIO_MODE_AF_PP, gpio->Mode);
     TEST_ASSERT_EQUAL_UINT32(GPIO_PULLUP, gpio->Pull);
@@ -50,10 +52,10 @@ void debug_test_uart_send_transmits_buffer(void)
     debug_init();
     debug_uart_send(msg, 3);
 
-    TEST_ASSERT_NOT_NULL(hal_mock_last_uart_transmit_handle());
-    TEST_ASSERT_EQUAL_UINT16(3, hal_mock_last_uart_transmit_len());
-    TEST_ASSERT_EQUAL_UINT32(HAL_MAX_DELAY, hal_mock_last_uart_transmit_timeout());
-    TEST_ASSERT_EQUAL_MEMORY(msg, hal_mock_last_uart_transmit_data(), 3);
+    TEST_ASSERT_NOT_NULL(hal_uart_mock_last_transmit_handle());
+    TEST_ASSERT_EQUAL_UINT16(3, hal_uart_mock_last_transmit_len());
+    TEST_ASSERT_EQUAL_UINT32(HAL_MAX_DELAY, hal_uart_mock_last_transmit_timeout());
+    TEST_ASSERT_EQUAL_MEMORY(msg, hal_uart_mock_last_transmit_data(), 3);
 }
 
 void debug_register_tests(void)
