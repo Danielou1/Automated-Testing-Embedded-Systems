@@ -2,11 +2,6 @@
 
 #include <string.h>
 
-#ifndef HAL_MOCK_USE_WRAP
-GPIO_TypeDef mock_gpioa;
-USART_TypeDef mock_usart1;
-#endif
-
 static bool mock_enabled;
 static UART_HandleTypeDef last_uart_init;
 static UART_HandleTypeDef *last_uart_tx_handle;
@@ -91,7 +86,6 @@ static void mock_record_uart_transmit(UART_HandleTypeDef *huart, const uint8_t *
     memcpy(last_uart_tx_data, data, copy_len);
 }
 
-#ifdef HAL_MOCK_USE_WRAP
 void __real_HAL_GPIO_Init(GPIO_TypeDef *GPIOx, GPIO_InitTypeDef *GPIO_Init);
 HAL_StatusTypeDef __real_HAL_UART_Init(UART_HandleTypeDef *huart);
 HAL_StatusTypeDef __real_HAL_UART_Transmit(UART_HandleTypeDef *huart, const uint8_t *data, uint16_t len,
@@ -128,30 +122,3 @@ HAL_StatusTypeDef __wrap_HAL_UART_Transmit(UART_HandleTypeDef *huart, const uint
 
     return __real_HAL_UART_Transmit(huart, data, len, timeout);
 }
-#else
-void HAL_GPIO_Init(GPIO_TypeDef *GPIOx, GPIO_InitTypeDef *GPIO_Init)
-{
-    if (mock_enabled) {
-        last_gpio_port = GPIOx;
-        last_gpio_init = *GPIO_Init;
-    }
-}
-
-HAL_StatusTypeDef HAL_UART_Init(UART_HandleTypeDef *huart)
-{
-    if (mock_enabled) {
-        last_uart_init = *huart;
-    }
-
-    return HAL_OK;
-}
-
-HAL_StatusTypeDef HAL_UART_Transmit(UART_HandleTypeDef *huart, const uint8_t *data, uint16_t len, uint32_t timeout)
-{
-    if (mock_enabled) {
-        mock_record_uart_transmit(huart, data, len, timeout);
-    }
-
-    return HAL_OK;
-}
-#endif
