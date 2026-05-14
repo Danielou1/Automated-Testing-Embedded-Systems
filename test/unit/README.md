@@ -44,18 +44,54 @@
 
 - Check that the `scripts/flash_target_unit_tests.sh` script is executable
 - Run the `scripts/flash_target_unit_tests.sh` script using the command line
-- The results of the target tests can be received via UART
+## Remote-Testing via THM-VPN (Labor-PC)
 
-## Manually run the tests on target (when not directly connected to the device and several devices are present)
+Um Hardware-Tests von zu Hause aus durchzuführen, muss eine Verbindung zum Labor-PC (10.20.5.118) hergestellt werden.
 
-- Noramlly build the target tests using the `scripts/build_target_unit_tests.sh` script
-- Connect to the remote PC from where the target tests should be flashed to the device
-- Transfer the target unit test build to the remote PC (e.g. using the `scripts/transfer_files.sh` script)
-- Manually flash the build to the device e.g. using the following command:
-  ```sh
-  st-flash --serial 0676FF504955857567160736 --reset write weather_station_target_unit_tests.bin 0x08000000
+### 1. Verbindung und Zugriff
+- **VPN:** Eine aktive THM-VPN-Verbindung ist zwingend erforderlich.
+- **Zugangsdaten:** 
+  - Host: `10.20.5.118`
+  - User: `astfes-group1`
+  - Passwort: `astfes-group1` (gilt auch für `sudo`)
+
+### 2. Workflow für Remote-Tests (PowerShell empfohlen)
+Da WSL oft Routing-Probleme mit dem VPN hat, wird empfohlen, Netzwerkbefehle (scp/ssh) direkt aus der Windows PowerShell auszuführen.
+
+1. **Binaire übertragen:**
+   ```powershell
+   scp "build/tests/unit/target/test/unit/weather_station_target_unit_tests.bin" astfes-group1@10.20.5.118:/home/astfes-group1/weather-station-augsburg/
+   ```
+2. **Flashen:**
+   ```powershell
+   ssh astfes-group1@10.20.5.118 "st-flash --reset write /home/astfes-group1/weather-station-augsburg/weather_station_target_unit_tests.bin 0x08000000"
+   ```
+3. **Testergebnisse lesen (UART):**
+   Die STM32-Boards sind meist an `/dev/ttyACM1` (oder ACM2) gebunden. ACM0 ist oft der CAN-Adapter.
+   ```powershell
+   ssh -t astfes-group1@10.20.5.118 "echo astfes-group1 | sudo -S cat /dev/ttyACM1"
+   ```
+
+### 3. Troubleshooting: WSL-Netzwerkprobleme
+Falls `ping 10.20.5.118` in WSL fehlschlägt, obwohl das VPN in Windows aktiv ist:
+
+- **Option A (Beste Lösung): Mirrored Mode (Win 11)**
+  Erstelle/Bearbeite `C:\Users\<User>\.wslconfig`:
+  ```ini
+  [wsl2]
+  networkingMode=mirrored
   ```
-- The results of the target tests can be received via UART e.g. using the following command:
-  ```sh
-  screen /dev/serial/by-id/usb-STMicroelectronics_STM32_STLink_0676FF504955857567160736-if02 115200
+  Danach in PowerShell: `wsl --shutdown`.
+
+- **Option B: MTU Anpassung**
+  In WSL: `sudo ip link set dev eth0 mtu 1350`.
+
+- **Option C: Manuelle Route**
+  In WSL:
+  ```bash
+  GW_IP=$(grep nameserver /etc/resolv.conf | awk '{print $2}')
+  sudo ip route add 10.20.0.0/16 via $GW_IP
   ```
+
+## Writing a new test
+
