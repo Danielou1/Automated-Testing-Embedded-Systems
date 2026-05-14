@@ -95,6 +95,16 @@
                 "--build",
                 "${cwd}/build/test"
             ]
-        }
+        },
+        {
+            "label": "Run host-based unit tests",
+            "type": "shell",
+            "command": "./scripts/run_host_unit_tests.sh",
+        },
+        {
+            "label": "Run host-based unit tests (with coverage)",
+            "type": "shell",
+            "command": "./scripts/run_host_unit_tests_with_coverage.sh",
+        },
     ]
 }
