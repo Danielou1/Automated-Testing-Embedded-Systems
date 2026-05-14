@@ -55,11 +55,15 @@ function(add_host_unity_test test_name test_file register_prefix)
         ${wrapper_file}
         ${test_file}
         ${ARGN}
+
+        # Mock implementations for host tests
+        ${CMAKE_SOURCE_DIR}/test/unit/mocks/hal_mock.c
     )
 
     target_include_directories(${test_name} PRIVATE
         ${CMAKE_SOURCE_DIR}/test/unit/runners
         ${CMAKE_SOURCE_DIR}/test/unit/mocks
+        ${CMAKE_SOURCE_DIR}/test/unit/mocks/host
 
         ${CMAKE_SOURCE_DIR}/src/core
     )
@@ -105,6 +109,7 @@ if(TEST_ON_TARGET)
         # Test files
         ${CMAKE_SOURCE_DIR}/test/unit/test_unity.c
         ${CMAKE_SOURCE_DIR}/test/unit/dummy_test.c
+        ${CMAKE_SOURCE_DIR}/test/unit/debug.c
 
         # Source files under test
         ${CMAKE_SOURCE_DIR}/src/core/dummy.c
@@ -132,6 +137,21 @@ if(TEST_ON_TARGET)
         ${stm32f4xx_hal_driver_SOURCE_DIR}/Inc
         ${cmsis_core_SOURCE_DIR}/CMSIS/Core/Include
         ${cmsis_device_f4_SOURCE_DIR}/Include
+    )
+
+    # Add mock implementations
+    target_sources(weather_station_target_unit_tests PRIVATE
+        ${CMAKE_SOURCE_DIR}/test/unit/mocks/hal_mock.c
+    )
+
+    # Add compile definition to enable target mock implementations in the HAL when building target tests.
+    target_compile_definitions(weather_station_target_unit_tests PRIVATE HAL_MOCK_USE_WRAP)
+
+    # Wrap HAL functions to allow for mock implementations when running on target.
+    target_link_options(weather_station_target_unit_tests PRIVATE
+        -Wl,--wrap=HAL_UART_Init
+        -Wl,--wrap=HAL_UART_Transmit
+        -Wl,--wrap=HAL_GPIO_Init
     )
 
     # Enable Unity's configuration header for target tests, which redirects output to UART and allows for hook registration.
@@ -194,5 +214,11 @@ else()
         dummy_test.c
         dummy
         ${CMAKE_SOURCE_DIR}/src/core/dummy.c
+    )
+    
+    add_host_unity_test(unit_test_debug
+        debug.c
+        debug
+        ${CMAKE_SOURCE_DIR}/src/core/debug.c
     )
 endif()
