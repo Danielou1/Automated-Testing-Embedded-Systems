@@ -7,10 +7,12 @@ void SystemClock_Config(void);
 
 void dummy_register_hooks(void);
 void debug_register_hooks(void);
+void gyro_register_hooks(void);
 void test_unity_register_hooks(void);
 
 void dummy_register_tests(void);
 void debug_register_tests(void);
+void gyro_register_tests(void);
 void test_unity_register_tests(void);
 
 typedef void (*UnityRegisterFn)(void);
@@ -59,6 +61,7 @@ int main(void)
 
     run_test_group("dummy", dummy_register_hooks, dummy_register_tests);
     run_test_group("debug", debug_register_hooks, debug_register_tests);
+    run_test_group("gyro", gyro_register_hooks, gyro_register_tests);
     run_test_group("unity", test_unity_register_hooks, test_unity_register_tests);
 
     int result = UNITY_END();

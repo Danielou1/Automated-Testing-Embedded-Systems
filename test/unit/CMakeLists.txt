@@ -111,9 +111,11 @@ if(TEST_ON_TARGET)
         ${CMAKE_SOURCE_DIR}/test/unit/test_unity.c
         ${CMAKE_SOURCE_DIR}/test/unit/dummy_test.c
         ${CMAKE_SOURCE_DIR}/test/unit/debug.c
+        ${CMAKE_SOURCE_DIR}/test/unit/gyro_test.c
 
         # Source files under test
         ${CMAKE_SOURCE_DIR}/src/core/dummy.c
+        ${CMAKE_SOURCE_DIR}/src/drivers/gyro.c
 
         # Runner and support files
         ${CMAKE_SOURCE_DIR}/test/unit/runners/target.c
@@ -143,16 +145,19 @@ if(TEST_ON_TARGET)
     # Add mock implementations
     target_sources(weather_station_target_unit_tests PRIVATE
         ${CMAKE_SOURCE_DIR}/test/unit/mocks/target/hal_mock.c
+        ${CMAKE_SOURCE_DIR}/test/unit/mocks/target/bsp_mock.c
     )
 
     # Add compile definition to enable target mock implementations in the HAL when building target tests.
     target_compile_definitions(weather_station_target_unit_tests PRIVATE HAL_MOCK_USE_WRAP)
 
-    # Wrap HAL functions to allow for mock implementations when running on target.
+    # Wrap HAL and BSP functions to allow for mock implementations when running on target.
     target_link_options(weather_station_target_unit_tests PRIVATE
         -Wl,--wrap=HAL_UART_Init
         -Wl,--wrap=HAL_UART_Transmit
         -Wl,--wrap=HAL_GPIO_Init
+        -Wl,--wrap=BSP_GYRO_Init
+        -Wl,--wrap=BSP_GYRO_GetXYZ
     )
 
     # Enable Unity's configuration header for target tests, which redirects output to UART and allows for hook registration.
