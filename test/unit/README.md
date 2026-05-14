@@ -63,8 +63,9 @@ Da WSL oft Routing-Probleme mit dem VPN hat, wird empfohlen, Netzwerkbefehle (sc
    scp "build/tests/unit/target/test/unit/weather_station_target_unit_tests.bin" astfes-group1@10.20.5.118:/home/astfes-group1/weather-station-augsburg/
    ```
 2. **Flashen:**
+   Es wird empfohlen, die Seriennummer anzugeben, falls mehrere Boards angeschlossen sind:
    ```powershell
-   ssh astfes-group1@10.20.5.118 "st-flash --reset write /home/astfes-group1/weather-station-augsburg/weather_station_target_unit_tests.bin 0x08000000"
+   ssh astfes-group1@10.20.5.118 "st-flash --serial 0676FF504955857567160736 --reset write /home/astfes-group1/weather-station-augsburg/weather_station_target_unit_tests.bin 0x08000000"
    ```
 3. **Testergebnisse lesen (UART):**
    Die STM32-Boards sind meist an `/dev/ttyACM1` (oder ACM2) gebunden. ACM0 ist oft der CAN-Adapter.
