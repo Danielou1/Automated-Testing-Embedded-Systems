@@ -35,13 +35,14 @@
 #define LOG_CODE_STATE_SAFE 0x0009U             /**< Logged on entry to SAFE_STATE */
 /** @} */
 
-static SystemState_t current_state = SYS_STATE_BOOT;
-static SystemState_t requested_state = SYS_STATE_BOOT;
-static bool transition_pending = false;
-static TickType_t fault_entry_tick = 0;
+static SystemState_t current_state = SYS_STATE_BOOT;   /**< State currently being executed by `state_machine_run()`. */
+static SystemState_t requested_state = SYS_STATE_BOOT; /**< Target state for a pending host-requested transition. */
+static bool transition_pending = false;                /**< true while `requested_state` is waiting to be applied. */
+static TickType_t fault_entry_tick =
+    0; /**< `xTaskGetTickCount()` snapshot taken on FAULT entry — drives the 30 s auto-reset countdown. */
 
-/* SAFE_STATE machinery. `watchdog_cleared` is set by
- * state_machine_clear_watchdog() and consumed on the next SAFE tick. */
+/** SAFE_STATE clear latch — set by `state_machine_clear_watchdog()` and
+ *  consumed on the next SAFE tick to drive SAFE → SELFTEST. */
 static bool watchdog_cleared;
 
 /**

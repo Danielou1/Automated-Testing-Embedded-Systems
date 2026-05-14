@@ -7,7 +7,7 @@
 
 #include "stm32f4xx_hal.h"
 
-static IWDG_HandleTypeDef hiwdg;
+static IWDG_HandleTypeDef hiwdg; /**< HAL handle for the independent watchdog (IWDG). */
 
 bool watchdog_init(void) {
     hiwdg.Instance = IWDG;

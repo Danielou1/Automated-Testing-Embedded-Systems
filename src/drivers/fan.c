@@ -39,18 +39,25 @@
 
 /* ---- HAL handles -------------------------------------------------------- */
 
-static TIM_HandleTypeDef htim3_pwm;
-static TIM_HandleTypeDef htim2_tacho;
+static TIM_HandleTypeDef htim3_pwm;   /**< HAL handle for TIM3 — fan PWM output on CH1. */
+static TIM_HandleTypeDef htim2_tacho; /**< HAL handle for TIM2 — fan tacho input capture on CH1. */
 
 /* ---- Tacho capture state (shared with ISR) ------------------------------ */
 
-static volatile uint32_t tacho_last_capture_us;
-static volatile uint32_t tacho_delta_us;
-static volatile bool tacho_have_edge;
-static volatile uint32_t tacho_last_edge_tick;
+static volatile uint32_t tacho_last_capture_us; /**< Last captured TIM2 counter value, in microseconds. */
+static volatile uint32_t tacho_delta_us;        /**< Most recent valid edge-to-edge delta, in microseconds. */
+static volatile bool tacho_have_edge; /**< true once at least one tacho edge has been captured since the last reset. */
+static volatile uint32_t
+    tacho_last_edge_tick; /**< `HAL_GetTick()` snapshot at the last edge — used for stale-reading detection. */
 
 /* ---- Internal helpers --------------------------------------------------- */
 
+/**
+ * @brief Configure PB4 as TIM3_CH1 PWM at 25 kHz and start the channel.
+ *
+ * @retval true  TIM3_CH1 initialised and PWM running.
+ * @retval false A HAL call failed during init or start.
+ */
 static bool pwm_init(void) {
     __HAL_RCC_GPIOB_CLK_ENABLE();
     __HAL_RCC_TIM3_CLK_ENABLE();
@@ -85,6 +92,12 @@ static bool pwm_init(void) {
     return HAL_TIM_PWM_Start(&htim3_pwm, TIM_CHANNEL_1) == HAL_OK;
 }
 
+/**
+ * @brief Configure PA5 as TIM2_CH1 rising-edge input capture at 1 µs timebase and enable the IRQ.
+ *
+ * @retval true  TIM2_CH1 initialised and capture interrupt running.
+ * @retval false A HAL call failed during init or start.
+ */
 static bool tacho_init(void) {
     __HAL_RCC_GPIOA_CLK_ENABLE();
     __HAL_RCC_TIM2_CLK_ENABLE();
@@ -124,6 +137,12 @@ static bool tacho_init(void) {
 
 /* ---- Interface implementations ----------------------------------------- */
 
+/**
+ * @brief Reset tacho state and initialise the PWM + tacho peripherals.
+ *
+ * @retval true  Both PWM and tacho came up successfully.
+ * @retval false `pwm_init()` or `tacho_init()` failed.
+ */
 static bool fan_driver_init(void) {
     tacho_last_capture_us = 0;
     tacho_delta_us = 0;
@@ -136,6 +155,14 @@ static bool fan_driver_init(void) {
     return tacho_init();
 }
 
+/**
+ * @brief Set the PWM duty cycle.
+ *
+ * Scales against the full TIM3 ARR (1200 steps) so sub-percent PID output is
+ * preserved. Input is clamped to [0, 100].
+ *
+ * @param pct  Desired duty cycle in percent (0.0–100.0).
+ */
 static void fan_set_duty(float pct) {
     if (pct < 0.0F) {
         pct = 0.0F;
@@ -152,6 +179,15 @@ static void fan_set_duty(float pct) {
     __HAL_TIM_SET_COMPARE(&htim3_pwm, TIM_CHANNEL_1, pulse);
 }
 
+/**
+ * @brief Compute fan speed from the most recent tacho edge delta.
+ *
+ * Returns 0 if no edge has been captured yet, the last edge is older than
+ * `FAN_RPM_STALE_US`, or the recorded delta is zero. Result is clamped to
+ * the uint16 range.
+ *
+ * @return Fan speed in RPM (0–65535).
+ */
 static uint16_t fan_get_rpm(void) {
     if (!tacho_have_edge) {
         return 0U;
@@ -177,6 +213,12 @@ static uint16_t fan_get_rpm(void) {
     return (uint16_t) rpm;
 }
 
+/**
+ * @brief Clear cached tacho state so the next read reflects a fresh sample window.
+ *
+ * Called from `task_fan` when the PID controller is (re)started, so a stale
+ * delta from a previous run cannot pollute the new control loop.
+ */
 static void fan_reset_tacho(void) {
     tacho_have_edge = false;
     tacho_delta_us = 0;
@@ -196,6 +238,9 @@ void fan_tim2_irq_handler(void) { HAL_TIM_IRQHandler(&htim2_tacho); }
 
 /**
  * @brief HAL callback on input capture — records edge delta in microseconds.
+ *
+ * @param htim  HAL timer handle whose capture event fired. The callback is
+ *              shared across all timers; this function only acts on TIM2_CH1.
  */
 void HAL_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim) {
     if (htim->Instance != TIM2) {

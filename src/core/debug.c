@@ -7,7 +7,7 @@
 
 #include "stm32f4xx_hal.h"
 
-static UART_HandleTypeDef huart1;
+static UART_HandleTypeDef huart1; /**< HAL handle for USART1 (debug UART). */
 
 void debug_init(void) {
     __HAL_RCC_USART1_CLK_ENABLE();

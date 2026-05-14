@@ -15,9 +15,9 @@
 /** I2C 7-bit address shifted left for HAL (SDO tied to GND -> 0x76). */
 #define BME280_I2C_ADDR_HAL (BME280_I2C_ADDR_PRIM << 1)
 
-static struct bme280_dev dev;
-static struct bme280_settings settings;
-static I2C_HandleTypeDef hi2c3;
+static struct bme280_dev dev;           /**< Bosch BME280 device context (read/write/delay callbacks + intf). */
+static struct bme280_settings settings; /**< Active sensor settings — oversampling + IIR filter coefficient. */
+static I2C_HandleTypeDef hi2c3;         /**< HAL handle for the I2C3 peripheral used to talk to the BME280. */
 
 /* ---- Bosch API platform callbacks --------------------------------------- */
 

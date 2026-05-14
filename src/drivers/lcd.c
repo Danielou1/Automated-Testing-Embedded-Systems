@@ -42,6 +42,11 @@ bool lcd_driver_init(void) {
     return true;
 }
 
+/**
+ * @brief Render the persistent "Last reset" footer line.
+ *
+ * @param data  Pointer to display data struct; only `last_reset_reason` is used.
+ */
 static void render_footer(const LcdDisplayData_t *data) {
     char line[32];
     BSP_LCD_ClearStringLine(LCD_FOOTER_LINE);
@@ -76,22 +81,22 @@ static void render_fault(const LcdDisplayData_t *data) {
  * @brief Render the normal operational layout.
  *
  * Layout:
- *   Line 0:  State: <STATE>
- *   Line 1:  Uptime: <N>s
+ *   Line 0:  State: `STATE`
+ *   Line 1:  Uptime: `N`s
  *   Line 2:  Cfg: FLASH / DEFAULT
  *   Line 3:  --- BME280 ---
- *   Line 4:  Temp:  <val> C  [!]
- *   Line 5:  Hum:   <val> %  [!]
- *   Line 6:  Pres: <val> hPa [!]
+ *   Line 4:  Temp:  `val` C  [!]
+ *   Line 5:  Hum:   `val` %  [!]
+ *   Line 6:  Pres: `val` hPa [!]
  *   Line 8:  --- Gyroscope ---
- *   Line 9:  X: <val> dps
- *   Line 10: Y: <val> dps
- *   Line 11: Z: <val> dps
+ *   Line 9:  X: `val` dps
+ *   Line 10: Y: `val` dps
+ *   Line 11: Z: `val` dps
  *   Line 12: SHOCK
  *   Line 13: --- Fan ---
- *   Line 14: RPM:<v> Duty:<v>%
+ *   Line 14: RPM:`v` Duty:`v`%
  *   Line 15: PID
- *   Line 17: Last reset: <reason>
+ *   Line 17: Last reset: `reason`
  *
  * @param data  Pointer to display data struct.
  */
@@ -187,6 +192,9 @@ static void render_safe_state(const LcdDisplayData_t *data) {
     render_footer(data);
 }
 
+/**
+ * @brief Render the STANDBY splash — short banner shown briefly before HAL_PWR_EnterSTANDBYMode().
+ */
 static void render_standby(void) {
     for (uint8_t i = 0; i < LCD_TOTAL_LINES; i++) {
         BSP_LCD_ClearStringLine(i);

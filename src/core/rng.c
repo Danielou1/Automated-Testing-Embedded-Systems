@@ -7,7 +7,7 @@
 
 #include "stm32f4xx_hal.h"
 
-static RNG_HandleTypeDef hrng;
+static RNG_HandleTypeDef hrng; /**< HAL handle for the on-chip hardware RNG. */
 
 /**
  * @brief RNG MSP init — enables the RNG clock on AHB2.
