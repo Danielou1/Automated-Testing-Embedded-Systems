@@ -1,0 +1,3 @@
+C:/Users/mouns/Master_Studium/Automated_Testing_Embedded/Weather_Station_Augsburg/build-target/_deps/stm32f4xx_hal_driver-subbuild/CMakeFiles/stm32f4xx_hal_driver-populate.dir
+C:/Users/mouns/Master_Studium/Automated_Testing_Embedded/Weather_Station_Augsburg/build-target/_deps/stm32f4xx_hal_driver-subbuild/CMakeFiles/edit_cache.dir
+C:/Users/mouns/Master_Studium/Automated_Testing_Embedded/Weather_Station_Augsburg/build-target/_deps/stm32f4xx_hal_driver-subbuild/CMakeFiles/rebuild_cache.dir

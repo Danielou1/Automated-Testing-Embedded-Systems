@@ -1,0 +1,7 @@
+{
+	"InstallScripts" : 
+	[
+		"C:/Users/mouns/Master_Studium/Automated_Testing_Embedded/Weather_Station_Augsburg/build-target/_deps/stm32f4xx_hal_driver-subbuild/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

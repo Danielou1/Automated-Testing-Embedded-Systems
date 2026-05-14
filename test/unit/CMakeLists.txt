@@ -66,6 +66,7 @@ function(add_host_unity_test test_name test_file register_prefix)
         ${CMAKE_SOURCE_DIR}/test/unit/mocks/host
 
         ${CMAKE_SOURCE_DIR}/src/core
+        ${CMAKE_SOURCE_DIR}/src/drivers
     )
 
     target_link_libraries(${test_name} PRIVATE
@@ -220,5 +221,12 @@ else()
         debug.c
         debug
         ${CMAKE_SOURCE_DIR}/src/core/debug.c
+    )
+
+    add_host_unity_test(unit_test_gyro
+        gyro_test.c
+        gyro
+        ${CMAKE_SOURCE_DIR}/src/drivers/gyro.c
+        ${CMAKE_SOURCE_DIR}/test/unit/mocks/host/bsp_mock.c
     )
 endif()

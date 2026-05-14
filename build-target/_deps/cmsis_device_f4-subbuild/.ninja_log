@@ -1,0 +1,21 @@
+# ninja log v7
+3	114	8001291831967908	cmsis_device_f4-populate-prefix/src/cmsis_device_f4-populate-stamp/cmsis_device_f4-populate-mkdir	810fea2a3135b4b7
+3	114	8001291831967908	C:/Users/mouns/Master_Studium/Automated_Testing_Embedded/Weather_Station_Augsburg/build-target/_deps/cmsis_device_f4-subbuild/cmsis_device_f4-populate-prefix/src/cmsis_device_f4-populate-stamp/cmsis_device_f4-populate-mkdir	810fea2a3135b4b7
+114	4578	8001291876576439	cmsis_device_f4-populate-prefix/src/cmsis_device_f4-populate-stamp/cmsis_device_f4-populate-download	5c2c9bc550588c33
+114	4578	8001291876576439	C:/Users/mouns/Master_Studium/Automated_Testing_Embedded/Weather_Station_Augsburg/build-target/_deps/cmsis_device_f4-subbuild/cmsis_device_f4-populate-prefix/src/cmsis_device_f4-populate-stamp/cmsis_device_f4-populate-download	5c2c9bc550588c33
+4579	4788	8001291876732697	cmsis_device_f4-populate-prefix/src/cmsis_device_f4-populate-stamp/cmsis_device_f4-populate-update	79d2a8b20a8a338c
+4579	4788	8001291876732697	C:/Users/mouns/Master_Studium/Automated_Testing_Embedded/Weather_Station_Augsburg/build-target/_deps/cmsis_device_f4-subbuild/cmsis_device_f4-populate-prefix/src/cmsis_device_f4-populate-stamp/cmsis_device_f4-populate-update	79d2a8b20a8a338c
+4789	4934	8001291880026854	cmsis_device_f4-populate-prefix/src/cmsis_device_f4-populate-stamp/cmsis_device_f4-populate-patch	ad986da1a85a1df7
+4789	4934	8001291880026854	C:/Users/mouns/Master_Studium/Automated_Testing_Embedded/Weather_Station_Augsburg/build-target/_deps/cmsis_device_f4-subbuild/cmsis_device_f4-populate-prefix/src/cmsis_device_f4-populate-stamp/cmsis_device_f4-populate-patch	ad986da1a85a1df7
+4935	5065	8001291881441822	cmsis_device_f4-populate-prefix/src/cmsis_device_f4-populate-stamp/cmsis_device_f4-populate-configure	1b6670dcd2da44fb
+4935	5065	8001291881441822	C:/Users/mouns/Master_Studium/Automated_Testing_Embedded/Weather_Station_Augsburg/build-target/_deps/cmsis_device_f4-subbuild/cmsis_device_f4-populate-prefix/src/cmsis_device_f4-populate-stamp/cmsis_device_f4-populate-configure	1b6670dcd2da44fb
+5065	5162	8001291882399667	cmsis_device_f4-populate-prefix/src/cmsis_device_f4-populate-stamp/cmsis_device_f4-populate-build	2161263a8bf7b8ed
+5065	5162	8001291882399667	C:/Users/mouns/Master_Studium/Automated_Testing_Embedded/Weather_Station_Augsburg/build-target/_deps/cmsis_device_f4-subbuild/cmsis_device_f4-populate-prefix/src/cmsis_device_f4-populate-stamp/cmsis_device_f4-populate-build	2161263a8bf7b8ed
+5162	5259	8001291883481658	cmsis_device_f4-populate-prefix/src/cmsis_device_f4-populate-stamp/cmsis_device_f4-populate-install	948db5453c61c95
+5162	5259	8001291883481658	C:/Users/mouns/Master_Studium/Automated_Testing_Embedded/Weather_Station_Augsburg/build-target/_deps/cmsis_device_f4-subbuild/cmsis_device_f4-populate-prefix/src/cmsis_device_f4-populate-stamp/cmsis_device_f4-populate-install	948db5453c61c95
+5259	5351	8001291884403193	cmsis_device_f4-populate-prefix/src/cmsis_device_f4-populate-stamp/cmsis_device_f4-populate-test	43b62931a4641652
+5259	5351	8001291884403193	C:/Users/mouns/Master_Studium/Automated_Testing_Embedded/Weather_Station_Augsburg/build-target/_deps/cmsis_device_f4-subbuild/cmsis_device_f4-populate-prefix/src/cmsis_device_f4-populate-stamp/cmsis_device_f4-populate-test	43b62931a4641652
+5352	5560	8001291886463278	CMakeFiles/cmsis_device_f4-populate-complete	eee5bf6f4603f92f
+5352	5560	8001291886463278	cmsis_device_f4-populate-prefix/src/cmsis_device_f4-populate-stamp/cmsis_device_f4-populate-done	eee5bf6f4603f92f
+5352	5560	8001291886463278	C:/Users/mouns/Master_Studium/Automated_Testing_Embedded/Weather_Station_Augsburg/build-target/_deps/cmsis_device_f4-subbuild/CMakeFiles/cmsis_device_f4-populate-complete	eee5bf6f4603f92f
+5352	5560	8001291886463278	C:/Users/mouns/Master_Studium/Automated_Testing_Embedded/Weather_Station_Augsburg/build-target/_deps/cmsis_device_f4-subbuild/cmsis_device_f4-populate-prefix/src/cmsis_device_f4-populate-stamp/cmsis_device_f4-populate-done	eee5bf6f4603f92f

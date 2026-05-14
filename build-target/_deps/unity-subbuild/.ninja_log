@@ -1,0 +1,21 @@
+# ninja log v7
+5	200	8001291214681630	unity-populate-prefix/src/unity-populate-stamp/unity-populate-mkdir	e59384fa8ee430f3
+5	200	8001291214681630	C:/Users/mouns/Master_Studium/Automated_Testing_Embedded/Weather_Station_Augsburg/build-target/_deps/unity-subbuild/unity-populate-prefix/src/unity-populate-stamp/unity-populate-mkdir	e59384fa8ee430f3
+201	6005	8001291272854690	unity-populate-prefix/src/unity-populate-stamp/unity-populate-download	ebcb92829df9e814
+201	6005	8001291272854690	C:/Users/mouns/Master_Studium/Automated_Testing_Embedded/Weather_Station_Augsburg/build-target/_deps/unity-subbuild/unity-populate-prefix/src/unity-populate-stamp/unity-populate-download	ebcb92829df9e814
+6006	6224	8001291273010816	unity-populate-prefix/src/unity-populate-stamp/unity-populate-update	b45c8eac3d23a1c3
+6006	6224	8001291273010816	C:/Users/mouns/Master_Studium/Automated_Testing_Embedded/Weather_Station_Augsburg/build-target/_deps/unity-subbuild/unity-populate-prefix/src/unity-populate-stamp/unity-populate-update	b45c8eac3d23a1c3
+6224	6363	8001291276460327	unity-populate-prefix/src/unity-populate-stamp/unity-populate-patch	ac3ea4db61ea30ae
+6224	6363	8001291276460327	C:/Users/mouns/Master_Studium/Automated_Testing_Embedded/Weather_Station_Augsburg/build-target/_deps/unity-subbuild/unity-populate-prefix/src/unity-populate-stamp/unity-populate-patch	ac3ea4db61ea30ae
+6363	6488	8001291277714709	unity-populate-prefix/src/unity-populate-stamp/unity-populate-configure	5e4b966d50ce2b35
+6363	6488	8001291277714709	C:/Users/mouns/Master_Studium/Automated_Testing_Embedded/Weather_Station_Augsburg/build-target/_deps/unity-subbuild/unity-populate-prefix/src/unity-populate-stamp/unity-populate-configure	5e4b966d50ce2b35
+6488	6593	8001291278812695	unity-populate-prefix/src/unity-populate-stamp/unity-populate-build	ef4c9677c964de74
+6488	6593	8001291278812695	C:/Users/mouns/Master_Studium/Automated_Testing_Embedded/Weather_Station_Augsburg/build-target/_deps/unity-subbuild/unity-populate-prefix/src/unity-populate-stamp/unity-populate-build	ef4c9677c964de74
+6593	6711	8001291279910625	unity-populate-prefix/src/unity-populate-stamp/unity-populate-install	b4c72d5bc6039642
+6593	6711	8001291279910625	C:/Users/mouns/Master_Studium/Automated_Testing_Embedded/Weather_Station_Augsburg/build-target/_deps/unity-subbuild/unity-populate-prefix/src/unity-populate-stamp/unity-populate-install	b4c72d5bc6039642
+6711	6809	8001291280852365	unity-populate-prefix/src/unity-populate-stamp/unity-populate-test	62a22ce2e85c4af3
+6711	6809	8001291280852365	C:/Users/mouns/Master_Studium/Automated_Testing_Embedded/Weather_Station_Augsburg/build-target/_deps/unity-subbuild/unity-populate-prefix/src/unity-populate-stamp/unity-populate-test	62a22ce2e85c4af3
+6809	6958	8001291282423693	CMakeFiles/unity-populate-complete	fb6a50eb63415f4
+6809	6958	8001291282423693	unity-populate-prefix/src/unity-populate-stamp/unity-populate-done	fb6a50eb63415f4
+6809	6958	8001291282423693	C:/Users/mouns/Master_Studium/Automated_Testing_Embedded/Weather_Station_Augsburg/build-target/_deps/unity-subbuild/CMakeFiles/unity-populate-complete	fb6a50eb63415f4
+6809	6958	8001291282423693	C:/Users/mouns/Master_Studium/Automated_Testing_Embedded/Weather_Station_Augsburg/build-target/_deps/unity-subbuild/unity-populate-prefix/src/unity-populate-stamp/unity-populate-done	fb6a50eb63415f4

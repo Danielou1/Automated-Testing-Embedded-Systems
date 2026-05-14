@@ -1,0 +1,46 @@
+{
+	"sources" : 
+	[
+		{
+			"file" : "C:/Users/mouns/Master_Studium/Automated_Testing_Embedded/Weather_Station_Augsburg/build-target/_deps/cmsis_device_f4-subbuild/CMakeFiles/cmsis_device_f4-populate"
+		},
+		{
+			"file" : "C:/Users/mouns/Master_Studium/Automated_Testing_Embedded/Weather_Station_Augsburg/build-target/_deps/cmsis_device_f4-subbuild/CMakeFiles/cmsis_device_f4-populate.rule"
+		},
+		{
+			"file" : "C:/Users/mouns/Master_Studium/Automated_Testing_Embedded/Weather_Station_Augsburg/build-target/_deps/cmsis_device_f4-subbuild/CMakeFiles/cmsis_device_f4-populate-complete.rule"
+		},
+		{
+			"file" : "C:/Users/mouns/Master_Studium/Automated_Testing_Embedded/Weather_Station_Augsburg/build-target/_deps/cmsis_device_f4-subbuild/cmsis_device_f4-populate-prefix/src/cmsis_device_f4-populate-stamp/cmsis_device_f4-populate-build.rule"
+		},
+		{
+			"file" : "C:/Users/mouns/Master_Studium/Automated_Testing_Embedded/Weather_Station_Augsburg/build-target/_deps/cmsis_device_f4-subbuild/cmsis_device_f4-populate-prefix/src/cmsis_device_f4-populate-stamp/cmsis_device_f4-populate-configure.rule"
+		},
+		{
+			"file" : "C:/Users/mouns/Master_Studium/Automated_Testing_Embedded/Weather_Station_Augsburg/build-target/_deps/cmsis_device_f4-subbuild/cmsis_device_f4-populate-prefix/src/cmsis_device_f4-populate-stamp/cmsis_device_f4-populate-download.rule"
+		},
+		{
+			"file" : "C:/Users/mouns/Master_Studium/Automated_Testing_Embedded/Weather_Station_Augsburg/build-target/_deps/cmsis_device_f4-subbuild/cmsis_device_f4-populate-prefix/src/cmsis_device_f4-populate-stamp/cmsis_device_f4-populate-install.rule"
+		},
+		{
+			"file" : "C:/Users/mouns/Master_Studium/Automated_Testing_Embedded/Weather_Station_Augsburg/build-target/_deps/cmsis_device_f4-subbuild/cmsis_device_f4-populate-prefix/src/cmsis_device_f4-populate-stamp/cmsis_device_f4-populate-mkdir.rule"
+		},
+		{
+			"file" : "C:/Users/mouns/Master_Studium/Automated_Testing_Embedded/Weather_Station_Augsburg/build-target/_deps/cmsis_device_f4-subbuild/cmsis_device_f4-populate-prefix/src/cmsis_device_f4-populate-stamp/cmsis_device_f4-populate-patch.rule"
+		},
+		{
+			"file" : "C:/Users/mouns/Master_Studium/Automated_Testing_Embedded/Weather_Station_Augsburg/build-target/_deps/cmsis_device_f4-subbuild/cmsis_device_f4-populate-prefix/src/cmsis_device_f4-populate-stamp/cmsis_device_f4-populate-test.rule"
+		},
+		{
+			"file" : "C:/Users/mouns/Master_Studium/Automated_Testing_Embedded/Weather_Station_Augsburg/build-target/_deps/cmsis_device_f4-subbuild/cmsis_device_f4-populate-prefix/src/cmsis_device_f4-populate-stamp/cmsis_device_f4-populate-update.rule"
+		}
+	],
+	"target" : 
+	{
+		"labels" : 
+		[
+			"cmsis_device_f4-populate"
+		],
+		"name" : "cmsis_device_f4-populate"
+	}
+}

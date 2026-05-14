@@ -1,0 +1,115 @@
+\documentclass[a4paper,11pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[ngerman]{babel}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+\usepackage{titlesec}
+
+\titleformat{\section}{\large\bfseries}{\thesection}{1em}{}[\titlerule]
+
+\title{Projektdokumentation: Automatisierte Testumgebung\\ \large Weather Station Augsburg}
+\author{Gruppe 1}
+\date{23. April 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{tcolorbox}[colback=gray!5!white,colframe=blue!75!black,title=Definition der Projektrolle]
+In diesem Master-Modul übernehmen wir die Rolle einer \textbf{Test-Abteilung}. Das gelieferte Firmware-Projekt (SUT -- \textit{System Under Test}) wird als \textbf{Black-Box} betrachtet. Unsere Aufgabe ist nicht die Entwicklung der Firmware, sondern die Erstellung einer automatisierten Testumgebung, die deren Korrektheit nachweist.
+\end{tcolorbox}
+
+\section{Teamvorstellung und Rollen}
+In dieser Phase haben wir uns als Teams konstituiert und die Verantwortlichkeiten verteilt:
+\begin{itemize}
+    \item \textbf{Team Lead:} Andre
+    \item \textbf{CI/CD Team:} Paul, Karla, Lydia, Ameline. Ihre Aufgabe ist die Entwicklung der Testsuite und der CI-Pipeline.
+    \item \textbf{Testing Team:} Sabrina,...
+    \item \textbf{Embedded Team:} Nils, Daniel. Sie sind für das Verständnis und die Integration des SUT verantwortlich. Auch fürs Testen dabei.
+\end{itemize}
+
+\section{Framework-Evaluierung (Vortesten)}
+Wir befinden uns aktuell in der \textit{Kennenlern-Phase} und evaluieren verschiedene Frameworks, um die beste Lösung für die Integration in die CI/CD-Pipeline zu finden. Diskutiert wurden:
+\begin{itemize}
+    \item \textbf{CppUTest:} Besonders im Hinblick auf die Eignung für FreeRTOS-basierte Systeme.
+    \item \textbf{Unity \& CMock:} Als leichtgewichtige Alternativen für Embedded-Unit-Tests.
+\end{itemize}
+Das Ziel ist es, durch "Vortests" herauszufinden, welches Framework die stabilsten Ergebnisse in unserer automatisierten Umgebung liefert.
+
+\section{Hardware-Zugriff und Koordination}
+Ein kritischer Point ist die gemeinsame Nutzung der Hardware:
+\begin{itemize}
+    \item \textbf{Absprache mit Dozenten:} Wir müssen klären, wer wann physischen Zugriff auf die Test-Bench hat.
+    \item \textbf{Koordination mit dem Parallel-Team:} Da ein anderes Team am selben Projekt arbeitet, besteht die Gefahr von Konflikten beim Flashen oder bei Hardware-Ressourcen. Wir werden mit den Mitgliedern des anderen Teams sprechen, um die Zuständigkeiten (Hardware-Besitz) klar zu definieren.
+    \item \textbf{Konfliktvermeidung:} Um Probleme beim \texttt{git push} oder beim Hardware-Zugriff zu vermeiden, werden wir Rücksprache mit den Dozenten halten.
+\end{itemize}
+
+\section{Arbeitsweise und Workflow}
+Um eine strukturierte Entwicklung zu gewährleisten, haben wir folgende Regeln festgelegt:
+\begin{itemize}
+    \item \textbf{Issue-Tracking:} Alle Aufgaben und Probleme werden als \textit{Issues} im System angelegt.
+    \item \textbf{Branch-Strategie:} Jedes Teammitglied arbeitet auf einer eigenen Branch (Über-Branch-Konzept), um den Haupt-Code stabil zu halten.
+\end{itemize}
+
+\section{Heutige Arbeitsschritte (23.04.2026)}
+\begin{itemize}
+    \item \textbf{Team-Formierung:} Vorstellung der Mitglieder und Rollenverteilung.
+    \item \textbf{Framework-Diskussion:} Erster Vergleich von CppUTest und Unity/CMock.
+    \item \textbf{Organisatorische Planung:} Strategie zur Vermeidung von Hardware-Konflikten mit dem Parallel-Team.
+    \item \textbf{Workflow-Definition:} Festlegung der Issue- und Branch-Struktur.
+\end{itemize}
+
+\section{Fortschritte und Implementierung (Stand Mai 2026)}
+Seit der initialen Planung wurden folgende Meilensteine durch das Team erreicht:
+
+\begin{itemize}
+    \item \textbf{CI/CD-Infrastruktur (Karla, Paul):}
+    \begin{itemize}
+        \item Vollständige Automatisierung der Pipeline in GitLab CI, inklusive Stages für Build, Lint, Test und Metrics.
+        \item Integration von statischer Code-Analyse (\textit{Clang-Format} und \textit{Clang-Tidy}) zur Sicherstellung der Code-Qualität.
+        \item Automatisierte Generierung der Doxygen-Dokumentation und Deployment über GitLab Pages.
+        \item Konfiguration von Runner-Tags und Hardware-Ressourcengruppen zur Koordination der Test-Hardware.
+    \end{itemize}
+    
+    \item \textbf{Unit-Testing Framework (Sabrina, Danielou):}
+    \begin{itemize}
+        \item Integration von \textbf{Unity} und \textbf{CMock} über CMake \textit{FetchContent} für ein nahtloses Abhängigkeitsmanagement.
+        \item Aufbau einer modularen Host-Teststruktur (\texttt{test/unit/}), die Tests für Anwendungslogik und Treiber ermöglicht.
+        \item \textbf{On-Target Testing (Sabrina):} Entwicklung einer Infrastruktur zur Ausführung von Tests direkt auf dem STM32-Target. Die Testergebnisse werden via UART (über \texttt{debug.c}) an den Host übertragen.
+        \item \textbf{Registry-Pattern für Hooks:} Lösung des Konflikts zwischen individuellen Host-Executables und monolithischem Target-Binary durch ein Registry-System für \texttt{setUp} und \texttt{tearDown} Hooks. Dies erlaubt die Wiederverwendung derselben Testdateien in beiden Umgebungen.
+        \item Entwicklung von FreeRTOS-Mocks zur Entkopplung der Hardware-Abhängigkeiten bei Tests auf dem Entwicklungsrechner.
+        \item Implementierung automatisierter Code-Coverage-Berichte (gcov/lcov) innerhalb der CI-Pipeline.
+    \end{itemize}
+
+    \item \textbf{Projektmanagement und Migration (Grigory, Danielou):}
+    \begin{itemize}
+        \item Erfolgreiche Migration des Repositories auf gitlab.com und Anpassung der CI-Konfigurationen.
+        \item Erstellung detaillierter Dokumentationen für die Windows- und Linux-Entwicklungsumgebungen.
+        \item Überwachung und Einhaltung der CI-Anforderungen (z.B. Cache-Management und Pipeline-Laufzeiten).
+    \end{itemize}
+\end{itemize}
+
+\section{Nächste Schritte}
+\begin{itemize}
+    \item \textbf{Framework-Recherche und Evaluierung:} Untersuchung der Eignung verschiedener Frameworks für die vier Testebenen:
+    \begin{itemize}
+        \item \textbf{Unit-Tests:} Evaluierung von Unity, CMocka, Criterion und CppUTest (speziell für FreeRTOS).
+        \item \textbf{System-Tests:} Recherche zu geeigneten Methoden und Werkzeugen für die Systemvalidierung.
+        \item \textbf{Integrations-Tests:} Recherche zur Umsetzung von Integrationstests im Embedded-Kontext.
+        \item \textbf{Hardware-Tests:} Einsatz des Analog Discovery (Digital Discovery) zur Signalverifizierung.
+    \end{itemize}
+    \item \textbf{Docker-Infrastruktur:} Aufbau von zwei Docker-Containern:
+    \begin{itemize}
+        \item Ein Container für allgemeine Tests (Testing-Team).
+        \item Ein Container für den Debugging-Build (Embedded-Team).
+    \end{itemize}
+\end{itemize}
+
+\end{document}
+

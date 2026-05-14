@@ -1,0 +1,23 @@
+# ninja log v7
+111	1244	8001292849850431	test/unit/CMakeFiles/weather_station_target_unit_tests.dir/__/__/src/core/dummy.c.obj	873bf5d96f8d0c34
+102	1312	8001292849694165	test/unit/CMakeFiles/weather_station_target_unit_tests.dir/dummy_test.c.obj	3b94f321a9d13730
+131	1399	8001292850006677	test/unit/CMakeFiles/weather_station_target_unit_tests.dir/runners/unity_hooks.c.obj	a17a51f26c8beeb
+83	1424	8001292849694165	test/unit/CMakeFiles/weather_station_target_unit_tests.dir/test_unity.c.obj	a45661793b8deec3
+1325	2171	8001292862241100	test/unit/CMakeFiles/weather_station_target_unit_tests.dir/__/__/src/startup_stm32f429xx.s.obj	7028b47d90e9da0
+1262	2230	8001292861455638	test/unit/CMakeFiles/weather_station_target_unit_tests.dir/runners/unity_uart_output.c.obj	eec1c1a44ec4893f
+68	2239	8001292849377346	_deps/unity-build/CMakeFiles/unity.dir/src/unity.c.obj	57478db28fd0a68f
+2176	3737	8001292870645278	test/unit/CMakeFiles/weather_station_target_unit_tests.dir/__/__/_deps/cmsis_device_f4-src/Source/Templates/system_stm32f4xx.c.obj	86bfe07b53cd9fc0
+1416	3813	8001292862870430	test/unit/CMakeFiles/weather_station_target_unit_tests.dir/__/__/src/core/system_clock.c.obj	8122bfa5215967d2
+119	4103	8001292849850431	test/unit/CMakeFiles/weather_station_target_unit_tests.dir/runners/target.c.obj	bf5c7513d0652f07
+1525	4249	8001292864552521	test/unit/CMakeFiles/weather_station_target_unit_tests.dir/__/__/src/core/debug.c.obj	e72e8d804f55709e
+2231	4449	8001292871048828	test/unit/CMakeFiles/weather_station_target_unit_tests.dir/__/__/_deps/stm32f4xx_hal_driver-src/Src/stm32f4xx_hal.c.obj	306fc8ef77156d3c
+2262	4482	8001292871520831	test/unit/CMakeFiles/weather_station_target_unit_tests.dir/__/__/_deps/stm32f4xx_hal_driver-src/Src/stm32f4xx_hal_rcc.c.obj	d100105b404275a1
+3780	5932	8001292886629928	test/unit/CMakeFiles/weather_station_target_unit_tests.dir/__/__/_deps/stm32f4xx_hal_driver-src/Src/stm32f4xx_hal_gpio.c.obj	f76b995d4375c4
+4321	6584	8001292893062362	test/unit/CMakeFiles/weather_station_target_unit_tests.dir/__/__/_deps/stm32f4xx_hal_driver-src/Src/stm32f4xx_hal_pwr.c.obj	6c81975397a634b7
+4182	6778	8001292891178629	test/unit/CMakeFiles/weather_station_target_unit_tests.dir/__/__/_deps/stm32f4xx_hal_driver-src/Src/stm32f4xx_hal_cortex.c.obj	e8c4c8d43542fcc
+4461	6779	8001292893374818	test/unit/CMakeFiles/weather_station_target_unit_tests.dir/__/__/_deps/stm32f4xx_hal_driver-src/Src/stm32f4xx_hal_pwr_ex.c.obj	3a289444af60f9d5
+3953	6783	8001292889295120	test/unit/CMakeFiles/weather_station_target_unit_tests.dir/__/__/_deps/stm32f4xx_hal_driver-src/Src/stm32f4xx_hal_uart.c.obj	8a03e9401a1594b8
+4810	7010	8001292902953668	test/unit/CMakeFiles/weather_station_target_unit_tests.dir/__/__/_deps/stm32f4xx_hal_driver-src/Src/stm32f4xx_hal_dma.c.obj	cfb0e63bad95661b
+5932	7256	8001292907975110	test/unit/CMakeFiles/weather_station_target_unit_tests.dir/__/__/_deps/stm32f4xx_hal_driver-src/Src/stm32f4xx_hal_dma_ex.c.obj	aec9e139d452aa2f
+6680	7343	8001292916049246	_deps/unity-build/libunity.a	9b6cb0ba14943639
+7344	8742	8001292922123176	test/unit/weather_station_target_unit_tests	5d382cf0bae8502e

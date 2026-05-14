@@ -1,0 +1,21 @@
+# ninja log v7
+4	116	8001291354485868	cmsis_core-populate-prefix/src/cmsis_core-populate-stamp/cmsis_core-populate-mkdir	ff8e593b1dff475a
+4	116	8001291354485868	C:/Users/mouns/Master_Studium/Automated_Testing_Embedded/Weather_Station_Augsburg/build-target/_deps/cmsis_core-subbuild/cmsis_core-populate-prefix/src/cmsis_core-populate-stamp/cmsis_core-populate-mkdir	ff8e593b1dff475a
+117	46309	8001291816411885	cmsis_core-populate-prefix/src/cmsis_core-populate-stamp/cmsis_core-populate-download	11cc2791bebf2537
+117	46309	8001291816411885	C:/Users/mouns/Master_Studium/Automated_Testing_Embedded/Weather_Station_Augsburg/build-target/_deps/cmsis_core-subbuild/cmsis_core-populate-prefix/src/cmsis_core-populate-stamp/cmsis_core-populate-download	11cc2791bebf2537
+46309	46547	8001291816568402	cmsis_core-populate-prefix/src/cmsis_core-populate-stamp/cmsis_core-populate-update	f98cb5af1f49f7c5
+46309	46547	8001291816568402	C:/Users/mouns/Master_Studium/Automated_Testing_Embedded/Weather_Station_Augsburg/build-target/_deps/cmsis_core-subbuild/cmsis_core-populate-prefix/src/cmsis_core-populate-stamp/cmsis_core-populate-update	f98cb5af1f49f7c5
+46547	46696	8001291820335622	cmsis_core-populate-prefix/src/cmsis_core-populate-stamp/cmsis_core-populate-patch	f2be0b20625588e8
+46547	46696	8001291820335622	C:/Users/mouns/Master_Studium/Automated_Testing_Embedded/Weather_Station_Augsburg/build-target/_deps/cmsis_core-subbuild/cmsis_core-populate-prefix/src/cmsis_core-populate-stamp/cmsis_core-populate-patch	f2be0b20625588e8
+46696	46861	8001291821917856	cmsis_core-populate-prefix/src/cmsis_core-populate-stamp/cmsis_core-populate-configure	cb4dc825b84eff51
+46696	46861	8001291821917856	C:/Users/mouns/Master_Studium/Automated_Testing_Embedded/Weather_Station_Augsburg/build-target/_deps/cmsis_core-subbuild/cmsis_core-populate-prefix/src/cmsis_core-populate-stamp/cmsis_core-populate-configure	cb4dc825b84eff51
+46861	46974	8001291823179403	cmsis_core-populate-prefix/src/cmsis_core-populate-stamp/cmsis_core-populate-build	57a916e5bdde784c
+46861	46974	8001291823179403	C:/Users/mouns/Master_Studium/Automated_Testing_Embedded/Weather_Station_Augsburg/build-target/_deps/cmsis_core-subbuild/cmsis_core-populate-prefix/src/cmsis_core-populate-stamp/cmsis_core-populate-build	57a916e5bdde784c
+46975	47098	8001291824437979	cmsis_core-populate-prefix/src/cmsis_core-populate-stamp/cmsis_core-populate-install	104ea0cf2b840d0d
+46975	47098	8001291824437979	C:/Users/mouns/Master_Studium/Automated_Testing_Embedded/Weather_Station_Augsburg/build-target/_deps/cmsis_core-subbuild/cmsis_core-populate-prefix/src/cmsis_core-populate-stamp/cmsis_core-populate-install	104ea0cf2b840d0d
+47098	47200	8001291825379526	cmsis_core-populate-prefix/src/cmsis_core-populate-stamp/cmsis_core-populate-test	c958e048b33836c9
+47098	47200	8001291825379526	C:/Users/mouns/Master_Studium/Automated_Testing_Embedded/Weather_Station_Augsburg/build-target/_deps/cmsis_core-subbuild/cmsis_core-populate-prefix/src/cmsis_core-populate-stamp/cmsis_core-populate-test	c958e048b33836c9
+47200	47337	8001291826790207	CMakeFiles/cmsis_core-populate-complete	dd2f1a23df232f30
+47200	47337	8001291826790207	cmsis_core-populate-prefix/src/cmsis_core-populate-stamp/cmsis_core-populate-done	dd2f1a23df232f30
+47200	47337	8001291826790207	C:/Users/mouns/Master_Studium/Automated_Testing_Embedded/Weather_Station_Augsburg/build-target/_deps/cmsis_core-subbuild/CMakeFiles/cmsis_core-populate-complete	dd2f1a23df232f30
+47200	47337	8001291826790207	C:/Users/mouns/Master_Studium/Automated_Testing_Embedded/Weather_Station_Augsburg/build-target/_deps/cmsis_core-subbuild/cmsis_core-populate-prefix/src/cmsis_core-populate-stamp/cmsis_core-populate-done	dd2f1a23df232f30

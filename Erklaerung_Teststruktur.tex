@@ -1,0 +1,68 @@
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[ngerman]{babel}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+
+\title{Dokumentation der Unit-Test-Infrastruktur (Host)}
+\author{Danielou Mounsande}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\section{Einleitung}
+Dieses Dokument beschreibt die Einrichtung der Unit-Test-Infrastruktur für das Projekt \textit{Weather Station Augsburg}. Ziel ist es, Modultests auf dem Entwicklungsrechner (Host) zu ermöglichen, bevor der Code auf die Hardware (STM32) übertragen wird.
+
+\section{Technische Entscheidungen}
+Gemäß den Teamentscheidungen und Projektanforderungen:
+\begin{itemize}
+    \item \textbf{Framework:} Unity v2.6.0 (leichtgewichtig und für Embedded C optimiert).
+    \item \textbf{Mocks:} CMock (zur Simulation von Hardware-Abhängigkeiten).
+    \item \textbf{Abhängigkeitsmanagement:} CMake \textit{FetchContent} für den automatischen Download.
+    \item \textbf{Code-Coverage:} Integration von \textit{gcov} und \textit{lcov} zur Analyse der Testabdeckung, automatisiert über die CI-Pipeline.
+\end{itemize}
+
+\section{Schritte der Implementierung}
+
+\subsection{Integration von Unity und CMock}
+Die Abhängigkeiten wurden in der Datei \texttt{cmake/dependencies.cmake} hinzugefügt. Dank \textit{FetchContent} lädt jeder Mitarbeiter, der das Projekt kompiliert, die Frameworks automatisch herunter, ohne dass eine manuelle Installation erforderlich ist.
+
+\subsection{CI/CD-Integration und Coverage}
+In Zusammenarbeit mit dem CI/CD-Team (Karla, Paul) wurde die Testausführung in die GitLab-Pipeline integriert. Sabrina Wüst implementierte hierbei die Skripte zur Generierung der Coverage-Berichte, die nun nach jedem Pipeline-Lauf als Artefakte verfügbar sind.
+
+\subsection{Verzeichnisstruktur}
+Im Ordner \texttt{test/} wurde eine modulare Struktur erstellt:
+\begin{itemize}
+    \item \texttt{test/unit/app}: Tests für die Anwendungslogik (\textit{status, config, log}).
+    \item \texttt{test/unit/core}: Tests für Kernfunktionen (\textit{pid, reset}).
+    \item \texttt{test/unit/drivers}: Tests für Hardware-Treiber (mit Mocks).
+    \item \texttt{test/mocks}: Simulationsdateien für FreeRTOS und andere hardwarespezifische Header.
+\end{itemize}
+
+\subsection{CMake-Konfiguration}
+Die Datei \texttt{test/CMakeLists.txt} wurde erstellt, um die Funktion \texttt{add\_host\_test} zu definieren. Diese Funktion erleichtert das Hinzufügen neuer Tests, indem sie die Verknüpfung mit Unity und die Includepfade automatisch verwaltet.
+
+\subsection{FreeRTOS Mocks}
+Da der Anwendungscode FreeRTOS-Header (z.B. \texttt{semphr.h}) einbindet, die auf dem PC nicht verfügbar sind, wurden minimale Versionen (\textit{Mocks}) in \texttt{test/mocks/FreeRTOS/} erstellt. Dies ermöglicht die Kompilierung des Codes unter Windows und Linux ohne Hardware.
+
+\section{Plattformübergreifende Validierung (Windows \& Linux)}
+Die Infrastruktur wurde in zwei Umgebungen erfolgreich getestet:
+\begin{enumerate}
+    \item \textbf{Windows (Cygwin/GCC):} Kompilierung mit Ninja.
+    \item \textbf{WSL (Ubuntu 22.04):} Kompilierung mit Standard-Linux-Tools.
+\end{enumerate}
+Der Test \texttt{test\_status.c} wurde in beiden Umgebungen erfolgreich ausgeführt (\texttt{PASS}).
+
+\section{Leitfaden für das Team}
+Um die Tests auszuführen, benötigt ein Teammitglied lediglich \texttt{cmake} und einen \texttt{gcc}-Compiler. Die Befehle lauten:
+\begin{lstlisting}[language=bash]
+cmake -G Ninja -B build/test -S .
+cmake --build build/test --target test_status
+./build/test/test/test_status
+\end{lstlisting}
+
+\end{document}
