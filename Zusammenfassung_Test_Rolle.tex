@@ -95,6 +95,43 @@ Seit der initialen Planung wurden folgende Meilensteine durch das Team erreicht:
     \end{itemize}
 \end{itemize}
 
+\section{Aktueller Implementierungs-Sprint: Treiber-Unit-Tests (Mai 2026)}
+Basierend auf den Zuweisungen durch den Team Lead (Andre) werden aktuell folgende Treiber-Tests implementiert (Issues \#39 bis \#44):
+
+\begin{itemize}
+    \item \textbf{Gyroscope-Treiber (Issues \#40, \#41):}
+    \begin{itemize}
+        \item \textit{Status:} Host-Tests abgeschlossen, Target-Tests in Arbeit.
+        \item \textit{Fokus:} Verifizierung der Initialisierung und der mdps-zu-dps Konvertierung.
+        \item \textit{Mocks:} Abstraktion des BSP (\texttt{BSP_GYRO_Init}, \texttt{BSP_GYRO_GetXYZ}).
+    \end{itemize}
+    
+    \item \textbf{Fan-Treiber (Issues \#42, \#43):}
+    \begin{itemize}
+        \item \textit{Planung:} Mocking der HAL-Timer für PWM-Ausgabe (TIM3) und Input-Capture (TIM2).
+        \item \textit{Testfälle:} Duty-Cycle-Clamping, RPM-Berechnung aus Tacho-Deltas und Erkennung veralteter Messwerte.
+    \end{itemize}
+    
+    \item \textbf{BME280-Treiber (Issues \#38, \#39):}
+    \begin{itemize}
+        \item \textit{Planung:} Mocking der I2C-HAL-Schnittstelle.
+        \item \textit{Testfälle:} Korrekte Initialisierung des Bosch-Stacks und Fehlerbehandlung bei I2C-Timeouts.
+    \end{itemize}
+    
+    \item \textbf{LCD-Treiber (Issue \#44):}
+    \begin{itemize}
+        \item \textit{Planung:} Verifizierung der BSP-Aufrufe für die Display-Ansteuerung.
+    \end{itemize}
+\end{itemize}
+
+\section{Workflow und Qualitätssicherung}
+Der Entwicklungsprozess für diese Phase folgt strikt den Team-Vorgaben:
+\begin{enumerate}
+    \item \textbf{Feature-Branches:} Jede Issue wird auf einer dedizierten Branch bearbeitet (z.B. \texttt{issue-40-unit-test-gyro-host}).
+    \item \textbf{Surgikale Mocks:} Implementierung von schlanken Mocks in \texttt{test/unit/mocks/}, um Hardware-Abhängigkeiten ohne Beeinträchtigung des SUT zu isolieren.
+    \item \textbf{Duale Verifizierung:} Jede Testsuite muss sowohl auf dem Host (Linux/WSL) als auch auf der Target-Hardware erfolgreich laufen.
+\end{enumerate}
+
 \section{Nächste Schritte}
 \begin{itemize}
     \item \textbf{Framework-Recherche und Evaluierung:} Untersuchung der Eignung verschiedener Frameworks für die vier Testebenen:
