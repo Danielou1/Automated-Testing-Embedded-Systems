@@ -1,7 +1,0 @@
-{
-	"InstallScripts" : 
-	[
-		"C:/Users/mouns/Master_Studium/Automated_Testing_Embedded/Weather_Station_Augsburg/build-target/_deps/cmsis_core-subbuild/cmake_install.cmake"
-	],
-	"Parallel" : false
-}

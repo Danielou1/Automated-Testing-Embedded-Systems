@@ -33,3 +33,5 @@ Thumbs.db
 CLAUDE.md
 todo
 .settings/
+
+build-target/
