@@ -1,0 +1,38 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[ngerman]{babel}
+\usepackage{hyperref}
+\usepackage{xcolor}
+
+\title{Session-Log: Driver Unit Testing \& Lab-Access}
+\author{Danielou Mounsande}
+\date{14. Mai 2026}
+
+\begin{document}
+
+\maketitle
+
+\section{Durchgeführte Arbeiten}
+\begin{itemize}
+    \item \textbf{Gyroscope-Tests (Issue \#40, \#41):} Vollständig implementiert. Die Tests laufen erfolgreich auf dem Host (WSL) und auf der Hardware (STM32F429).
+    \item \textbf{Mocks:} Einführung des \texttt{\_\_wrap\_}-Mechanismus für das BSP (Board Support Package), um Hardware-Funktionen sicher zu simulieren.
+    \item \textbf{Remote-Workflow:} Etablierung eines stabilen Prozesses zum Flashen und Auslesen der UART-Daten über das THM-VPN.
+\end{itemize}
+
+\section{Gelöste Schwierigkeiten}
+\begin{itemize}
+    \item \textbf{WSL-Netzwerk:} WSL 2 hat Probleme mit dem VPN-Routing. Lösung: Netzwerk-Befehle (\texttt{scp}, \texttt{ssh}) direkt in \textbf{PowerShell} ausführen oder den \texttt{mirrored} Modus in \texttt{.wslconfig} nutzen.
+    \item \textbf{Linker-Fehler (Wrap):} Beim Target-Build müssen Mock-Funktionen zwingend das Präfix \texttt{\_\_wrap\_} tragen, wenn sie in CMake via \texttt{-Wl,--wrap} definiert sind.
+    \item \textbf{Hardware-Identifikation:} Es sind mehrere Boards am Labor-PC. Die Nutzung des korrekten Serial-Numbers (\texttt{0676FF504955857567160736}) ist für zuverlässiges Flashen notwendig.
+    \item \textbf{UART-Port:} Das Board ist an \texttt{/dev/ttyACM1} gebunden, nicht an ACM0 (CAN-Adapter).
+\end{itemize}
+
+\section{Status Quo / Nächste Schritte}
+\begin{itemize}
+    \item \textbf{Zweig:} Aktuell auf \texttt{issue-42-unit-test-fan-host}.
+    \item \textbf{Fan-Driver:} HAL-Mocks für Timer (TIM2, TIM3) sind in Vorbereitung.
+    \item \textbf{TODO:} Finalisierung der Fan-Tests und Start der BME280-Tests.
+\end{itemize}
+
+\end{document}
