@@ -1,4 +1,5 @@
 #include "debug.h"
+#include "hw_mock.h"
 #include "unity_config.h"
 
 #include <stdbool.h>
@@ -13,6 +14,9 @@ static bool previous_char_was_cr;
 void unity_uart_output_char(int c)
 {
     const char ch = (char)c;
+    const bool mock_was_enabled = hw_mock_is_enabled();
+
+    hw_mock_disable();
 
     if (ch == '\n' && !previous_char_was_cr) {
         const char cr = '\r';
@@ -21,6 +25,10 @@ void unity_uart_output_char(int c)
 
     debug_uart_send(&ch, 1);
     previous_char_was_cr = (ch == '\r');
+
+    if (mock_was_enabled) {
+        hw_mock_enable();
+    }
 }
 
 /**
