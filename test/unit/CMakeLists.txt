@@ -55,15 +55,11 @@ function(add_host_unity_test test_name test_file register_prefix)
         ${wrapper_file}
         ${test_file}
         ${ARGN}
-
-        # Mock implementations for host tests
-        ${CMAKE_SOURCE_DIR}/test/unit/mocks/host/hal_mock.c
     )
 
     target_include_directories(${test_name} PRIVATE
         ${CMAKE_SOURCE_DIR}/test/unit/runners
         ${CMAKE_SOURCE_DIR}/test/unit/mocks
-        ${CMAKE_SOURCE_DIR}/test/unit/mocks/host
 
         ${CMAKE_SOURCE_DIR}/src/core
         ${CMAKE_SOURCE_DIR}/src/drivers
