@@ -103,6 +103,8 @@ if(TEST_ON_TARGET)
         ${stm32f4xx_hal_driver_SOURCE_DIR}/Src/stm32f4xx_hal_pwr_ex.c
         ${stm32f4xx_hal_driver_SOURCE_DIR}/Src/stm32f4xx_hal_dma.c
         ${stm32f4xx_hal_driver_SOURCE_DIR}/Src/stm32f4xx_hal_dma_ex.c
+        ${stm32f4xx_hal_driver_SOURCE_DIR}/Src/stm32f4xx_hal_tim.c
+        ${stm32f4xx_hal_driver_SOURCE_DIR}/Src/stm32f4xx_hal_tim_ex.c
     )
 
     add_compile_definitions(
@@ -116,10 +118,12 @@ if(TEST_ON_TARGET)
         ${CMAKE_SOURCE_DIR}/test/unit/dummy_test.c
         ${CMAKE_SOURCE_DIR}/test/unit/debug.c
         ${CMAKE_SOURCE_DIR}/test/unit/gyro_test.c
+        ${CMAKE_SOURCE_DIR}/test/unit/drivers/fan_test.c
 
         # Source files under test
         ${CMAKE_SOURCE_DIR}/src/core/dummy.c
         ${CMAKE_SOURCE_DIR}/src/drivers/gyro.c
+        ${CMAKE_SOURCE_DIR}/src/drivers/fan.c
 
         # Runner and support files
         ${CMAKE_SOURCE_DIR}/test/unit/runners/target.c
@@ -151,6 +155,7 @@ if(TEST_ON_TARGET)
         ${CMAKE_SOURCE_DIR}/test/unit/mocks/hw_mock.c
         ${CMAKE_SOURCE_DIR}/test/unit/mocks/target/hal_gpio_mock.c
         ${CMAKE_SOURCE_DIR}/test/unit/mocks/target/hal_uart_mock.c
+        ${CMAKE_SOURCE_DIR}/test/unit/mocks/target/hal_tim_mock.c
         ${CMAKE_SOURCE_DIR}/test/unit/mocks/target/bsp_mock.c
     )
 
@@ -164,6 +169,15 @@ if(TEST_ON_TARGET)
         -Wl,--wrap=HAL_GPIO_Init
         -Wl,--wrap=BSP_GYRO_Init
         -Wl,--wrap=BSP_GYRO_GetXYZ
+        -Wl,--wrap=HAL_TIM_PWM_Init
+        -Wl,--wrap=HAL_TIM_PWM_ConfigChannel
+        -Wl,--wrap=HAL_TIM_PWM_Start
+        -Wl,--wrap=HAL_TIM_IC_Init
+        -Wl,--wrap=HAL_TIM_IC_ConfigChannel
+        -Wl,--wrap=HAL_TIM_IC_Start_IT
+        -Wl,--wrap=HAL_TIM_ReadCapturedValue
+        -Wl,--wrap=HAL_TIM_IRQHandler
+        -Wl,--wrap=HAL_GetTick
     )
 
     # Enable Unity's configuration header for target tests, which redirects output to UART and allows for hook registration.
